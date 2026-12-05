@@ -90,6 +90,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Ask Apple with the key before the long build, and say exactly what it answers (a wrong key fails here in
+      # seconds, not after the archive).
+      - name: Test the App Store Connect key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: node scripts/test-asc-key.mjs
       - run: npm ci
       - run: npm run ios
 
