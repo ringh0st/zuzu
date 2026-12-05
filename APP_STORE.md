@@ -19,6 +19,9 @@ The coloring book as an iPhone and iPad app: the same book as lumipals.app/color
 3. **Add the four GitHub secrets to the `zuzu` repository** (Settings → Secrets and variables → Actions →
    New repository secret). Use exactly the same values as in the `slime-merge` repository:
    `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
+   The key must be a **Team Key** with **Admin** access (App Manager can't use Apple's cloud signing:
+   "Cloud signing permission error"), and `ASC_KEY_ID` and `ASC_KEY_P8` must come from the same key (its file is
+   `AuthKey_<Key ID>.p8`). The build tests the key with Apple first (`scripts/test-asc-key.mjs`) and says what's wrong.
 4. **Build:** GitHub → `zuzu` → Actions → **iOS** → Run workflow (Mac: `macos-15` if `macos-latest`
    waits too long). The build appears in TestFlight after Apple processes it (5–30 minutes).
 
