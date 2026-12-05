@@ -1,13 +1,12 @@
 # Zuzu (My Pals Coloring Book) on the App Store
 
 The coloring book as an iPhone and iPad app: the same book as lumipals.app/coloring, packaged with Capacitor
-(`coloring/ios`, its own small `coloring/package.json` for the Capacitor tools; the packages come from the repository
-root). Everything works offline and nothing leaves the device, so it fits Apple's **Kids** category.
+(`ios/`). Everything works offline and nothing leaves the device, so it fits Apple's **Kids** category.
 
 - App name on the store: **Zuzu** (the owner's pick; up to 30 characters, so `Zuzu: Coloring for Kids` also fits)
 - Name under the icon: **Zuzu**
 - Bundle id: `app.lumipals.coloring`
-- Built and uploaded to TestFlight by GitHub (Actions → **Coloring book iOS** → Run workflow)
+- Built and uploaded to TestFlight by GitHub (Actions → **iOS** → Run workflow)
 
 ## 1. One-time setup (about 15 minutes)
 
@@ -17,10 +16,10 @@ root). Everything works offline and nothing leaves the device, so it fits Apple'
 2. **Create the app in App Store Connect.** Apps → **+** → New App:
    - Platform **iOS**, Name **Zuzu**, Primary language English (U.S.)
    - Bundle ID **app.lumipals.coloring**, SKU `mypals-coloring`, User Access **Full Access**
-3. **Add the four GitHub secrets to the `prism` repository** (Settings → Secrets and variables → Actions →
+3. **Add the four GitHub secrets to the `zuzu` repository** (Settings → Secrets and variables → Actions →
    New repository secret). Use exactly the same values as in the `slime-merge` repository:
    `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`.
-4. **Build:** GitHub → `prism` → Actions → **Coloring book iOS** → Run workflow (Mac: `macos-15` if `macos-latest`
+4. **Build:** GitHub → `zuzu` → Actions → **iOS** → Run workflow (Mac: `macos-15` if `macos-latest`
    waits too long). The build appears in TestFlight after Apple processes it (5–30 minutes).
 
 ## 2. The store page
@@ -88,5 +87,5 @@ Try: tap the little book on the desk, choose a Pal, pick a crayon and tap the pi
 
 ## 4. Screenshots
 
-Ready-made in `coloring/store/` (JPEG): `iphone-6.9/` (1320×2868), `iphone-6.3/` (1206×2622) and `ipad-13/` (2064×2752), plus the icon `app-icon-1024.png` (drawn in `app-icon.svg`).
+Ready-made in `store/` (JPEG): `iphone-6.9/` (1320×2868), `iphone-6.3/` (1206×2622) and `ipad-13/` (2064×2752), plus the icon `app-icon-1024.png` (drawn in `app-icon.svg`).
 Upload each folder to its size under **Previews and Screenshots** (the iPad size is needed because the app runs on iPad).

@@ -47,7 +47,7 @@ const shapePath = (name) => {
 };
 
 /** The Pals' own colored drawings (their Baby form) and the picture stickers, as pictures. */
-const palDrawings = import.meta.glob('../../src/assets/pals/drawn/{waffles,mochi,ribbit,peep,bruno,coral,bamboo,buzz}-1.svg', {
+const palDrawings = import.meta.glob('./art/pals/{waffles,mochi,ribbit,peep,bruno,coral,bamboo,buzz}-1.svg', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -56,7 +56,7 @@ const svgUrl = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(s
 export const stickerUrl = (id) =>
   PICTURES[id]
     ? svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${PICTURES[id]}</svg>`)
-    : svgUrl(palDrawings[`../../src/assets/pals/drawn/${id}-1.svg`]);
+    : svgUrl(palDrawings[`./art/pals/${id}-1.svg`]);
 const images = new Map();
 export function loadStickerImages() {
   return Promise.all(

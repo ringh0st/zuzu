@@ -1,7 +1,7 @@
 {
   "appId": "app.lumipals.coloring",
   "appName": "Zuzu",
-  "webDir": "../dist/coloring",
+  "webDir": "dist",
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#D9A66B",

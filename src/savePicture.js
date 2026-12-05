@@ -1,7 +1,7 @@
 import { drawStrokes } from './sketches.js';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { isNativeApp } from '../../src/lib/platform.js';
+import { isNativeApp } from './lib/platform.js';
 import { crayonPaint } from './crayonTexture.js';
 
 /**

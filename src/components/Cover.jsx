@@ -1,9 +1,9 @@
 import { APP_VERSION } from '../appInfo.js';
 import { BOOKS } from '../books.js';
 
-const coverDrawings = import.meta.glob('../../../src/assets/pals/drawn/{bamboo,waffles,ribbit}-1.svg', { query: '?raw', import: 'default', eager: true });
-const bigCoverDrawings = import.meta.glob('../../../src/assets/pals/drawn/{storm,aurora,leo}-5.svg', { query: '?raw', import: 'default', eager: true });
-export const coverPal = (book, id) => (book.form === 1 ? coverDrawings : bigCoverDrawings)[`../../../src/assets/pals/drawn/${id}-${book.form}.svg`];
+const coverDrawings = import.meta.glob('../art/pals/{bamboo,waffles,ribbit}-1.svg', { query: '?raw', import: 'default', eager: true });
+const bigCoverDrawings = import.meta.glob('../art/pals/{storm,aurora,leo}-5.svg', { query: '?raw', import: 'default', eager: true });
+export const coverPal = (book, id) => (book.form === 1 ? coverDrawings : bigCoverDrawings)[`../art/pals/${id}-${book.form}.svg`];
 
 /**
  * A book's hard cover: three Pals in full color, the title, crayon scribbles, and the studio with the version at

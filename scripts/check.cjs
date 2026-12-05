@@ -1,5 +1,5 @@
 // A full walk through the coloring book on an emulated phone (owner: "test after you finish everything"); any page error fails it.
-// Run after every change: npm run coloring:check [address] (default: the dev server, npm run coloring -- --port 5198).
+// Run after every change: npm run check [address] (default: the dev server, npm run dev -- --port 5198).
 const { createRequire } = require('node:module');
 const { chromium, devices } = createRequire(__filename)('playwright');
 const assert = (ok, what) => {

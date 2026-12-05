@@ -1,14 +1,30 @@
 {
-  "name": "my-pals-coloring-app",
+  "name": "zuzu",
   "private": true,
-  "description": "The iPhone/iPad app of the coloring book: only for Capacitor (its packages are installed at the repository root).",
+  "type": "module",
+  "description": "Zuzu: the My Pals coloring book for little ones, on the web (lumipals.app/coloring) and as an iPhone/iPad app.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test src/*.test.js",
+    "lint": "oxlint src scripts",
+    "check": "node scripts/check.cjs",
+    "pages": "node scripts/make-pages.mjs",
+    "ios": "vite build && cap sync ios"
+  },
   "dependencies": {
     "@capacitor/core": "^8.6.2",
+    "@capacitor/filesystem": "^8.1.6",
     "@capacitor/ios": "^8.6.2",
     "@capacitor/share": "^8.0.3",
-    "@capacitor/filesystem": "^8.1.6"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.6.2"
+    "@capacitor/cli": "^8.6.2",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.93.0",
+    "vite": "^8.3.8"
   }
 }

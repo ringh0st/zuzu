@@ -3,14 +3,19 @@
 // For each page: every part a child can fill becomes white with a soft ink
 // outline, eyes and noses stay as they are, glows and shading go, and any part too small for a little finger is
 // left in its own color, so every page can really be finished.
-// Writes coloring/src/pages/<id>.svg and pages.json (little book), pages-big/<id>.svg and pages-big.json. Run: npm run coloring:pages (needs Playwright).
+// Writes src/pages/<id>.svg and pages.json (little book), pages-big/<id>.svg and pages-big.json.
+// The Pals are drawn in the Lumipals repository (ringh0st/prism): run with a checkout of it next to this one, or
+// say where it is: `PRISM_DIR=/path/to/prism npm run pages` (needs Playwright).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { PALS } from '../../src/game/pals.js';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const { chromium } = createRequire(import.meta.url)('playwright'); // the global Playwright, as pals:fit uses
+const { chromium } = createRequire(import.meta.url)('playwright'); // the global Playwright
 
-const DRAWINGS = new URL('../../src/assets/pals/drawn/', import.meta.url);
+const PRISM = pathToFileURL(`${resolve(process.env.PRISM_DIR ?? new URL('../../prism', import.meta.url).pathname)}/`);
+const { PALS } = await import(new URL('src/game/pals.js', PRISM));
+const DRAWINGS = new URL('src/assets/pals/drawn/', PRISM);
 /**
  * minArea: stage units² left after thinning that still count as a part (5: about 4×4 units, a fingertip on a
  * phone page with tap snapping); thin: how far a part is thinned to tell outlines from parts.

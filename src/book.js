@@ -36,7 +36,7 @@ export const UNDO_DEPTH = 40;
 export const emptyBook = () => ({ colors: {}, history: [], touched: {}, parts: PARTS_VERSION });
 
 /**
- * Saved colors are kept by part number. When `npm run coloring:pages` changes a page's parts (a brush stroke's
+ * Saved colors are kept by part number. When `npm run pages` changes a page's parts (a brush stroke's
  * outline used to count as a part to color), partMoves.json says where each old part went (null: gone), and a
  * book saved before is moved over once, so nobody's colors shift to other parts.
  */
