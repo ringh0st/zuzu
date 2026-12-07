@@ -17,6 +17,7 @@
   src: url('./fonts/patrick-hand.woff2') format('woff2');
 }
 :root {
+  --tray: #f6eddc;
   /* Surfaces and ink */
   --bg: #faf8f3;
   --surface: #ffffff;
@@ -74,6 +75,7 @@
   color-scheme: light;
 }
 [data-theme='night'] {
+  --tray: #2f2b25;
   --bg: #1c1e1b;
   --surface: #272a26;
   --surface-2: #31342f;
@@ -1864,8 +1866,9 @@ button {
   gap: var(--space-2);
   min-width: 0;
   padding: var(--space-2) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
-  border-top: var(--border);
-  background: var(--surface);
+  border-top: 1px solid rgba(150, 110, 60, 0.18);
+  /* Warm cream paper, so the watercolor tools look painted on it. */
+  background: var(--tray);
 }
 .tool-row,
 .swatches,
