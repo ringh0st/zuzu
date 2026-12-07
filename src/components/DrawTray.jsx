@@ -205,7 +205,7 @@ export default function DrawTray({
                 })
               }
             >
-              <Butterfly />
+              <BrushIcon brush="mirror" />
             </button>
           )}
         </div>
@@ -612,22 +612,6 @@ function TabPicture({ id, color }) {
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
-    </svg>
-  );
-}
-
-/** The mirror: a butterfly on a stick (its two matching wings), standing in the tray like the other tools. */
-function Butterfly() {
-  const ink = { stroke: "rgba(48, 51, 47, 0.72)", strokeWidth: 1.6, strokeLinejoin: "round", strokeLinecap: "round" };
-  return (
-    <svg viewBox="0 0 40 120" aria-hidden="true" className="brush-icon">
-      <path d="M18.5 36h3v88h-3z" fill="#d9804a" {...ink} />
-      <path d="M20 20C15 7 2 5 3 15c.5 6 8 8 17 5zM20 20c5-13 18-15 17-5-.5 6-8 8-17 5z" fill="#f49ab4" {...ink} />
-      <path d="M20 21c-7 2-12 8-8.5 12 2.6 2.6 7-1.6 8.5-8zM20 21c7 2 12 8 8.5 12-2.6 2.6-7-1.6-8.5-8z" fill="#ffd25e" {...ink} />
-      <circle cx="10" cy="14" r="2" fill="#fff" opacity=".7" />
-      <circle cx="30" cy="14" r="2" fill="#fff" opacity=".7" />
-      <path d="M20 12v24" stroke="rgba(48, 51, 47, 0.72)" strokeWidth="3" strokeLinecap="round" />
-      <path d="M20 12l-3.5-6M20 12l3.5-6" {...ink} fill="none" />
     </svg>
   );
 }
