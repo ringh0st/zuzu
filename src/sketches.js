@@ -1,12 +1,15 @@
 /**
  * Free drawings on a blank sheet: each is a list of marks on a 800×1000 sheet (so it can be redrawn at any size,
- * replayed, taken back mark by mark, and stays small to keep). A mark is a crayon line { c, w, p } (drawn with an
- * Apple Pencil it also has `q`, how hard it pressed at each point, 1-9: the line is thicker where it pressed; drawn
- * with the mirror on, `m: 1`: it is drawn twice, mirrored across the middle of the sheet), a sticker
+ * replayed, taken back mark by mark, and stays small to keep). A mark is a line { c, w, p } (drawn with a
+ * brush other than the crayon it has `b`, see brushes.js; drawn with an Apple Pencil it also has `q`, how hard
+ * it pressed at each point, 1-9: the line is thicker where it pressed; drawn with the mirror on, `m: 1`: it is
+ * drawn twice, mirrored across the middle of the sheet), a sticker
  * { t: 'stamp', s, c, x, y, w, h } (older ones have one `size`), a bucket fill from a point { t: 'fill', c, x, y }
  * (it fills up to the lines drawn before it), or, in older drawings, a whole background { t: 'bg', c }.
  * Pure functions, no DOM.
  */
+import { drawBrush } from './brushes.js';
+
 export const SKETCH_W = 800;
 export const SKETCH_H = 1000;
 
@@ -18,6 +21,8 @@ export const newSketch = (id = `s${Date.now().toString(36)}`) => ({ id, strokes:
 
 export const addStroke = (sketch, stroke) => ({ ...sketch, strokes: [...sketch.strokes, stroke], updated: Date.now() });
 export const undoStroke = (sketch) => ({ ...sketch, strokes: sketch.strokes.slice(0, -1), updated: Date.now() });
+/** Puts back the last mark taken away by Undo (the app keeps those in a list until a new mark is made). */
+export const redoStroke = (sketch, mark) => ({ ...sketch, strokes: [...sketch.strokes, mark], updated: Date.now() });
 export const clearSketch = (sketch) => ({ ...sketch, strokes: [], updated: Date.now() });
 export const isBlank = (sketch) => !sketch?.strokes.length;
 
@@ -72,11 +77,14 @@ export const pressedWidth = (w, q) => w * (0.4 + (q / 9) * 1.1);
 export const pressureOf = (event) => (event.pointerType === 'pen' && event.pressure > 0 ? Math.max(1, Math.min(9, Math.round(event.pressure * 9))) : null);
 
 /** One crayon line, or its newest bit when `from` (a point index) is given. */
-export function drawStroke(context, { c, w, p, q, m }, scale, from = 0, paint = (_, color) => color) {
-  if (m) drawStroke(context, { c, w, q, p: p.map((v, i) => (i % 2 ? v : SKETCH_W - v)) }, scale, from, paint);
+export function drawStroke(context, mark, scale, from = 0, paint = (_, color) => color) {
+  const { b, c, w, p, q, m } = mark;
+  if (m) drawStroke(context, { b, c, w, q, p: p.map((v, i) => (i % 2 ? v : SKETCH_W - v)) }, scale, from, paint);
+  // The crayon and the pencil are drawn here (with an Apple Pencil's pressure); every other brush in brushes.js.
+  if (b && b !== 'pencil') return drawBrush(context, { b, c, w, p }, scale, from, paint);
   context.lineCap = 'round';
   context.lineJoin = 'round';
-  context.strokeStyle = paint(context, c);
+  context.strokeStyle = paint(context, c, b);
   context.fillStyle = context.strokeStyle;
   context.lineWidth = w * scale;
   if (p.length === 2) {

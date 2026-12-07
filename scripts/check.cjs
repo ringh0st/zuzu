@@ -45,7 +45,19 @@ const assert = (ok, what) => {
     await p.mouse.click(bb.x + bb.width * fx, bb.y + bb.height * fy);
   };
 
-  // 1. Little book: open from the desk, choose from the contents, color, back
+  // The grown-ups' question: read the times table and tap the right answer.
+  const passGate = async () => {
+    const [, a, b2] = (await p.locator('#gate-title').innerText()).match(/(\d+) × (\d+)/);
+    await p.getByRole('button', { name: String(Number(a) * Number(b2)), exact: true }).tap();
+    await p.waitForTimeout(300);
+  };
+
+  // 0. Home: four big places
+  for (const name of [/^Draw/, /^Color/, /^Create/, /^My Gallery/]) assert(await p.getByRole('button', { name }).first().isVisible(), `home shows ${name}`);
+
+  // 1. Little book: from Color's shelf, choose from the contents, color, back
+  await p.getByRole('button', { name: 'Color the Pals' }).tap();
+  await p.waitForTimeout(700);
   await p.getByRole('button', { name: /^Open Little Pals/ }).tap();
   await p.waitForTimeout(1400);
   const palCount = require('../src/pages.json').length;
@@ -87,7 +99,7 @@ const assert = (ok, what) => {
   await p.waitForTimeout(1600);
   assert(await p.locator('.thumbs').first().isVisible(), 'the ribbon goes back to My friends');
   assert((await p.getByRole('button', { name: 'All my friends' }).count()) === 0, 'on My friends the ribbon is tucked in');
-  await p.getByRole('button', { name: 'Back to my room' }).tap();
+  await p.getByRole('button', { name: 'Back to the books' }).tap();
   await p.waitForTimeout(500);
 
   // 2. Big book: fill, paint thin and thick anywhere on the sheet, it stays after a while
@@ -116,15 +128,65 @@ const assert = (ok, what) => {
   assert((await paintPixels()) > 1000, 'big page: the paint survives the screen changing size');
   await p.setViewportSize({ width: 390, height: 664 });
   await p.waitForTimeout(300);
+  // Looking closer: zoom in and out with the magnifiers.
+  await p.getByRole('button', { name: 'Look closer' }).tap();
+  await p.waitForTimeout(400);
+  assert((await p.locator('.zoom-frame.zoomed').count()) === 1, 'big page: the magnifier zooms in');
+  await p.getByRole('button', { name: 'See the whole page' }).tap();
+  await p.waitForTimeout(400);
+  assert((await p.locator('.zoom-frame.zoomed').count()) === 0, 'big page: ...and back out');
   await p.getByRole('button', { name: 'Back to the book' }).tap();
   await p.waitForTimeout(500);
-  await p.getByRole('button', { name: 'Back to my room' }).tap();
+  await p.getByRole('button', { name: 'Back to the books' }).tap();
+  await p.waitForTimeout(500);
+  await p.getByRole('button', { name: 'Home' }).tap();
   await p.waitForTimeout(500);
 
-  // 3. Free drawing: crayon, a closed shape filled by the bucket, shapes dragged to size stay, Pals move, undo.
-  // Spots are given as parts of the sheet (0 to 1) and the sheet is measured again each time: it shrinks when a sticker row opens.
-  await p.getByRole('button', { name: 'A blank sheet to draw on' }).tap();
+  // 2b. Draw: every brush draws, undo and redo, clear asks first
+  await p.getByRole('button', { name: 'Draw on a blank sheet' }).tap();
   await p.waitForTimeout(900);
+  {
+    const sb = await p.locator('.sheet-frame .sheet-paper').boundingBox();
+    const brushes = ['Pencil', 'Marker', 'Crayon', 'Paintbrush', 'Rainbow brush', 'Glitter brush', 'Glow pen', 'Magic star brush'];
+    for (const [i, brush] of brushes.entries()) {
+      await p.getByRole('radio', { name: brush, exact: true }).dispatchEvent('click');
+      const y = sb.y + 40 + i * ((sb.height - 80) / brushes.length);
+      await p.mouse.move(sb.x + 30, y);
+      await p.mouse.down();
+      await p.mouse.move(sb.x + sb.width - 30, y + 10, { steps: 8 });
+      await p.mouse.up();
+    }
+    const inked = await p.evaluate(() => {
+      const c = document.querySelector('.sketch-canvas:not(.scene-layer)');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let n = 0;
+      for (let i = 3; i < d.length; i += 16) if (d[i] > 100) n++;
+      return n;
+    });
+    assert(inked > 5000, `every brush draws (${inked})`);
+    await p.getByRole('button', { name: 'Undo' }).tap();
+    await p.getByRole('button', { name: 'Redo' }).tap();
+    assert(await p.getByRole('button', { name: 'Redo' }).isDisabled(), 'undo then redo brings the line back');
+    await p.getByRole('button', { name: 'More colors' }).tap();
+    for (const n of ['red', 'yellow']) await p.getByRole('button', { name: `Add a drop of ${n} paint` }).tap();
+    await p.waitForTimeout(200);
+    assert(await p.getByRole('radio', { name: 'My color' }).isVisible(), 'a mixed color joins the row');
+    await p.keyboard.press('Escape');
+    await p.getByRole('button', { name: 'Clear the sheet' }).tap();
+    await p.waitForTimeout(300);
+    assert(await p.getByRole('alertdialog').isVisible(), 'clearing the sheet asks first');
+    await p.getByRole('button', { name: 'No' }).tap();
+    await p.getByRole('button', { name: 'Home' }).tap();
+    await p.waitForTimeout(500);
+  }
+
+  // 3. Create: crayon, a closed shape filled by the bucket, shapes dragged to size stay, Pals move, undo.
+  // Spots are given as parts of the sheet (0 to 1) and the sheet is measured again each time: it shrinks when a sticker row opens.
+  await p.getByRole('button', { name: /^Create/ }).tap();
+  await p.waitForTimeout(900);
+  await p.getByRole('radio', { name: 'Plain paper' }).tap();
+  await p.getByRole('tab', { name: 'Brushes' }).tap();
+  await p.getByRole('radio', { name: 'Crayon', exact: true }).tap();
   const sheet = () => p.locator('.sheet-frame .sheet-paper').boundingBox();
   const drag = async (pts) => {
     const db = await sheet();
@@ -139,7 +201,7 @@ const assert = (ok, what) => {
   const patch = async ([fx, fy]) =>
     p.evaluate(
       ([fx, fy]) => {
-        const c = document.querySelector('.sketch-canvas');
+        const c = document.querySelector('.sketch-canvas:not(.scene-layer)');
         const d = c.getContext('2d').getImageData(Math.round(c.width * fx) - 10, Math.round(c.height * fy) - 10, 20, 20).data;
         const sum = [0, 0, 0, 0];
         for (let i = 0; i < d.length; i++) sum[i % 4] += d[i];
@@ -154,7 +216,7 @@ const assert = (ok, what) => {
           const r = indexedDB.open('coloring');
           r.onsuccess = () => {
             const q = r.result.transaction('sketches').objectStore('sketches').getAll();
-            q.onsuccess = () => res(q.result.filter((s) => !s.id.startsWith('paint-')).map((s) => s.strokes)[0]);
+            q.onsuccess = () => res(q.result.filter((s) => !s.id.startsWith('paint-')).sort((a, b) => (b.created ?? 0) - (a.created ?? 0)).map((s) => s.strokes)[0]);
           };
         }),
     );
@@ -166,14 +228,14 @@ const assert = (ok, what) => {
     [0.15, 0.35],
     [0.15, 0.1],
   ]);
-  await p.getByRole('radio', { name: /^Bucket/ }).tap();
+  await p.getByRole('radio', { name: /^Paint bucket/ }).tap();
   await pick('Red');
   await drag([[0.35, 0.22]]);
   const inside = await patch([0.35, 0.22]);
   const outside = await patch([0.8, 0.22]);
   assert(inside[3] > 200 && inside[0] > 150 && inside[1] < 140, `the bucket fills inside a closed shape (${inside})`);
   assert(outside[3] < 30, `...and not outside it (${outside})`);
-  await p.getByRole('radio', { name: /^Shapes/ }).tap();
+  await p.getByRole('tab', { name: 'Shapes' }).tap();
   await p.waitForTimeout(300);
   await pick('square');
   await pick('Peach');
@@ -192,11 +254,11 @@ const assert = (ok, what) => {
   ]);
   m = await marks();
   assert(m.length === 4 && m[2].x === square.x && m[2].y === square.y, 'a shape stays where it was put');
-  await p.getByRole('button', { name: 'Take back the last color' }).tap();
+  await p.getByRole('button', { name: 'Undo' }).tap();
   await p.waitForTimeout(300);
-  await p.getByRole('radio', { name: /^Pal stickers/ }).tap();
+  await p.getByRole('tab', { name: /^Characters/ }).tap();
   await p.waitForTimeout(300);
-  await pick('ribbit');
+  await pick('Ribbit');
   await drag([
     [0.5, 0.5],
     [0.75, 0.5],
@@ -212,22 +274,28 @@ const assert = (ok, what) => {
   await p.waitForTimeout(300);
   m = await marks();
   assert(m.length === 4 && m.at(-1).s === 'ribbit' && m.at(-1).x < pal.x - 100, 'a Pal can be picked up and moved');
-  await p.getByRole('button', { name: 'Back to My Drawings' }).tap();
-  await p.waitForTimeout(800);
-  assert((await p.locator('.wall-grid li:not(.start-new)').count()) === 1, 'the drawing hangs on My Drawings');
+  await p.getByRole('tab', { name: 'Backgrounds and patterns' }).tap();
+  await p.getByRole('radio', { name: 'Little hearts' }).tap();
+  await p.waitForTimeout(300);
+  assert(await p.locator('.scene-layer').evaluate((c) => c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3] > 0), 'a pattern goes under the drawing');
+  await p.getByRole('button', { name: 'Keep it in My Gallery' }).tap();
+  await p.waitForTimeout(2400);
+  assert((await p.locator('.wall-grid li:not(.start-new)').count()) === 2, 'the drawings from Draw and Create hang on My Drawings');
   await p.locator('.wall-grid li:not(.start-new) .framed').first().tap();
   await p.waitForTimeout(5000);
-  assert((await p.locator('.sketch-canvas').count()) === 1, 'a drawing opens again from the wall (and replays)');
+  assert((await p.locator('.sketch-canvas:not(.scene-layer)').count()) === 1, 'a drawing opens again from the wall (and replays)');
   const again = await patch([0.35, 0.22]);
   assert(again[3] > 200 && again[0] > 150, `the bucket fill is still there when it opens again (${again})`);
   await p.getByRole('button', { name: 'Back to My Drawings' }).tap();
-  await p.waitForTimeout(500);
-  await p.getByRole('button', { name: 'Back to my room' }).tap();
-  await p.waitForTimeout(500);
+  await p.waitForTimeout(600);
+  await p.getByRole('button', { name: 'Give this drawing a name' }).first().tap();
+  await p.getByRole('textbox').fill('Frog house');
+  await p.getByRole('button', { name: 'Keep this name' }).tap();
+  await p.waitForTimeout(300);
+  assert((await p.locator('.name-tag').first().innerText()).includes('Frog house'), 'a drawing can be named');
 
   // 4. Walls, removing, night, and everything kept after a reload
   await p.getByRole('tab', { name: /My Pals/ }).tap();
-  await p.getByRole('button', { name: /^My Pals,/ }).tap();
   await p.waitForTimeout(700);
   const pals = await p.locator('.wall-grid li:not(.start-new)').count();
   assert(pals === 2, 'My Pals shows the little and the big page');
@@ -241,16 +309,22 @@ const assert = (ok, what) => {
   await p.getByRole('button', { name: 'Yes, take it off' }).tap();
   await p.waitForTimeout(400);
   assert((await p.locator('.wall-grid li:not(.start-new)').count()) === pals - 1, 'a picture can be taken off the wall');
-  await p.getByRole('button', { name: 'Back to my room' }).tap();
+  await p.getByRole('button', { name: 'Home' }).tap();
   await p.waitForTimeout(400);
-  await p.getByRole('button', { name: 'Night' }).tap();
+  await p.getByRole('button', { name: 'Settings, for grown-ups' }).tap();
+  await passGate();
+  await p.getByRole('switch', { name: 'Night' }).tap();
+  await p.getByRole('button', { name: 'Done' }).tap();
   await p.waitForTimeout(200);
   assert((await p.evaluate(() => document.documentElement.dataset.theme)) === 'night', 'the night switch works');
   await p.reload();
   await p.waitForTimeout(1800);
   assert((await p.evaluate(() => document.documentElement.dataset.theme)) === 'night', 'night is remembered');
+  await p.getByRole('button', { name: /^My Gallery/ }).tap();
+  await p.waitForTimeout(600);
   await p.getByRole('tab', { name: /My Drawings/ }).tap();
-  assert((await p.getByRole('button', { name: /^My Drawings,/ }).getAttribute('aria-label')).includes('1 picture'), 'the drawing is kept after a reload');
+  await p.waitForTimeout(400);
+  assert((await p.locator('.name-tag').first().innerText()).includes('Frog house'), 'the named drawing is kept after a reload');
   assert(errors.length === 0, `no errors (${errors.join(' | ')})`);
   await b.close();
 })();

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import Tape from './Tape.jsx';
 import { drawStrokes, stepsOf } from '../sketches.js';
-import { PAL_SIZE, PICTURE_STAMPS, STAMP_SIZE, drawStamp, loadStickerImages, palAt } from '../stamps.js';
+import { PAL_SIZE, STAMP_SIZE, drawStamp, loadStickerImages, palAt, shapeOf } from '../stamps.js';
 import { drawFill } from '../fillMarks.js';
 import { crayonRub, sfx } from '../audio.js';
 import { crayonPaint } from '../crayonTexture.js';
 import { useCrayonLines } from '../useCrayonLines.js';
+import { drawScene } from '../scenes.js';
 
 const marks = { paint: crayonPaint, stamp: (context, mark, scale) => drawStamp(context, mark, scale, crayonPaint), fill: drawFill };
 
@@ -18,10 +19,12 @@ const LIFT = 46;
  * puts down the usual size) and stays; a Pal follows the finger, lands where it's let go and can be moved again.
  * The bucket fills the area under the finger up to the lines: a closed shape, or the whole background.
  * Every mark is kept, so Undo takes back the last one. Opened again from the wall, the drawing first replays
- * itself mark by mark (a tap skips).
+ * itself mark by mark (a tap skips). A drawing made in Create may have a background (`sketch.scene`): it lies on
+ * its own layer under the drawing, so the eraser only takes off what was drawn.
  */
 export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying, onReplayed, onStroke, onMoveStamp }) {
   const holder = useRef(null);
+  const sceneCanvas = useRef(null);
   const replay = useRef(null);
   const carried = useRef(null); // { index (-1 for a new one), mark }
   const strokesRef = useRef(sketch.strokes);
@@ -39,6 +42,7 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
     holder,
     canvas: canvasRef,
     size: tool.size,
+    brush: tool.brush ?? 'crayon',
     isMirrored: Boolean(tool.mirror),
     pickColor,
     redraw: (context, width) => {
@@ -84,7 +88,7 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
 
   /** A shape grows from where the finger went down to where it is (pictures keep their proportions). */
   function dragOutShape(x0, y0) {
-    const isPicture = PICTURE_STAMPS.includes(tool.shape);
+    const isPicture = !shapeOf(tool.shape);
     const mark = { t: 'stamp', s: tool.shape, c: pickColor(), x: x0, y: y0, w: STAMP_SIZE, h: STAMP_SIZE };
     carried.current = { index: -1, mark };
     sfx.peel();
@@ -115,6 +119,25 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(paintNow, [sketch]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The background, drawn again whenever the sheet changes size.
+  useEffect(() => {
+    const c = sceneCanvas.current;
+    const box = holder.current;
+    if (!c || !box) return undefined;
+    const draw = () => {
+      // The sheet may already be leaving when the last size change arrives.
+      if (!box.isConnected) return;
+      const ratio = Math.min(2.5, window.devicePixelRatio || 1);
+      c.width = Math.round(box.offsetWidth * ratio);
+      c.height = Math.round(box.offsetHeight * ratio);
+      drawScene(c.getContext('2d'), sketch.scene, c.width);
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [sketch.scene]);
+
   // The replay: the marks appear in the order they were made, in a few seconds, with the crayon's sound.
   useEffect(() => {
     if (!isReplaying) return undefined;
@@ -141,9 +164,10 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
   }, [isReplaying]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div ref={holder} className={`sheet-paper lifted blank ${tool.kind === 'draw' ? '' : 'stamping'}`} {...handlers}>
+    <div ref={holder} className={`sheet-paper lifted blank ${tool.kind === 'draw' ? '' : 'stamping'} ${tool.brush === 'eraser' && tool.kind === 'draw' ? 'erasing' : ''}`} {...handlers}>
       <Tape color="#9fd3c7" />
-      <canvas ref={canvasRef} className="sketch-canvas" aria-label="A blank sheet to draw on" />
+      {sketch.scene && <canvas ref={sceneCanvas} className="sketch-canvas scene-layer" aria-hidden="true" />}
+      <canvas ref={canvasRef} className="sketch-canvas" aria-label="A sheet to draw on" />
       {/* With the mirror on, a dotted line down the middle shows where the drawing is mirrored. */}
       {tool.mirror && tool.kind === 'draw' && <div className="mirror-line" aria-hidden="true" />}
       <div className="grain" aria-hidden="true" />

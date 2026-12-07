@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { SIZES, SKETCH_W, drawStroke, pressureOf } from './sketches.js';
 import { crayonRub } from './audio.js';
 import { crayonPaint } from './crayonTexture.js';
+import { brushWidth, isLayered } from './brushes.js';
 
 /**
  * Drawing waxy crayon lines on a canvas that covers a sheet (the blank sheet, or the paint layer over a big-book
@@ -22,7 +23,7 @@ const PEN_KEEPS_MS = 12000;
 let penUsedAt = -Infinity;
 const isPalm = (event) => event.pointerType === 'touch' && performance.now() - penUsedAt < PEN_KEEPS_MS;
 
-export function useCrayonLines({ holder, surface = holder, canvas, size, isMirrored = false, pickColor, redraw, onLine, onTap }) {
+export function useCrayonLines({ holder, surface = holder, canvas, size, brush = 'crayon', isMirrored = false, zoomOf = () => 1, pickColor, redraw, onLine, onTap }) {
   const line = useRef(null);
   const geometry = useRef({ x: 0, y: 0, width: 1 }); // where the holder sits on the canvas, in canvas pixels
   const carry = useRef(null);
@@ -92,8 +93,10 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, isMirro
     const angle = tilt.length ? Math.atan2(tilt[1], tilt[0]) : 0;
     const dx = event.clientX - cx;
     const dy = event.clientY - cy;
-    const ux = dx * Math.cos(-angle) - dy * Math.sin(-angle);
-    const uy = dx * Math.sin(-angle) + dy * Math.cos(-angle);
+    // Zoomed in (a big-book page seen closer), a finger moving 1 pixel moves less on the sheet.
+    const zoom = zoomOf();
+    const ux = (dx * Math.cos(-angle) - dy * Math.sin(-angle)) / zoom;
+    const uy = (dx * Math.sin(-angle) + dy * Math.cos(-angle)) / zoom;
     const scale = SKETCH_W / holder.current.offsetWidth;
     return [Math.round((ux + holder.current.offsetWidth / 2) * scale), Math.round((uy + holder.current.offsetHeight / 2) * scale)];
   };
@@ -112,10 +115,23 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, isMirro
     }
     event.currentTarget.setPointerCapture?.(event.pointerId);
     const pressed = pressureOf(event);
-    line.current = { id: event.pointerId, stroke: { c: pickColor(), w: SIZES[size], p: point, ...(pressed ? { q: [pressed] } : {}), ...(isMirrored ? { m: 1 } : {}) }, at: performance.now() };
+    const stroke = { c: pickColor(), w: brushWidth(brush, SIZES[size]), p: point };
+    if (brush !== 'crayon') stroke.b = brush;
+    if (pressed && (brush === 'crayon' || brush === 'pencil')) stroke.q = [pressed];
+    if (isMirrored) stroke.m = 1;
+    // A brush drawn in layers is redrawn whole on each move, over a copy of the sheet as it was before the line.
+    let before = null;
+    if (isLayered(brush)) {
+      before = document.createElement('canvas');
+      before.width = canvas.current.width;
+      before.height = canvas.current.height;
+      before.getContext('2d').drawImage(canvas.current, 0, 0);
+    }
+    line.current = { id: event.pointerId, stroke, before, at: performance.now() };
     crayonRub.start();
     crayonRub.speed(0.3);
-    paintNow();
+    if (before) drawWhole(line.current);
+    else paintNow();
   };
   const onPointerMove = (event) => {
     if (carry.current?.id === event.pointerId) return carry.current.move(toSheet(event));
@@ -133,7 +149,17 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, isMirro
     const now = performance.now();
     crayonRub.speed(far / Math.max(8, now - d.at));
     d.at = now;
-    drawStroke(canvas.current.getContext('2d'), d.stroke, geometry.current.width / SKETCH_W, p.length - 2, crayonPaint);
+    if (d.before) drawWhole(d);
+    else drawStroke(canvas.current.getContext('2d'), d.stroke, geometry.current.width / SKETCH_W, p.length - 2, crayonPaint);
+  };
+  const drawWhole = ({ stroke, before }) => {
+    const context = canvas.current.getContext('2d');
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+    context.drawImage(before, 0, 0);
+    const { x, y, width } = geometry.current;
+    context.translate(x, y);
+    drawStroke(context, stroke, width / SKETCH_W, 0, crayonPaint);
   };
   const onPointerEnd = (event) => {
     if (carry.current?.id === event.pointerId) {
@@ -148,5 +174,13 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, isMirro
     onLine(d.stroke);
   };
 
-  return { handlers: { onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd }, paintNow };
+  /** Drop the line being drawn without keeping it (a second finger came to pinch). */
+  const abort = () => {
+    if (!line.current) return;
+    line.current = null;
+    crayonRub.stop();
+    paintNow();
+  };
+
+  return { handlers: { onPointerDown, onPointerMove, onPointerUp: onPointerEnd, onPointerCancel: onPointerEnd }, paintNow, abort };
 }

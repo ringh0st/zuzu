@@ -3,13 +3,14 @@ import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { isNativeApp } from './lib/platform.js';
 import { crayonPaint } from './crayonTexture.js';
+import { drawScene } from './scenes.js';
 
 /**
  * Makes a picture of a colored page (the drawing on paper with the Pal's name, and the crayon painted over the
- * sheet, `paint` marks measured from the picture's square) or of a free drawing (a canvas) and offers it to share
+ * sheet, `paint` marks measured from the picture's square) or of a free drawing (a canvas, over its background `scene` if it has one) and offers it to share
  * or save, for a parent to keep or send to grandma.
  */
-export async function savePicture(source, name, paint = null) {
+export async function savePicture(source, name, paint = null, scene = null) {
   const size = 1200;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -18,6 +19,7 @@ export async function savePicture(source, name, paint = null) {
   c.fillStyle = '#fffcf4';
   c.fillRect(0, 0, canvas.width, canvas.height);
   if (source instanceof HTMLCanvasElement) {
+    drawScene(c, scene, canvas.width);
     c.drawImage(source, 0, 0, canvas.width, canvas.height);
   } else {
     const copy = source.cloneNode(true);

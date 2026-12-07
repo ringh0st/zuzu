@@ -1,0 +1,96 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { BRUSHES, BRUSH_GROUPS, brushWidth, drawBrush, isLayered, mix, sideLine } from './brushes.js';
+import { DRAW_COLORS, MIX_PAINTS, MORE_COLORS, mixPaints } from './palette.js';
+import { PATTERNS, SCENES, SCENE_NAMES, drawScene } from './scenes.js';
+import { cleanName, madeUpName } from './names.js';
+import { newSketch, redoStroke, undoStroke } from './sketches.js';
+
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+/** A pretend 2D context that takes any drawing call and counts what was filled and stroked. */
+function pretend() {
+  const count = { fill: 0, stroke: 0 };
+  const context = new Proxy(
+    {},
+    {
+      get: (target, key) => {
+        if (key === 'fill' || key === 'stroke') return () => count[key]++;
+        if (key === 'fillRect') return () => count.fill++;
+        if (key in target) return target[key];
+        return key === 'createLinearGradient' || key === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {};
+      },
+      set: (target, key, value) => {
+        target[key] = value;
+        return true;
+      },
+    },
+  );
+  return { context, count };
+}
+
+test('the tray shows every brush once, in its groups', () => {
+  assert.deepEqual(BRUSH_GROUPS.flat().sort(), [...BRUSHES].sort());
+  for (const brush of BRUSHES) assert.ok(brushWidth(brush, 20) > 0, brush);
+  assert.ok(isLayered('stars') && !isLayered('marker'));
+});
+
+test('colors mix toward each other, and a line has sides', () => {
+  assert.equal(mix('#000000', '#ffffff', 0.5), '#808080');
+  assert.equal(mix('#ff0000', '#ff0000', 0.7), '#ff0000');
+  assert.deepEqual(sideLine([0, 0, 10, 0], 5), [0, 5, 10, 5]);
+});
+
+test('the magic star brush puts stars along the whole line, more for a longer one', () => {
+  const short = pretend();
+  drawBrush(short.context, { b: 'stars', c: '#f284b5', w: 30, p: [0, 0, 60, 0] }, 1);
+  const long = pretend();
+  drawBrush(long.context, { b: 'stars', c: '#f284b5', w: 30, p: [0, 0, 300, 0, 300, 300] }, 1);
+  assert.ok(short.count.fill >= 2);
+  assert.ok(long.count.fill > short.count.fill * 4);
+  const dot = pretend();
+  drawBrush(dot.context, { b: 'stars', c: '#f284b5', w: 30, p: [10, 10] }, 1);
+  assert.equal(dot.count.fill, 1, 'a tap leaves one star');
+});
+
+test('the paint pot mixes like paint', () => {
+  assert.equal(mixPaints([]), null);
+  const [red, yellow, blue, white] = MIX_PAINTS.map((p) => p.color);
+  const [r, g, b] = channels(mixPaints([red, yellow]));
+  assert.ok(r > 200 && g > 80 && g < 180 && b < 80, `red and yellow make orange (${r},${g},${b})`);
+  const green = channels(mixPaints([yellow, blue]));
+  assert.ok(green[1] > green[0] && green[1] > green[2], `yellow and blue make green (${green})`);
+  const pink = channels(mixPaints([red, white]));
+  assert.ok(pink[1] > channels(red)[1], 'white makes it lighter');
+  assert.equal(mixPaints([red, red, red]), red);
+});
+
+test('the palette has no repeats and only proper colors', () => {
+  const all = [...DRAW_COLORS.map((c) => c.color), ...MORE_COLORS];
+  assert.equal(new Set(all).size, all.length);
+  for (const c of all) assert.match(c, /^#[0-9a-f]{6}$/);
+});
+
+test('every background and pattern has a name and draws', () => {
+  for (const id of [...SCENES, ...PATTERNS]) {
+    assert.ok(SCENE_NAMES[id], id);
+    const { context, count } = pretend();
+    drawScene(context, id, 400);
+    assert.ok(count.fill + count.stroke > 0, `${id} draws something`);
+  }
+});
+
+test('undo then redo gives the same drawing back', () => {
+  const mark = { c: '#000', w: 10, p: [0, 0, 5, 5] };
+  const drawn = { ...newSketch('a'), strokes: [mark] };
+  const taken = undoStroke(drawn);
+  assert.equal(taken.strokes.length, 0);
+  assert.deepEqual(redoStroke(taken, mark).strokes, [mark]);
+});
+
+test('a drawing name is kept tidy, and a made-up one is two friendly words', () => {
+  assert.equal(cleanName('  Frog   house  '), 'Frog house');
+  assert.equal(cleanName('x'.repeat(40)).length, 24);
+  assert.equal(cleanName('   '), '');
+  assert.match(madeUpName(() => 0), /^\w+ \w+$/);
+});

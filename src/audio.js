@@ -61,7 +61,7 @@ function hiss({ at = 0, length = 0.3, from = 1200, to = from, q = 1, gain = 0.2,
 }
 
 /** A soft mallet note: a sine with a quick bright overtone. */
-function tone({ at = 0, freq = 440, length = 0.9, gain = 0.08, type = 'sine', bright = 0.25 }) {
+function tone({ at = 0, freq = 440, length = 0.9, gain = 0.08, type = 'sine', bright = 0.25, slide = 0 }) {
   const c = context();
   if (!c || !isOn) return;
   const t = c.currentTime + at;
@@ -73,6 +73,11 @@ function tone({ at = 0, freq = 440, length = 0.9, gain = 0.08, type = 'sine', br
   const main = c.createOscillator();
   main.type = type;
   main.frequency.value = freq;
+  // A slide starts the note lower and lets it rise, like a drop of water.
+  if (slide) {
+    main.frequency.setValueAtTime(freq * (1 - slide), t);
+    main.frequency.exponentialRampToValueAtTime(freq, t + length * 0.6);
+  }
   main.connect(env);
   main.start(t);
   main.stop(t + length + 0.05);
@@ -165,6 +170,11 @@ export const sfx = {
     hiss({ length: 0.7, from: 500, to: 1400, q: 0.7, gain: 0.12, attack: 0.08, tremolo: 6 });
     tone({ at: 0.15, freq: noteOf(index) / 2, length: 1, gain: 0.06, bright: 0 });
     tone({ at: 0.55, freq: noteOf(index), length: 0.8, gain: 0.05, bright: 0.3 });
+  },
+  /** A drop of paint falling into the mixing pot: a round little plop, a touch higher with each drop. */
+  drip(count) {
+    tone({ freq: 520 + Math.min(count, 8) * 40, length: 0.18, gain: 0.07, type: 'sine', bright: 0, slide: 0.6 });
+    hiss({ at: 0.03, length: 0.08, from: 1400, q: 2, gain: 0.04, attack: 0.005 });
   },
   /** A rubber stamp: a soft thump, then a little pop. */
   stamp() {

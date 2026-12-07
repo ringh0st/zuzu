@@ -7,28 +7,35 @@ import PageFace from './components/PageFace.jsx';
 import CrayonBox from './components/CrayonBox.jsx';
 import Spiral from './components/Spiral.jsx';
 import Dialog from './components/Dialog.jsx';
-import Room from './components/Room.jsx';
+import Home from './components/Home.jsx';
+import Shelf from './components/Shelf.jsx';
 import Gallery from './components/Gallery.jsx';
 import PageThumb from './components/PageThumb.jsx';
 import SketchThumb from './components/SketchThumb.jsx';
-import { StampRow, ToolRack } from './components/ToolRack.jsx';
+import { ToolRack } from './components/ToolRack.jsx';
+import DrawTray from './components/DrawTray.jsx';
 import Sheet from './components/Sheet.jsx';
 import Sketch from './components/Sketch.jsx';
 import BackButton from './components/BackButton.jsx';
+import Settings from './components/Settings.jsx';
+import Confetti from './components/Confetti.jsx';
 import { PAGES } from './pages.js';
 import { BOOKS } from './books.js';
-import { CRAYONS, GLITTER, RAINBOW, canUndo, cleanPage, coloredPageIds, colorFor, isPageDone, paintPart, restoreBook, undoOnPage } from './book.js';
-import { DEFAULT_SIZE, addStroke, clearSketch, isBlank, moveStamp, newSketch, undoStroke } from './sketches.js';
+import { CRAYONS, GLITTER, canUndo, cleanPage, coloredPageIds, colorFor, isPageDone, paintPart, restoreBook, undoOnPage } from './book.js';
+import { DEFAULT_SIZE, addStroke, clearSketch, isBlank, moveStamp, newSketch, redoStroke, undoStroke } from './sketches.js';
+import { DEFAULT_COLOR } from './palette.js';
 import { deleteSketch, loadSketches, saveSketch } from './sketchStore.js';
 import { spreadColor } from './drawingDom.js';
 import { savePicture } from './savePicture.js';
 import ParentGate from './components/ParentGate.jsx';
+import NameDialog from './components/NameDialog.jsx';
 import { music, sfx } from './audio.js';
 import { store } from './storage.js';
 import { currentTheme, saveTheme } from './theme.js';
 
 const PAINT_SECONDS = 0.55;
 const COVER_MS = 950;
+const SAVED_MS = 1500;
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 const Glyph = ({ d }) => (
@@ -38,7 +45,7 @@ const Glyph = ({ d }) => (
     height="24"
     fill="none"
     stroke="currentColor"
-    strokeWidth="2.2"
+    strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
     aria-hidden="true"
@@ -49,25 +56,24 @@ const Glyph = ({ d }) => (
 const ICONS = {
   clean: 'M4 20h16M7.5 16.5 4 13l8.5-8.5a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L11 18H8.5M9 8l7 7',
   share: 'M12 15V4M8 8l4-4 4 4M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13',
-  sound: 'M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',
-  mute: 'M11 5 6 9H3v6h3l5 4zM16 9l5 6M21 9l-5 6',
-  music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
   undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+  redo: 'M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
   remove: 'M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6',
   done: 'M5 12.5l4.5 4.5L19 7.5',
-  moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
-  sun: 'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM12 1.5V4M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8',
+  gear: 'M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
+  keep: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM12 15.5s-4-2.4-4-5a2 2 0 0 1 4-.8 2 2 0 0 1 4 .8c0 2.6-4 5-4 5z',
 };
+const FRESH_TOOL = { kind: 'draw', brush: 'crayon', size: DEFAULT_SIZE, shape: 'square', pal: 'waffles', tab: 'brushes', mirror: false };
 
 /**
- * My Pals Coloring Book: two books for 3 to 10 (easy to start, with more to find: glitter, stamps, crayon sizes,
- * replays, and the big book's detailed pages to fill or paint by hand).
- * Places, each with one way back (a picture of where it goes, top left):
- * - the room: two walls, My Drawings and My Pals, and on the desk the two books and a blank pad;
- * - a wall up close: every picture with its day; a tap opens it again (a drawing replays itself first);
- * - a book: only for choosing, so turning pages never gets in the way of coloring; a tap on a Pal takes it out;
- * - the sheet: the Pal (or a blank page) big on the desk, with the crayon box. Nothing moves there: tap or slide
- *   a finger to color, paint by hand on the big book's pages, or draw and stamp freely on the blank page.
+ * Zuzu: drawing and coloring for 3 to 10 (easy to start, with more to find: brushes, glitter, stickers,
+ * backgrounds, the big book's details). Places, each with one way back (a picture of where it goes, top left):
+ * - home: four big cards, Draw, Color, Create and My Gallery, with the Pals peeking over them;
+ * - Draw: a sheet to draw on with brushes and colors in a tray, Undo, Redo, Clear and Save ("keep it");
+ * - Create: the same sheet with a background, Pal stickers, shapes and the mirror;
+ * - Color: the coloring books on a shelf; a book is only for choosing; a Pal taken out of it is colored on a
+ *   sheet on the desk (tap or slide a finger to fill, or paint by hand on the big book's pages);
+ * - My Gallery: two walls, My Drawings and My Pals; a tap opens a picture again (a drawing replays itself).
  */
 export default function App() {
   const [book, setBook] = useState(() => restoreBook(store.get('coloring.book', null)));
@@ -75,26 +81,35 @@ export default function App() {
   const [paints, setPaints] = useState({}); // crayon painted by hand over big-book pages: { pageId: { strokes, updated } }
   const [bigPages, setBigPages] = useState(null);
   const [indexes, setIndexes] = useState(() => ({ little: store.get('coloring.page', 0), big: store.get('coloring.page.big', 0) }));
-  const [view, setView] = useState({ name: 'room' }); // room | wall { kind } | book { bookId } | page { pageId, from } | sketch { id, from, replay }
-  const [sketchTool, setSketchTool] = useState({ kind: 'draw', size: DEFAULT_SIZE, shape: 'square', pal: 'waffles' });
+  // home | shelf | gallery { kind } | book { bookId } | page { pageId, from } | sketch { id, from, replay }
+  const [view, setView] = useState({ name: 'home' });
+  const [wall, setWall] = useState(() => (store.get('coloring.roomWall', 'drawings') === 'pals' ? 'pals' : 'drawings'));
+  const [drawTool, setDrawTool] = useState(FRESH_TOOL);
+  const [drawColor, setDrawColor] = useState(() => store.get('coloring.drawColor', DEFAULT_COLOR));
   const [pageTool, setPageTool] = useState({ kind: 'fill', size: 0 });
   const [isCoverOpen, setIsCoverOpen] = useState(false);
   const [crayonId, setCrayonId] = useState(() => store.get('coloring.crayon', 'red'));
   const [isSoundOn, setIsSoundOn] = useState(() => store.get('coloring.sound', true));
   const [isMusicOn, setIsMusicOn] = useState(() => store.get('coloring.music', true));
+  const [isCalm, setIsCalm] = useState(() => store.get('coloring.calm', false));
+  const [theme, setTheme] = useState(currentTheme);
   const [request, setRequest] = useState(null);
   const [celebrate, setCelebrate] = useState(null); // { pageId, id }
   const [pinnedId, setPinnedId] = useState(null);
   const [isCleaning, setIsCleaning] = useState(false);
-  const [theme, setTheme] = useState(currentTheme);
   const [isRemoving, setIsRemoving] = useState(false); // the wall's pictures show a ✗ to take one off
   const [toRemove, setToRemove] = useState(null); // the picture asked about
+  const [gate, setGate] = useState(null); // what the grown-ups question is for: 'share' | 'settings'
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [savedAt, setSavedAt] = useState(null);
   const [hasStarted, setHasStarted] = useState(false);
   const taps = useRef(0);
   const svgRef = useRef(null);
   const canvasRef = useRef(null);
   const paintRef = useRef(null);
   const actions = useRef({}); // per page, the order of fills and painted lines this visit, so Undo takes back the last
+  const redos = useRef({}); // per drawing, the marks Undo took away (until a new mark is made)
+  const [, setRedoCount] = useState(0);
   const bookRef = useRef(book);
   bookRef.current = book;
   const isReduced = useMemo(reducedMotion, []);
@@ -103,6 +118,7 @@ export default function App() {
   const pagesOf = (bookId) => (bookId === 'big' ? (bigPages ?? []) : PAGES);
   const page = view.name === 'page' ? allPages.find((p) => p.id === view.pageId) : null;
   const sketch = view.name === 'sketch' ? sketches.find((s) => s.id === view.id) : null;
+  const mode = sketch?.mode === 'create' ? 'create' : 'draw';
   const doneIds = useMemo(() => new Set(allPages.filter((p) => isPageDone(book, p)).map((p) => p.id)), [book, allPages]);
   const palItems = useMemo(() => {
     const ids = new Set([...coloredPageIds(book), ...Object.keys(paints).filter((id) => paints[id].strokes.length)]);
@@ -115,6 +131,17 @@ export default function App() {
       .filter(Boolean)
       .sort((a, b) => b.at - a.at);
   }, [book, paints, doneIds, allPages]);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [toName, setToName] = useState(null);
+  const nameSketch = (id, name) =>
+    setSketches((all) =>
+      all.map((s) => {
+        if (s.id !== id) return s;
+        const next = { ...s, name: name || undefined };
+        saveSketch(next);
+        return next;
+      }),
+    );
   const drawingItems = useMemo(
     () =>
       sketches
@@ -126,12 +153,13 @@ export default function App() {
 
   useEffect(() => {
     loadSketches().then((saved) => {
+      setIsLoaded(true);
       const kept = {};
       for (const record of saved) if (record.id.startsWith('paint-')) kept[record.id.slice(6)] = record;
       setPaints((now) => ({ ...kept, ...now }));
       setSketches((now) => (now.length ? now : saved.filter((record) => !record.id.startsWith('paint-'))));
     });
-    // The big book's pages are bigger, so they load on their own once the room is up.
+    // The big book's pages are bigger, so they load on their own once home is up.
     import('./bigPages.js').then((module) => setBigPages(module.BIG_PAGES));
   }, []);
   useEffect(() => store.set('coloring.book', book), [book]);
@@ -140,6 +168,12 @@ export default function App() {
     store.set('coloring.page.big', indexes.big);
   }, [indexes]);
   useEffect(() => store.set('coloring.crayon', crayonId), [crayonId]);
+  useEffect(() => store.set('coloring.drawColor', drawColor), [drawColor]);
+  useEffect(() => store.set('coloring.roomWall', wall), [wall]);
+  useEffect(() => {
+    store.set('coloring.calm', isCalm);
+    document.documentElement.dataset.calm = isCalm ? 'on' : 'off';
+  }, [isCalm]);
   useEffect(() => {
     sfx.setOn(isSoundOn);
     store.set('coloring.sound', isSoundOn);
@@ -156,7 +190,20 @@ export default function App() {
     setHasStarted(true);
   };
 
-  // --- Moving between the room, the walls, the books and the sheet ---------------------------------------
+  // --- Moving between home, the shelf, the books, the gallery and the sheets ------------------------------
+  const go = (next) => {
+    sfx.turn();
+    setIsRemoving(false);
+    setView(next);
+  };
+  const openPlace = (place) => {
+    start();
+    if (place === 'draw') return openSketch(null, 'draw', 'home');
+    if (place === 'create') return openSketch(null, 'create', 'home');
+    if (place === 'color') return go({ name: 'shelf' });
+    setPinnedId(null);
+    return go({ name: 'gallery' });
+  };
   const openBook = (bookId) => {
     if (bookId === 'big' && !bigPages) return;
     start();
@@ -174,40 +221,52 @@ export default function App() {
     setCelebrate(null);
     setView({ name: 'page', pageId, from });
   };
-  const openSketch = (existing) => {
+  const openSketch = (existing, sheetMode = 'draw', from = 'gallery') => {
     start();
     sfx.turn();
-    const s = existing ?? newSketch();
+    const s = existing ?? { ...newSketch(), mode: sheetMode, ...(sheetMode === 'create' ? { scene: 'meadow' } : {}) };
     if (!existing) setSketches((all) => [...all, s]);
-    setView({ name: 'sketch', id: s.id, from: 'drawings', replay: Boolean(existing) });
+    const isCreate = s.mode === 'create';
+    // A new Create sheet opens on its backgrounds, so the first thing to choose is the world to draw in.
+    setDrawTool((t) => (isCreate ? { ...t, tab: existing ? 'brushes' : 'scenes', kind: existing ? 'draw' : t.kind } : { ...t, tab: 'brushes', kind: t.kind === 'bucket' ? 'bucket' : 'draw', mirror: false }));
+    setView({ name: 'sketch', id: s.id, from, replay: Boolean(existing) });
   };
-  const openWall = (kind) => {
-    start();
-    sfx.turn();
-    setPinnedId(null);
-    setIsRemoving(false);
-    setView({ name: 'wall', kind });
+  /** Leaves a sheet: a blank one is thrown away, one with marks is pinned on its wall as the child gets there. */
+  const leaveSketch = (to) => {
+    if (isBlank(sketch)) {
+      setSketches((all) => all.filter((s) => s.id !== sketch.id));
+      deleteSketch(sketch.id);
+    } else setPinnedId(sketch.id);
+    delete redos.current[sketch.id];
+    if (to === 'gallery') setWall('drawings');
+    go(to === 'gallery' ? { name: 'gallery' } : { name: 'home' });
   };
-  /** Back to where the child came from; a new drawing or colored page is pinned on its wall as they arrive. */
   const goBack = () => {
-    sfx.turn();
-    setIsRemoving(false);
-    if (view.name === 'wall' || view.name === 'book') return setView({ name: 'room' });
-    if (view.name === 'sketch') {
-      if (isBlank(sketch)) {
-        setSketches((all) => all.filter((s) => s.id !== sketch.id));
-        deleteSketch(sketch.id);
-      } else setPinnedId(sketch.id);
-      return setView({ name: 'wall', kind: 'drawings' });
-    }
+    if (view.name === 'shelf' || view.name === 'gallery') return go({ name: 'home' });
+    if (view.name === 'book') return go({ name: 'shelf' });
+    if (view.name === 'sketch') return leaveSketch(view.from === 'gallery' ? 'gallery' : 'home');
     if (view.from === 'book') {
       setIsCoverOpen(true);
-      return setView({ name: 'book', bookId: page.book });
+      return go({ name: 'book', bookId: page.book });
     }
     setPinnedId(`page-${view.pageId}`);
-    return setView({ name: 'wall', kind: 'pals' });
+    setWall('pals');
+    return go({ name: 'gallery' });
   };
-  const openWallItem = (item) => (item.page ? openPage(item.page.id, 'pals') : openSketch(item.sketch));
+  const openWallItem = (item) => (item.page ? openPage(item.page.id, 'gallery') : openSketch(item.sketch));
+  /** Save: a little celebration, then the drawing goes up on the wall in My Gallery. */
+  const keep = () => {
+    if (savedAt) return;
+    sfx.finished();
+    setSavedAt(performance.now());
+    setTimeout(
+      () => {
+        setSavedAt(null);
+        leaveSketch('gallery');
+      },
+      isReduced ? 300 : SAVED_MS,
+    );
+  };
 
   const turnTo = useCallback((to) => setRequest({ to, id: performance.now() }), []);
   const onTurned = useCallback((to) => setIndexes((all) => ({ ...all, [view.bookId]: to })), [view.bookId]);
@@ -243,7 +302,7 @@ export default function App() {
     return undefined;
   };
 
-  // --- Crayon by hand: on big-book pages, and on blank sheets ------------------------------------------------
+  // --- Crayon by hand: on big-book pages, and on the Draw and Create sheets -----------------------------------
   const setPagePaint = (pageId, change) => {
     setPaints((all) => {
       const record = { id: `paint-${pageId}`, strokes: change(all[pageId]?.strokes ?? []), updated: Date.now() };
@@ -261,14 +320,33 @@ export default function App() {
       }),
     );
   };
-  const pickStrokeColor = () => {
+  const pickPageColor = () => {
     const color = colorFor(crayonId, taps.current++);
     if (color === GLITTER) sfx.twinkle();
     return color;
   };
-  const chooseTool = (setTool) => (next) => {
+  const pickDrawColor = () => {
+    if (drawTool.brush === 'glitter') sfx.twinkle();
+    return drawColor;
+  };
+  const addMark = (mark) => {
+    redos.current[sketch.id] = [];
+    setRedoCount(0);
+    updateSketch((s) => addStroke(s, mark));
+  };
+  const chooseDrawTool = (next) => {
+    sfx.pick(next.kind === 'draw' ? next.size * 3 + 2 : 9);
+    setDrawTool(next);
+  };
+  const choosePageTool = (next) => {
     sfx.pick(next.kind === 'draw' ? next.size * 3 : 9);
-    setTool(next);
+    setPageTool(next);
+  };
+  const chooseDrawColor = (color) => {
+    start();
+    sfx.pick(Math.abs([...color].reduce((sum, ch) => sum + ch.charCodeAt(0), 0)) % 8);
+    setDrawColor(color);
+    if (drawTool.kind === 'draw' && (drawTool.brush === 'eraser' || drawTool.brush === 'rainbow')) setDrawTool((t) => ({ ...t, brush: 'crayon' }));
   };
 
   // --- The tray and the top bar --------------------------------------------------------------------------
@@ -279,6 +357,7 @@ export default function App() {
   };
   const pagePaint = page ? (paints[page.id]?.strokes ?? []) : [];
   const canTakeBack = page ? canUndo(book, page.id) || pagePaint.length > 0 : Boolean(sketch?.strokes.length);
+  const canRedo = Boolean(sketch && redos.current[sketch.id]?.length);
   const undo = () => {
     if (page) {
       const last = actions.current[page.id]?.pop() ?? (pagePaint.length ? 'paint' : 'fill');
@@ -288,9 +367,19 @@ export default function App() {
         if (part == null) return;
         setBook(next);
       }
-    } else if (sketch?.strokes.length) updateSketch(undoStroke);
-    else return;
+    } else if (sketch?.strokes.length) {
+      redos.current[sketch.id] = [...(redos.current[sketch.id] ?? []), sketch.strokes.at(-1)];
+      setRedoCount(redos.current[sketch.id].length);
+      updateSketch(undoStroke);
+    } else return;
     sfx.undo();
+  };
+  const redo = () => {
+    const mark = redos.current[sketch.id]?.pop();
+    if (!mark) return;
+    setRedoCount(redos.current[sketch.id].length);
+    updateSketch((s) => redoStroke(s, mark));
+    sfx.pick(5);
   };
   /** Takes a picture off its wall: a drawing is thrown away, a colored page becomes clean again. */
   const removePicture = () => {
@@ -311,14 +400,33 @@ export default function App() {
       setBook(cleanPage(book, page.id));
       if (pagePaint.length) setPagePaint(page.id, () => []);
       actions.current[page.id] = [];
-    } else if (sketch) updateSketch(clearSketch);
+    } else if (sketch) {
+      redos.current[sketch.id] = [];
+      setRedoCount(0);
+      updateSketch(clearSketch);
+    }
     setCelebrate(null);
     setIsCleaning(false);
   };
   const hasMarks = page ? Boolean(Object.keys(book.colors[page.id] ?? {}).length || pagePaint.length) : Boolean(sketch?.strokes.length);
-  const share = () => (page ? savePicture(svgRef.current, page.name, pagePaint) : savePicture(canvasRef.current, ''));
-  // Saving or sharing a picture leaves the app: a grown-up answers first (Apple's rule for kids' apps).
-  const [isAskingGrownUp, setIsAskingGrownUp] = useState(false);
+  const share = () => (page ? savePicture(svgRef.current, page.name, pagePaint) : savePicture(canvasRef.current, '', null, sketch?.scene));
+  const passGate = () => {
+    const what = gate;
+    setGate(null);
+    if (what === 'share') share();
+    else setIsSettingsOpen(true);
+  };
+  const changeSetting = (key, on) => {
+    sfx.pick(on ? 6 : 2);
+    if (key === 'sound') setIsSoundOn(on);
+    else if (key === 'music') setIsMusicOn(on);
+    else if (key === 'calm') setIsCalm(on);
+    else {
+      const next = on ? 'night' : 'day';
+      saveTheme(next);
+      setTheme(next);
+    }
+  };
 
   // Keyboard: arrows turn the book's pages; Enter or Space on a part of the sheet colors it.
   useEffect(() => {
@@ -359,18 +467,26 @@ export default function App() {
     );
   };
 
-  const isOnSheet = view.name === 'page' || view.name === 'sketch';
   const canPaint = Boolean(page && BOOKS[page.book].canPaint);
-  const backTo = { wall: 'room', book: 'room', sketch: 'drawings', page: view.from === 'book' ? 'book' : 'pals' }[view.name];
-  const stampColor = crayonId === 'rainbow' ? RAINBOW[0] : crayonId === 'glitter' ? '#f2c14a' : CRAYONS.find((c) => c.id === crayonId)?.color;
+  const backTo = {
+    shelf: 'home',
+    gallery: 'home',
+    book: 'shelf',
+    sketch: view.from === 'gallery' ? 'drawings' : 'home',
+    page: view.from === 'book' ? 'book' : 'pals',
+  }[view.name];
+  const wallItems = wall === 'drawings' ? drawingItems : palItems;
   return (
-    <div className={`desk at-${view.name}`}>
+    <div className={`desk at-${view.name} ${sketch ? `studio-${mode}` : ''}`}>
       <header className="bar">
+        <div className="bar-side">{view.name !== 'home' && <BackButton to={backTo} isBeckoning={Boolean(page && celebrate)} onClick={goBack} />}</div>
         <div className="bar-side">
-          {view.name !== 'room' && <BackButton to={backTo} isBeckoning={Boolean(page && celebrate)} onClick={goBack} />}
-        </div>
-        <div className="bar-side">
-          {view.name === 'wall' && (view.kind === 'drawings' ? drawingItems : palItems).length > 0 && (
+          {view.name === 'home' && (
+            <button className="icon-btn" onClick={() => setGate('settings')} aria-label="Settings, for grown-ups" title="Settings">
+              <Glyph d={ICONS.gear} />
+            </button>
+          )}
+          {view.name === 'gallery' && wallItems.length > 0 && (
             <button
               className={`icon-btn ${isRemoving ? 'on' : ''}`}
               onClick={() => setIsRemoving((on) => !on)}
@@ -381,9 +497,9 @@ export default function App() {
               <Glyph d={isRemoving ? ICONS.done : ICONS.remove} />
             </button>
           )}
-          {isOnSheet && hasMarks && (
+          {page && hasMarks && (
             <>
-              <button className="icon-btn" onClick={() => setIsAskingGrownUp(true)} aria-label="Save or share the picture" title="Save picture">
+              <button className="icon-btn" onClick={() => setGate('share')} aria-label="Save or share the picture" title="Save picture">
                 <Glyph d={ICONS.share} />
               </button>
               <button className="icon-btn" onClick={() => setIsCleaning(true)} aria-label="Clean this page" title="Clean page">
@@ -391,55 +507,48 @@ export default function App() {
               </button>
             </>
           )}
-          {(view.name === 'room' || view.name === 'wall') && (
-            <button
-              className="icon-btn"
-              onClick={() => {
-                const next = theme === 'night' ? 'day' : 'night';
-                sfx.pick(next === 'night' ? 2 : 7);
-                saveTheme(next);
-                setTheme(next);
-              }}
-              aria-label={theme === 'night' ? 'Day' : 'Night'}
-              title={theme === 'night' ? 'Day' : 'Night'}
-            >
-              <Glyph d={theme === 'night' ? ICONS.sun : ICONS.moon} />
-            </button>
+          {sketch && (
+            <>
+              <button className="icon-btn" onClick={undo} disabled={!canTakeBack} aria-label="Undo" title="Undo">
+                <Glyph d={ICONS.undo} />
+              </button>
+              <button className="icon-btn" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo">
+                <Glyph d={ICONS.redo} />
+              </button>
+              <button className="icon-btn" onClick={() => setIsCleaning(true)} disabled={!hasMarks} aria-label="Clear the sheet" title="Clear">
+                <Glyph d={ICONS.remove} />
+              </button>
+              {hasMarks && (
+                <button className="icon-btn" onClick={() => setGate('share')} aria-label="Share the picture (grown-ups)" title="Share">
+                  <Glyph d={ICONS.share} />
+                </button>
+              )}
+              <button className="icon-btn keep" onClick={keep} disabled={!hasMarks} aria-label="Keep it in My Gallery" title="Save">
+                <Glyph d={ICONS.keep} />
+              </button>
+            </>
           )}
-          <button
-            className={`icon-btn ${isMusicOn ? '' : 'off'}`}
-            onClick={() => setIsMusicOn((on) => !on)}
-            aria-pressed={isMusicOn}
-            aria-label="Music"
-            title="Music"
-          >
-            <Glyph d={ICONS.music} />
-          </button>
-          <button className="icon-btn" onClick={() => setIsSoundOn((on) => !on)} aria-pressed={isSoundOn} aria-label="Sound" title="Sound">
-            <Glyph d={isSoundOn ? ICONS.sound : ICONS.mute} />
-          </button>
         </div>
       </header>
       <main className="stage">
-        {view.name === 'room' && (
-          <Room
-            drawings={drawingItems}
-            pals={palItems}
-            isBigReady={Boolean(bigPages)}
-            onOpenWall={openWall}
-            onOpenBook={openBook}
-            onNewSketch={() => openSketch(null)}
-          />
-        )}
-        {view.name === 'wall' && (
+        {view.name === 'home' && <Home onOpen={openPlace} />}
+        {view.name === 'shelf' && <Shelf isReady={(id) => id !== 'big' || Boolean(bigPages)} onOpenBook={openBook} />}
+        {view.name === 'gallery' && (
           <Gallery
-            kind={view.kind}
-            items={view.kind === 'drawings' ? drawingItems : palItems}
+            kind={wall}
+            counts={{ drawings: drawingItems.length, pals: palItems.length }}
+            items={wallItems}
             pinnedId={pinnedId}
+            onWall={(kind) => {
+              setIsRemoving(false);
+              setWall(kind);
+            }}
             onOpenItem={openWallItem}
             isRemoving={isRemoving}
             onRemove={setToRemove}
-            onStart={view.kind === 'drawings' ? () => openSketch(null) : () => openBook('little')}
+            onName={setToName}
+            isLoading={!isLoaded && wall === 'drawings'}
+            onStart={wall === 'drawings' ? () => openSketch(null, 'draw', 'gallery') : () => go({ name: 'shelf' })}
           />
         )}
         {view.name === 'book' && (
@@ -470,7 +579,7 @@ export default function App() {
               onPaint={paint}
               tool={canPaint ? pageTool : null}
               paint={pagePaint}
-              pickColor={pickStrokeColor}
+              pickColor={pickPageColor}
               paintRef={canPaint ? paintRef : null}
               onPaintLine={(line) => {
                 remember(page.id, 'paint');
@@ -480,32 +589,55 @@ export default function App() {
           </div>
         )}
         {sketch && (
-          <div className="sheet-frame" key={sketch.id}>
+          <div className={`sheet-frame ${savedAt ? 'kept' : ''}`} key={sketch.id}>
             <Sketch
               sketch={sketch}
-              tool={sketchTool}
-              pickColor={pickStrokeColor}
+              tool={drawTool}
+              pickColor={pickDrawColor}
               canvasRef={canvasRef}
               isReplaying={Boolean(view.replay)}
               onReplayed={() => setView((v) => ({ ...v, replay: false }))}
-              onStroke={(stroke) => updateSketch((s) => addStroke(s, stroke))}
+              onStroke={addMark}
               onMoveStamp={(index, x, y) => updateSketch((s) => moveStamp(s, index, x, y))}
             />
+            {savedAt && <Confetti key={savedAt} />}
           </div>
         )}
       </main>
-      {isOnSheet && (
-        <footer className={`tray ${sketch || canPaint ? 'with-tools' : ''}`}>
-          {sketch && (sketchTool.kind === 'shape' || sketchTool.kind === 'pal') && (
-            <StampRow tool={sketchTool} kind={sketchTool.kind} color={stampColor} onTool={chooseTool(setSketchTool)} />
-          )}
-          {sketch && <ToolRack tool={sketchTool} others={['shape', 'pal', 'bucket']} canMirror onTool={chooseTool(setSketchTool)} />}
-          {canPaint && <ToolRack tool={pageTool} others={['fill']} onTool={chooseTool(setPageTool)} />}
+      {page && (
+        <footer className={`tray ${canPaint ? 'with-tools' : ''}`}>
+          {canPaint && <ToolRack tool={pageTool} others={['fill']} onTool={choosePageTool} />}
           <CrayonBox crayonId={crayonId} onPick={pick} />
           <button className="undo" onClick={undo} disabled={!canTakeBack} aria-label="Take back the last color">
             <Glyph d={ICONS.undo} />
           </button>
         </footer>
+      )}
+      {sketch && (
+        <DrawTray
+          mode={mode}
+          tool={drawTool}
+          color={drawColor}
+          scene={sketch.scene}
+          onTool={chooseDrawTool}
+          onColor={chooseDrawColor}
+          onScene={(scene) => {
+            sfx.turn();
+            updateSketch((s) => ({ ...s, scene, updated: Date.now() }));
+          }}
+        />
+      )}
+      {toName && (
+        <NameDialog
+          name={toName.sketch.name}
+          onCancel={() => setToName(null)}
+          onSave={(name) => {
+            nameSketch(toName.id, name);
+            setToName(null);
+          }}
+        >
+          <SketchThumb sketch={toName.sketch} />
+        </NameDialog>
       )}
       {toRemove && (
         <Dialog
@@ -522,17 +654,22 @@ export default function App() {
           onNo={() => setToRemove(null)}
         />
       )}
-      {isAskingGrownUp && (
-        <ParentGate
-          onPass={() => {
-            setIsAskingGrownUp(false);
-            share();
-          }}
-          onCancel={() => setIsAskingGrownUp(false)}
+      {gate && <ParentGate onPass={passGate} onCancel={() => setGate(null)} />}
+      {isSettingsOpen && (
+        <Settings
+          settings={{ sound: isSoundOn, music: isMusicOn, night: theme === 'night', calm: isCalm }}
+          onChange={changeSetting}
+          onClose={() => setIsSettingsOpen(false)}
         />
       )}
       {isCleaning && (
-        <Dialog title="Clean this page?" picture={<div className="blank-page" />} yesLabel="Yes, clean it" onYes={clean} onNo={() => setIsCleaning(false)} />
+        <Dialog
+          title={page ? 'Clean this page?' : 'Clear the sheet?'}
+          picture={<div className="blank-page" />}
+          yesLabel={page ? 'Yes, clean it' : 'Yes, clear it'}
+          onYes={clean}
+          onNo={() => setIsCleaning(false)}
+        />
       )}
     </div>
   );

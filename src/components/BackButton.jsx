@@ -1,13 +1,14 @@
 import { DrawingsSign, PalsSign } from './Signs.jsx';
 
 /**
- * The one way back, always at the top left: a picture of where it goes (the book, a wall, or the room),
+ * The one way back, always at the top left: a picture of where it goes (home, the books, a book or a wall),
  * because a 3-year-old knows a picture before a word or an arrow. It glows and bounces when a page is finished,
  * as if saying "pick another one".
  */
 const WHERE = {
+  home: ['Home', <HomePicture key="home" />],
+  shelf: ['Back to the books', <ShelfPicture key="shelf" />],
   book: ['Back to the book', <BookPicture key="book" />],
-  room: ['Back to my room', <WallPicture key="room" />],
   drawings: ['Back to My Drawings', <DrawingsSign key="drawings" />],
   pals: ['Back to My Pals', <PalsSign key="pals" />],
 };
@@ -36,15 +37,24 @@ export function BookPicture() {
   );
 }
 
-function WallPicture() {
+function HomePicture() {
+  return (
+    <svg viewBox="0 0 24 24" className="line-icon" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3.5 11 12 4l8.5 7" />
+      <path d="M6 9.5V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5" fill="#f9c6d4" />
+      <path d="M10 20v-5h4v5" />
+    </svg>
+  );
+}
+
+function ShelfPicture() {
   return (
     <svg viewBox="0 0 60 60" aria-hidden="true">
-      <path d="M8 27 30 9l22 18" fill="none" stroke="#c4704c" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="13" y="25" width="34" height="27" rx="3" fill="#fff4df" stroke="#c4704c" strokeWidth="3" />
-      <rect x="18" y="30" width="11" height="13" rx="1.5" fill="#fff" stroke="#9a6440" strokeWidth="1.5" transform="rotate(-6 23 36)" />
-      <rect x="32" y="31" width="10" height="12" rx="1.5" fill="#fff" stroke="#9a6440" strokeWidth="1.5" transform="rotate(5 37 37)" />
-      <circle cx="23" cy="37" r="2.6" fill="#f284b5" />
-      <circle cx="37" cy="37" r="2.6" fill="#5bb7ea" />
+      <rect x="9" y="12" width="20" height="34" rx="3" fill="#f2a67e" stroke="#c4704c" strokeWidth="3" />
+      <rect x="31" y="9" width="20" height="37" rx="3" fill="#8ccfa8" stroke="#3f8a64" strokeWidth="3" />
+      <circle cx="19" cy="31" r="4.5" fill="#f6d5a8" />
+      <circle cx="41" cy="30" r="4.5" fill="#f6d5a8" />
+      <rect x="5" y="46" width="50" height="6" rx="3" fill="#c98a52" />
     </svg>
   );
 }
