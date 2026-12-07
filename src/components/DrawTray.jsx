@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import BrushIcon from "./BrushIcon.jsx";
+import Lumi from "./Lumi.jsx";
 import { StampRow } from "./ToolRack.jsx";
 import { BRUSH_GROUPS, LITTLE_BRUSHES } from "../brushes.js";
 import { SIZES } from "../sketches.js";
+import { LESSONS } from "../lessons.js";
 import {
   DRAW_COLORS,
   LITTLE_COLORS,
@@ -53,10 +55,11 @@ const TABS = [
   { id: "shapes", name: "Shapes", kind: "shape", names: SHAPE_STAMPS },
   { id: "decor", name: "Decorations", kind: "shape", names: DECOR_STAMPS },
   { id: "scenes", name: "Backgrounds and patterns" },
+  { id: "ideas", name: "Ideas with Lumi" },
 ];
 const tabOf = (id) => TABS.find((t) => t.id === id) ?? TABS[0];
 /** Little hands see four tabs: brushes, the Pals, picture stickers and backgrounds. */
-const LITTLE_TABS = ["brushes", "pals", "stickers", "scenes"];
+const LITTLE_TABS = ["brushes", "pals", "stickers", "scenes", "ideas"];
 
 /**
  * The tray under the Draw and Create sheets: big tool pictures in one row and the colors in another, so nothing
@@ -73,6 +76,9 @@ export default function DrawTray({
   onTool,
   onColor,
   onScene,
+  lessonId = null,
+  onIdea,
+  onLesson,
 }) {
   const [isMore, setIsMore] = useState(false);
   // Shades picked from the palette card or mixed in the pot stay at the front of the row, newest first.
@@ -85,7 +91,7 @@ export default function DrawTray({
   const tab = mode === "create" ? tabOf(tool.tab).id : "brushes";
   const isBrush = tool.kind === "draw" || tool.kind === "bucket";
   const showsColors =
-    tab === "brushes"
+    tab === "brushes" || tab === "ideas"
       ? !(
           tool.kind === "draw" &&
           (tool.brush === "eraser" || tool.brush === "rainbow")
@@ -113,6 +119,8 @@ export default function DrawTray({
     const { kind, names } = tabOf(next);
     if (next === "brushes")
       return { ...tool, tab: next, kind: tool.lastKind ?? "draw" };
+    // Ideas and lessons are for drawing: the hand holds a brush there.
+    if (next === "ideas") return { ...tool, tab: next, kind: "draw" };
     if (!kind) return { ...tool, tab: next };
     // Each sticker tab starts on its own first sticker (shapes, pictures and decorations share the tool's `shape`).
     return {
@@ -213,6 +221,9 @@ export default function DrawTray({
         />
       )}
       {tab === "scenes" && <SceneRow scene={scene} onScene={onScene} />}
+      {tab === "ideas" && (
+        <IdeaRow lessonId={lessonId} onIdea={onIdea} onLesson={onLesson} />
+      )}
       {showsColors && (
         <div className="color-row">
           {isBrush && tool.kind === "draw" && !isLittle && (
@@ -507,8 +518,40 @@ export function SceneThumb({ scene }) {
   );
 }
 
+/** Lumi's idea button first, then a card per lesson showing the finished drawing. */
+function IdeaRow({ lessonId, onIdea, onLesson }) {
+  return (
+    <div className="tool-row idea-row" role="group" aria-label="Ideas with Lumi">
+      <button
+        className="tool-btn idea-btn"
+        onClick={onIdea}
+        aria-label="Lumi, what can I draw?"
+      >
+        <Lumi />
+      </button>
+      <span className="row-gap" aria-hidden="true" />
+      {LESSONS.map((lesson) => (
+        <button
+          key={lesson.id}
+          className={`tool-btn lesson-card ${lessonId === lesson.id ? "on" : ""}`}
+          aria-pressed={lessonId === lesson.id}
+          aria-label={`Draw a ${lesson.name}, step by step`}
+          onClick={() => onLesson(lesson.id)}
+        >
+          <svg viewBox="60 120 680 800" aria-hidden="true">
+            {lesson.steps.map((step, i) => (
+              <path key={i} d={step.d} />
+            ))}
+          </svg>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function TabPicture({ id, color }) {
   if (id === "brushes") return <BrushIcon brush="paint" color={color} />;
+  if (id === "ideas") return <Lumi />;
   // Sticker tabs show one of their own stickers.
   const sample = { pals: "waffles", stickers: "butterfly", decor: "bow" }[id];
   if (sample) return <img src={stickerUrl(sample)} alt="" />;

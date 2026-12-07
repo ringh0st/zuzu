@@ -295,6 +295,30 @@ const assert = (ok, what) => {
   await p.getByRole('radio', { name: 'Little hearts' }).tap();
   await p.waitForTimeout(300);
   assert(await p.locator('.scene-layer').evaluate((c) => c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data[3] > 0), 'a pattern goes under the drawing');
+  // Ideas with Lumi: an idea with pictures, and a step-by-step lesson whose dotted guide is never part of the drawing.
+  await p.getByRole('tab', { name: 'Ideas with Lumi' }).tap();
+  await p.getByRole('button', { name: 'Lumi, what can I draw?' }).tap();
+  await p.waitForTimeout(500);
+  assert((await p.locator('.idea-bubble img').count()) >= 2, "Lumi's idea shows pictures of what to draw");
+  const firstIdea = await p.locator('.idea-ask').getAttribute('aria-label');
+  await p.locator('.idea-ask').tap();
+  await p.waitForTimeout(300);
+  assert((await p.locator('.idea-ask').getAttribute('aria-label')) !== firstIdea, 'a tap on Lumi brings another idea');
+  await p.getByRole('button', { name: 'Draw a Cat, step by step' }).tap();
+  await p.waitForTimeout(400);
+  assert((await p.locator('.idea').count()) === 0 && (await p.locator('.lesson-now').count()) === 1, 'a lesson shows its first step as a dotted guide');
+  await drag([
+    [0.3, 0.42],
+    [0.7, 0.42],
+  ]);
+  assert(await p.locator('.lesson-next.beckon').isVisible(), 'the next arrow beckons once something is drawn');
+  for (let i = 0; i < 4; i++) await p.getByRole('button', { name: 'Next step' }).tap({ force: true });
+  assert((await p.locator('.lesson-done').count()) === 4, 'the steps done stay as faint lines');
+  await p.getByRole('button', { name: 'All done!' }).tap({ force: true });
+  await p.waitForTimeout(300);
+  m = await marks();
+  assert((await p.locator('.lesson-lines').count()) === 0 && (await p.locator('.confetti').count()) > 0, 'the last step ends the lesson with confetti');
+  assert(m.length === 5 && m.every((x) => x.t !== 'guide'), 'only what the child drew is kept, not the guide');
   await p.getByRole('button', { name: 'Keep it in My Gallery' }).tap();
   await p.waitForTimeout(2400);
   assert((await p.locator('.wall-grid li:not(.start-new)').count()) === 2, 'the drawings from Draw and Create hang on My Drawings');

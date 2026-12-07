@@ -5,6 +5,9 @@ import { DRAW_COLORS, MIX_PAINTS, MORE_COLORS, mixPaints } from './palette.js';
 import { PATTERNS, SCENES, SCENE_NAMES, drawScene } from './scenes.js';
 import { cleanName, madeUpName } from './names.js';
 import { newSketch, redoStroke, undoStroke } from './sketches.js';
+import { readFileSync } from 'node:fs';
+import { IDEAS, nextIdea } from './ideas.js';
+import { LESSONS, lessonOf } from './lessons.js';
 
 const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
@@ -100,4 +103,44 @@ test('little hands get a few of the brushes and colors, all of them real ones', 
   const { LITTLE_COLORS } = await import('./palette.js');
   for (const brush of LITTLE_BRUSHES) assert.ok(BRUSHES.includes(brush), brush);
   assert.equal(LITTLE_COLORS.length, 8);
+});
+
+test('every idea shows stickers that exist and says something', () => {
+  // stamps.js loads the Pals' drawings through Vite, so its sticker names are read from its source here.
+  const source = readFileSync(new URL('./stamps.js', import.meta.url), 'utf8');
+  const pictures = [...source.matchAll(/^  ([a-z]+): `/gm)].map((m) => m[1]);
+  const pals = JSON.parse(source.match(/PAL_STAMPS = (\[[^\]]+\])/)[1].replaceAll("'", '"'));
+  for (const idea of IDEAS) {
+    assert.ok(idea.say.length > 5);
+    assert.ok(idea.pictures.length >= 2);
+    for (const name of idea.pictures) assert.ok(pictures.includes(name) || pals.includes(name), name);
+  }
+});
+
+test('Lumi never gives the same idea twice in a row', () => {
+  let last = nextIdea(null, () => 0.3);
+  for (let i = 0; i < 50; i++) {
+    const next = nextIdea(last, () => (i * 0.137) % 1);
+    assert.notEqual(next, last);
+    assert.ok(next >= 0 && next < IDEAS.length);
+    last = next;
+  }
+});
+
+test('every lesson has 3 to 5 steps, each a path on the sheet with words to say', () => {
+  assert.equal(new Set(LESSONS.map((l) => l.id)).size, LESSONS.length);
+  for (const lesson of LESSONS) {
+    assert.ok(lesson.steps.length >= 3 && lesson.steps.length <= 5, lesson.id);
+    for (const step of lesson.steps) {
+      assert.ok(step.say);
+      assert.match(step.d, /^M[-\d. ]+/);
+      assert.doesNotMatch(step.d, /NaN|undefined/);
+      // Absolute points stay on the 800×1000 sheet.
+      for (const [, x, y] of step.d.matchAll(/[ML](-?[\d.]+)[ ,](-?[\d.]+)/g)) {
+        assert.ok(x >= 0 && x <= 800 && y >= 0 && y <= 1000, `${lesson.id}: ${x} ${y}`);
+      }
+    }
+  }
+  assert.equal(lessonOf('lumi').name, 'Lumi');
+  assert.equal(lessonOf('nope'), null);
 });

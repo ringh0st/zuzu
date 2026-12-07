@@ -97,6 +97,25 @@ function tone({ at = 0, freq = 440, length = 0.9, gain = 0.08, type = 'sine', br
 const SCALE = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784, 880, 1046.5];
 export const noteOf = (index) => SCALE[index % SCALE.length];
 
+/**
+ * Reads a few words aloud (Lumi's ideas and lesson steps), for children who don't read yet. Only with the sound on,
+ * and quietly does nothing where the device can't speak.
+ */
+export function say(words) {
+  const speech = typeof window !== 'undefined' ? window.speechSynthesis : null;
+  if (!isOn || !speech || typeof SpeechSynthesisUtterance === 'undefined') return;
+  try {
+    speech.cancel();
+    const line = new SpeechSynthesisUtterance(words);
+    line.lang = 'en-US';
+    line.rate = 0.9;
+    line.pitch = 1.25;
+    speech.speak(line);
+  } catch {
+    // Some browsers refuse speech before a touch; the pictures still say it.
+  }
+}
+
 export const sfx = {
   /** Browsers only play sound after a first touch. */
   unlock() {
@@ -175,6 +194,11 @@ export const sfx = {
   drip(count) {
     tone({ freq: 520 + Math.min(count, 8) * 40, length: 0.18, gain: 0.07, type: 'sine', bright: 0, slide: 0.6 });
     hiss({ at: 0.03, length: 0.08, from: 1400, q: 2, gain: 0.04, attack: 0.005 });
+  },
+  /** The next step of a lesson: two little bells going up, higher with each step. */
+  step(count) {
+    const base = 523.3 * 2 ** (Math.min(count, 6) / 6);
+    [base, base * 1.5].forEach((freq, i) => tone({ at: i * 0.09, freq, length: 0.5, gain: 0.05, type: 'triangle', bright: 0.3 }));
   },
   /** A rubber stamp: a soft thump, then a little pop. */
   stamp() {

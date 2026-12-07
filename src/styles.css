@@ -2089,7 +2089,7 @@ position: absolute;
 }
 .tray-tabs {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(7, 1fr);
   gap: 6px;
 }
 .tray-tab {
@@ -2232,6 +2232,9 @@ outline: var(--ui-ring);
     box-shadow: 0 14px 30px -14px rgba(120, 70, 30, 0.35);
   }
   .desk[class*='studio-'] .tray-tabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .desk[class*='studio-'] .tray-tabs.little {
     grid-template-columns: repeat(3, 1fr);
   }
   .desk[class*='studio-'] .tool-row,
@@ -2319,7 +2322,7 @@ outline: var(--ui-ring);
   height: 90px;
 }
 .tray-tabs.little {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 @media (min-width: 700px) {
   .studio-tray.little {
@@ -2820,4 +2823,247 @@ min-width: 64px;
 .tool.mirror svg {
   width: 30px;
   height: 30px;
+}
+
+/* Ideas with Lumi: her idea button, then a card per lesson (the finished drawing in soft lines). The row scrolls
+   sideways on a phone instead of squeezing the cards. */
+.studio-tray .idea-row {
+  justify-content: safe center;
+  gap: 6px;
+}
+.studio-tray .idea-row .tool-btn {
+  width: 60px;
+  height: 64px;
+  padding: 6px;
+  border-color: var(--ui-line);
+  background: #fffdf7;
+}
+.studio-tray .idea-row .tool-btn.on {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+}
+.studio-tray .idea-row .idea-btn {
+  border-color: transparent;
+  background: #fff3d6;
+}
+.idea-row svg {
+  width: 100%;
+  height: 100%;
+}
+.lesson-card path {
+  fill: none;
+  stroke: #c86f4d;
+  stroke-width: 26;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.studio-tray.little .idea-row .tool-btn {
+  width: 76px;
+  height: 84px;
+}
+.tray-tab .lumi {
+  height: 40px;
+}
+.lumi .lumi-glow {
+  transform-origin: 50px 92px;
+  animation: lumi-glow 2.4s ease-in-out infinite;
+}
+@keyframes lumi-glow {
+  50% {
+    transform: scale(1.25);
+    opacity: 0.25;
+  }
+}
+
+/* A lesson over the sheet: earlier steps faint, the step to draw now a running dotted line on a soft glow. */
+.lesson-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.lesson-lines path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.lesson-done {
+  stroke: rgba(74, 52, 38, 0.22);
+  stroke-width: 3px;
+}
+.lesson-glow {
+  stroke: rgba(247, 207, 61, 0.38);
+  stroke-width: 20px;
+  animation: fade 0.5s ease both;
+}
+.lesson-now {
+  stroke: #e07a4f;
+  stroke-width: 5px;
+  stroke-dasharray: 0.1px 11px;
+  animation: lesson-run 1.2s linear infinite, fade 0.5s ease both;
+}
+@keyframes lesson-run {
+  to {
+    stroke-dashoffset: -22.2px;
+  }
+}
+.lesson-bar,
+.idea {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+/* The lesson bar stays one centered group, reaching past a narrow sheet's edges rather than squeezing. */
+.lesson-bar {
+  left: 50%;
+  right: auto;
+  width: max-content;
+  transform: translateX(-50%);
+}
+.lesson-bar > *,
+.idea > * {
+  pointer-events: auto;
+}
+.lesson-bar .round,
+.idea .round {
+  width: var(--btn-lg);
+  height: var(--btn-lg);
+  box-shadow: var(--ui-float);
+}
+.lesson-bar .round svg,
+.idea .round svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lesson-next {
+  border-color: transparent;
+  background: var(--ui-accent);
+  color: #fff;
+}
+.lesson-next.beckon {
+  animation: beckon-ring 1.6s ease-in-out infinite;
+}
+@keyframes beckon-ring {
+  50% {
+    box-shadow: 0 0 0 9px rgba(88, 172, 130, 0.25);
+    transform: scale(1.06);
+  }
+}
+.lesson-say {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--btn-lg);
+  padding: 0 14px 0 6px;
+  border: var(--ui-border);
+  border-radius: 999px;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-float);
+}
+.lesson-say .lumi {
+  height: calc(var(--btn-lg) - 8px);
+}
+.lesson-dots {
+  display: flex;
+  gap: 5px;
+}
+.lesson-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(120, 100, 75, 0.25);
+  transition: transform 0.3s var(--ease), background 0.3s;
+}
+.lesson-dots i.done {
+  background: var(--ui-accent);
+}
+.lesson-dots i.now {
+  background: #e07a4f;
+  transform: scale(1.35);
+}
+
+/* Lumi's idea: she floats over the top of the sheet with pictures in her bubble, then waits in the corner. */
+.idea {
+  align-items: flex-start;
+}
+.idea-ask {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transition: transform 0.4s var(--ease);
+  transform-origin: 0 0;
+}
+.idea-ask .lumi {
+  flex: none;
+  width: 72px;
+  animation: lumi-float 3s ease-in-out infinite;
+}
+@keyframes lumi-float {
+  50% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+}
+.idea-bubble {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: var(--ui-border);
+  border-radius: 24px;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-float);
+  animation: rise 0.45s var(--ease) both;
+}
+.idea-bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 22px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.idea-bubble img {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.idea.small .idea-ask {
+  transform: scale(0.6);
+}
+@media (min-width: 700px) {
+  .idea-ask .lumi {
+    width: 92px;
+  }
+  .idea-bubble img {
+    width: 84px;
+    height: 84px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-now,
+  .lesson-next.beckon,
+  .idea-ask .lumi,
+  .lumi .lumi-glow {
+    animation: none;
+  }
 }

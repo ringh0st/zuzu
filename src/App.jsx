@@ -19,6 +19,10 @@ import Sketch from './components/Sketch.jsx';
 import BackButton from './components/BackButton.jsx';
 import Settings from './components/Settings.jsx';
 import Confetti from './components/Confetti.jsx';
+import LessonGuide from './components/LessonGuide.jsx';
+import IdeaBubble from './components/IdeaBubble.jsx';
+import { IDEAS, nextIdea } from './ideas.js';
+import { lessonOf } from './lessons.js';
 import { PAGES } from './pages.js';
 import { BOOKS } from './books.js';
 import { CRAYONS, GLITTER, canUndo, cleanPage, coloredPageIds, colorFor, isPageDone, paintPart, restoreBook, undoOnPage } from './book.js';
@@ -30,7 +34,7 @@ import { savePicture } from './savePicture.js';
 import { LITTLE_BRUSHES, LITTLE_SIZE } from './brushes.js';
 import ParentGate from './components/ParentGate.jsx';
 import NameDialog from './components/NameDialog.jsx';
-import { music, sfx } from './audio.js';
+import { music, say, sfx } from './audio.js';
 import { store } from './storage.js';
 import { currentTheme, saveTheme } from './theme.js';
 
@@ -64,7 +68,7 @@ const ICONS = {
   gear: 'M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
   keep: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM12 15.5s-4-2.4-4-5a2 2 0 0 1 4-.8 2 2 0 0 1 4 .8c0 2.6-4 5-4 5z',
 };
-const LITTLE_TABS = ['brushes', 'pals', 'stickers', 'scenes'];
+const LITTLE_TABS = ['brushes', 'pals', 'stickers', 'scenes', 'ideas'];
 /** The tool as little hands have it: one of their brushes, thick, on one of their tabs, no mirror. */
 const littleTool = (tool) => ({
   ...tool,
@@ -114,6 +118,10 @@ export default function App() {
   const [gate, setGate] = useState(null); // what the grown-ups question is for: 'share' | 'settings'
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
+  // Lumi on the sheet: an idea ({ kind: 'idea', index }) or a lesson ({ kind: 'lesson', id, step }), for one drawing,
+  // with how many marks it had when she last spoke (so she can tell something was drawn since).
+  const [lumi, setLumi] = useState(null);
+  const [cheerAt, setCheerAt] = useState(null);
   const [hasStarted, setHasStarted] = useState(false);
   const taps = useRef(0);
   const svgRef = useRef(null);
@@ -349,6 +357,36 @@ export default function App() {
     redos.current[sketch.id] = [];
     setRedoCount(0);
     updateSketch((s) => addStroke(s, mark));
+  };
+  const marksNow = () => sketch?.strokes.length ?? 0;
+  const lumiHere = lumi && sketch && lumi.sketchId === sketch.id ? lumi : null;
+  const lesson = lumiHere?.kind === 'lesson' ? lessonOf(lumiHere.id) : null;
+  const showIdea = () => {
+    const index = nextIdea(lumiHere?.kind === 'idea' ? lumiHere.index : null);
+    sfx.peel();
+    say(IDEAS[index].say);
+    setLumi({ kind: 'idea', index, sketchId: sketch.id, marks: marksNow() });
+  };
+  const startLesson = (id) => {
+    if (lesson?.id === id) return say(lesson.steps[lumiHere.step].say);
+    sfx.turn();
+    say(lessonOf(id).steps[0].say);
+    setLumi({ kind: 'lesson', id, step: 0, sketchId: sketch.id, marks: marksNow() });
+  };
+  const nextStep = () => {
+    const step = lumiHere.step + 1;
+    if (step < lesson.steps.length) {
+      sfx.step(step);
+      say(lesson.steps[step].say);
+      setLumi({ ...lumiHere, step, marks: marksNow() });
+      return;
+    }
+    // The last step: a little celebration, and the guide goes so the drawing is all theirs.
+    sfx.finished();
+    say(`You drew ${lesson.id === 'lumi' ? 'me' : `a ${lesson.name.toLowerCase()}`}!`);
+    setCheerAt(performance.now());
+    setTimeout(() => setCheerAt(null), 3000);
+    setLumi(null);
   };
   const chooseDrawTool = (next) => {
     sfx.pick(next.kind === 'draw' ? next.size * 3 + 2 : 9);
@@ -624,7 +662,23 @@ export default function App() {
               onStroke={addMark}
               onMoveStamp={(index, x, y) => updateSketch((s) => moveStamp(s, index, x, y))}
             />
-            {savedAt && <Confetti key={savedAt} />}
+            {lesson && (
+              <LessonGuide
+                lesson={lesson}
+                step={lumiHere.step}
+                hasDrawn={marksNow() > lumiHere.marks}
+                onNext={nextStep}
+                onSay={() => say(lesson.steps[lumiHere.step].say)}
+                onStop={() => {
+                  sfx.tap();
+                  setLumi(null);
+                }}
+              />
+            )}
+            {lumiHere?.kind === 'idea' && (
+              <IdeaBubble idea={IDEAS[lumiHere.index]} isSmall={marksNow() > lumiHere.marks} onAnother={showIdea} onClose={() => setLumi(null)} />
+            )}
+            {(savedAt || cheerAt) && <Confetti key={savedAt ?? cheerAt} />}
           </div>
         )}
       </main>
@@ -644,6 +698,9 @@ export default function App() {
           color={drawColor}
           isLittle={isLittle}
           scene={sketch.scene}
+          lessonId={lesson?.id ?? null}
+          onIdea={showIdea}
+          onLesson={startLesson}
           onTool={chooseDrawTool}
           onColor={chooseDrawColor}
           onScene={(scene) => {
