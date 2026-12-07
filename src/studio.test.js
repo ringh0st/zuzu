@@ -94,3 +94,10 @@ test('a drawing name is kept tidy, and a made-up one is two friendly words', () 
   assert.equal(cleanName('   '), '');
   assert.match(madeUpName(() => 0), /^\w+ \w+$/);
 });
+
+test('little hands get a few of the brushes and colors, all of them real ones', async () => {
+  const { LITTLE_BRUSHES } = await import('./brushes.js');
+  const { LITTLE_COLORS } = await import('./palette.js');
+  for (const brush of LITTLE_BRUSHES) assert.ok(BRUSHES.includes(brush), brush);
+  assert.equal(LITTLE_COLORS.length, 8);
+});

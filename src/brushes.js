@@ -23,6 +23,13 @@ export const BRUSH_GROUPS = [
   ['eraser'],
 ];
 
+/**
+ * Little hands (2 to 4, the default until a grown-up turns on more tools): only the brushes that show something
+ * big and happy at once, always thick. The bucket joins them in the tray.
+ */
+export const LITTLE_BRUSHES = ['crayon', 'rainbow', 'stars', 'eraser'];
+export const LITTLE_SIZE = 2;
+
 /** How wide each brush is for a chosen crayon width. */
 const WIDTH = { crayon: 1, pencil: 0.45, marker: 0.9, paint: 1.15, rainbow: 1.25, glitter: 1, glow: 0.75, stars: 1.5, eraser: 1.5 };
 export const brushWidth = (brush, w) => Math.round(w * (WIDTH[brush] ?? 1));

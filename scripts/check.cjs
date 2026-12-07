@@ -55,6 +55,23 @@ const assert = (ok, what) => {
   // 0. Home: four big places
   for (const name of [/^Draw/, /^Color/, /^Create/, /^My Gallery/]) assert(await p.getByRole('button', { name }).first().isVisible(), `home shows ${name}`);
 
+  // 0b. Little hands (the start): Draw has five big tools, eight colors, and nothing up top that can wipe the sheet
+  await p.getByRole('button', { name: 'Draw on a blank sheet' }).tap();
+  await p.waitForTimeout(800);
+  assert((await p.locator('.tool-row .tool-btn').count()) === 5, 'little hands: five tools');
+  assert((await p.locator('.swatches .swatch').count()) === 8, 'little hands: eight colors');
+  assert((await p.getByRole('button', { name: 'Clear the sheet' }).count()) === 0, 'little hands: no Clear button');
+  const toolBox = await p.locator('.tool-row .tool-btn').first().boundingBox();
+  assert(toolBox.width >= 56 && toolBox.height >= 56, `little hands: tools are big (${Math.round(toolBox.width)}×${Math.round(toolBox.height)})`);
+  await p.getByRole('button', { name: 'Home' }).tap();
+  await p.waitForTimeout(500);
+  // A grown-up turns on more tools for the rest of the walk.
+  await p.getByRole('button', { name: 'Settings, for grown-ups' }).tap();
+  await passGate();
+  await p.getByRole('switch', { name: /More tools/ }).tap();
+  await p.getByRole('button', { name: 'Done' }).tap();
+  await p.waitForTimeout(300);
+
   // 1. Little book: from Color's shelf, choose from the contents, color, back
   await p.getByRole('button', { name: 'Color the Pals' }).tap();
   await p.waitForTimeout(700);

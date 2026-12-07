@@ -27,6 +27,7 @@ import { DEFAULT_COLOR } from './palette.js';
 import { deleteSketch, loadSketches, saveSketch } from './sketchStore.js';
 import { spreadColor } from './drawingDom.js';
 import { savePicture } from './savePicture.js';
+import { LITTLE_BRUSHES, LITTLE_SIZE } from './brushes.js';
 import ParentGate from './components/ParentGate.jsx';
 import NameDialog from './components/NameDialog.jsx';
 import { music, sfx } from './audio.js';
@@ -63,6 +64,15 @@ const ICONS = {
   gear: 'M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
   keep: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM12 15.5s-4-2.4-4-5a2 2 0 0 1 4-.8 2 2 0 0 1 4 .8c0 2.6-4 5-4 5z',
 };
+const LITTLE_TABS = ['brushes', 'pals', 'stickers', 'scenes'];
+/** The tool as little hands have it: one of their brushes, thick, on one of their tabs, no mirror. */
+const littleTool = (tool) => ({
+  ...tool,
+  size: LITTLE_SIZE,
+  mirror: false,
+  brush: LITTLE_BRUSHES.includes(tool.brush) ? tool.brush : 'crayon',
+  ...(LITTLE_TABS.includes(tool.tab) ? {} : { tab: 'brushes', kind: tool.kind === 'bucket' ? 'bucket' : 'draw' }),
+});
 const FRESH_TOOL = { kind: 'draw', brush: 'crayon', size: DEFAULT_SIZE, shape: 'square', pal: 'waffles', tab: 'brushes', mirror: false };
 
 /**
@@ -92,6 +102,8 @@ export default function App() {
   const [isSoundOn, setIsSoundOn] = useState(() => store.get('coloring.sound', true));
   const [isMusicOn, setIsMusicOn] = useState(() => store.get('coloring.music', true));
   const [isCalm, setIsCalm] = useState(() => store.get('coloring.calm', false));
+  // Little hands (2 to 4) is how the app starts: big, few tools. A grown-up turns on more tools in Settings.
+  const [isLittle, setIsLittle] = useState(() => !store.get('coloring.moreTools', false));
   const [theme, setTheme] = useState(currentTheme);
   const [request, setRequest] = useState(null);
   const [celebrate, setCelebrate] = useState(null); // { pageId, id }
@@ -174,6 +186,10 @@ export default function App() {
     store.set('coloring.calm', isCalm);
     document.documentElement.dataset.calm = isCalm ? 'on' : 'off';
   }, [isCalm]);
+  useEffect(() => {
+    store.set('coloring.moreTools', !isLittle);
+    document.documentElement.dataset.little = isLittle ? 'on' : 'off';
+  }, [isLittle]);
   useEffect(() => {
     sfx.setOn(isSoundOn);
     store.set('coloring.sound', isSoundOn);
@@ -421,6 +437,7 @@ export default function App() {
     if (key === 'sound') setIsSoundOn(on);
     else if (key === 'music') setIsMusicOn(on);
     else if (key === 'calm') setIsCalm(on);
+    else if (key === 'moreTools') setIsLittle(!on);
     else {
       const next = on ? 'night' : 'day';
       saveTheme(next);
@@ -476,6 +493,8 @@ export default function App() {
     page: view.from === 'book' ? 'book' : 'pals',
   }[view.name];
   const wallItems = wall === 'drawings' ? drawingItems : palItems;
+  // With little hands, the tool in hand is always one of theirs (a brush or tab from more tools falls back to the crayon).
+  const studioTool = isLittle ? littleTool(drawTool) : drawTool;
   return (
     <div className={`desk at-${view.name} ${sketch ? `studio-${mode}` : ''}`}>
       <header className="bar">
@@ -512,13 +531,18 @@ export default function App() {
               <button className="icon-btn" onClick={undo} disabled={!canTakeBack} aria-label="Undo" title="Undo">
                 <Glyph d={ICONS.undo} />
               </button>
-              <button className="icon-btn" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo">
-                <Glyph d={ICONS.redo} />
-              </button>
-              <button className="icon-btn" onClick={() => setIsCleaning(true)} disabled={!hasMarks} aria-label="Clear the sheet" title="Clear">
-                <Glyph d={ICONS.remove} />
-              </button>
-              {hasMarks && (
+              {/* Little hands get Undo and Keep only: nothing up here can wipe a drawing by a stray tap. */}
+              {!isLittle && (
+                <>
+                  <button className="icon-btn" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo">
+                    <Glyph d={ICONS.redo} />
+                  </button>
+                  <button className="icon-btn" onClick={() => setIsCleaning(true)} disabled={!hasMarks} aria-label="Clear the sheet" title="Clear">
+                    <Glyph d={ICONS.remove} />
+                  </button>
+                </>
+              )}
+              {hasMarks && !isLittle && (
                 <button className="icon-btn" onClick={() => setGate('share')} aria-label="Share the picture (grown-ups)" title="Share">
                   <Glyph d={ICONS.share} />
                 </button>
@@ -592,7 +616,7 @@ export default function App() {
           <div className={`sheet-frame ${savedAt ? 'kept' : ''}`} key={sketch.id}>
             <Sketch
               sketch={sketch}
-              tool={drawTool}
+              tool={studioTool}
               pickColor={pickDrawColor}
               canvasRef={canvasRef}
               isReplaying={Boolean(view.replay)}
@@ -616,8 +640,9 @@ export default function App() {
       {sketch && (
         <DrawTray
           mode={mode}
-          tool={drawTool}
+          tool={studioTool}
           color={drawColor}
+          isLittle={isLittle}
           scene={sketch.scene}
           onTool={chooseDrawTool}
           onColor={chooseDrawColor}
@@ -657,7 +682,7 @@ export default function App() {
       {gate && <ParentGate onPass={passGate} onCancel={() => setGate(null)} />}
       {isSettingsOpen && (
         <Settings
-          settings={{ sound: isSoundOn, music: isMusicOn, night: theme === 'night', calm: isCalm }}
+          settings={{ sound: isSoundOn, music: isMusicOn, night: theme === 'night', calm: isCalm, moreTools: !isLittle }}
           onChange={changeSetting}
           onClose={() => setIsSettingsOpen(false)}
         />

@@ -51,6 +51,12 @@
   --ui-accent-soft: rgba(88, 172, 130, 0.2);
   --ui-float: 0 8px 24px -12px rgba(0, 0, 0, 0.5);
 }
+/* Little hands (2 to 4, the default): everything a child taps is at least 56px, with more room between. */
+[data-little='on'] {
+  --btn: 56px;
+  --btn-lg: 64px;
+  --icon: 26px;
+}
 /* Shared feedback: a light hover where there is a mouse, a small press everywhere, a ring for the keyboard. */
 :is(.icon-btn, .back-btn, .tool-btn, .size-btn, .more-btn, .tray-tab, .stamp, .scene-btn, .zoom-btn, .round, .gate-answer, .setting) {
   transition:
@@ -2260,13 +2266,76 @@ outline: var(--ui-ring);
     height: 0;
     margin: 0;
   }
-  .desk[class*='studio-'] .swatch {
-    width: 38px;
-    height: 38px;
+  .desk[class*='studio-'] .studio-tray {
+    --swatch: 38px;
+  }
+  .desk[class*='studio-'] .studio-tray.little {
+    --swatch: 54px;
+  }
+  .desk[class*='studio-'] .studio-tray.little .tool-btn {
+    width: 80px;
+    height: 96px;
   }
   .desk[class*='studio-'] .more-colors {
     right: calc(100% + 12px);
     bottom: 0;
+  }
+}
+
+/* Little hands' tray: five big tools and eight big colors, spread out so a stray finger finds the right one. */
+.studio-tray.little {
+  --swatch: 40px;
+  gap: var(--space-3);
+}
+.studio-tray.little .tool-row {
+  justify-content: space-around;
+  gap: var(--space-2);
+}
+.studio-tray.little .tool-btn {
+  width: 64px;
+  height: 80px;
+  border-radius: var(--radius-l);
+}
+.studio-tray.little .brush-icon {
+  width: 50px;
+  height: 68px;
+}
+.studio-tray.little .swatches {
+  justify-content: space-between;
+  gap: 6px;
+}
+.studio-tray.little .tray-tab {
+  height: 60px;
+}
+.studio-tray.little .tray-tab :is(svg, img) {
+  height: 46px;
+}
+.studio-tray.little .stamp {
+  width: 64px;
+  height: 64px;
+}
+.studio-tray.little .scene-btn {
+  width: 72px;
+  height: 90px;
+}
+.tray-tabs.little {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (min-width: 700px) {
+  .studio-tray.little {
+    --swatch: 54px;
+  }
+  .studio-tray.little .tool-btn {
+    width: 84px;
+    height: 100px;
+  }
+  .studio-tray.little .brush-icon {
+    width: 64px;
+    height: 86px;
+  }
+  .studio-tray.little .swatches {
+    justify-content: center;
+    gap: 14px;
   }
 }
 

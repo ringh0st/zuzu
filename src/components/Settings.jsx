@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Settings, for grown-ups (behind the grown-ups question): sound, the lullaby, night, and calm mode (fewer moving
- * things). Each is a big switch with a picture.
+ * Settings, for grown-ups (behind the grown-ups question): sound, the lullaby, night, calm mode (fewer moving
+ * things) and more tools (off: little hands, the big simple tray for 2 to 4). Each is a big switch with a picture.
  */
 export default function Settings({ settings, onChange, onClose }) {
   const close = useRef(null);
@@ -17,6 +17,7 @@ export default function Settings({ settings, onChange, onClose }) {
     ['music', 'Music', 'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z'],
     ['night', 'Night', 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'],
     ['calm', 'Calm: fewer moving things', 'M4 12c3-4 5-4 8 0s5 4 8 0'],
+    ['moreTools', 'More tools (for 5 and up)', 'M4 20l8-8M14 4l6 6-8 8-6-6zM15 3l6 6'],
   ];
   return (
     <div className="scrim" onClick={onClose}>

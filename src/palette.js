@@ -19,6 +19,10 @@ export const DRAW_COLORS = [
   { color: '#ffffff', name: 'White' },
 ];
 
+/** Little hands get eight big colors that look nothing alike. */
+const LITTLE_NAMES = ['Red', 'Orange', 'Yellow', 'Green', 'Sky blue', 'Pink', 'Brown', 'Black'];
+export const LITTLE_COLORS = DRAW_COLORS.filter((c) => LITTLE_NAMES.includes(c.name));
+
 /** More shades, in rows from light to deep: pinks, oranges, yellows, greens, blues and purples, browns and greys. */
 export const MORE_COLORS = [
   '#ffd6e2', '#ffb3c9', '#f78fb0', '#e0628f', '#b8406c',
