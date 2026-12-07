@@ -372,7 +372,7 @@ function MixingPot({ onMix }) {
               <path
                 d="M20 4C14 16 7 23 7 31a13 13 0 0 0 26 0c0-8-7-15-13-27Z"
                 fill="var(--c)"
-                stroke="rgba(74, 52, 38, 0.7)"
+                stroke="rgba(48, 51, 47, 0.72)"
                 strokeOpacity="0.35"
                 strokeWidth="2"
               />
@@ -403,7 +403,7 @@ function MixingPot({ onMix }) {
             <path
               d="M10 26h76l-7 36a10 10 0 0 1-10 8H27a10 10 0 0 1-10-8Z"
               fill="#e9d9c4"
-              stroke="rgba(74, 52, 38, 0.7)"
+              stroke="rgba(48, 51, 47, 0.72)"
               strokeWidth="3"
               strokeLinejoin="round"
             />
@@ -413,7 +413,7 @@ function MixingPot({ onMix }) {
               rx="38"
               ry="10"
               fill="#c9b49a"
-              stroke="rgba(74, 52, 38, 0.7)"
+              stroke="rgba(48, 51, 47, 0.72)"
               strokeWidth="3"
             />
             {mixed && (
@@ -451,7 +451,7 @@ function MixingPot({ onMix }) {
               ry="5"
               transform="rotate(-45 10 32)"
               fill="#b98457"
-              stroke="rgba(74, 52, 38, 0.7)"
+              stroke="rgba(48, 51, 47, 0.72)"
               strokeWidth="2"
             />
           </svg>
@@ -550,7 +550,7 @@ function IdeaRow({ lessonId, onIdea, onLesson }) {
 }
 
 function TabPicture({ id, color }) {
-  if (id === "brushes") return <BrushIcon brush="paint" color={color} />;
+  if (id === "brushes") return <BrushIcon brush="paint" color={color} short />;
   if (id === "ideas") return <Lumi />;
   // Sticker tabs show one of their own stickers.
   const sample = { pals: "waffles", stickers: "butterfly", decor: "bow" }[id];
@@ -561,7 +561,7 @@ function TabPicture({ id, color }) {
         <path
           d="M6 24 18 6l12 18z"
           fill="#f7cf3d"
-          stroke="rgba(74, 52, 38, 0.7)"
+          stroke="rgba(48, 51, 47, 0.72)"
           strokeWidth="1.8"
           strokeLinejoin="round"
         />
@@ -570,7 +570,7 @@ function TabPicture({ id, color }) {
           cy="16"
           r="9"
           fill="#f284b5"
-          stroke="rgba(74, 52, 38, 0.7)"
+          stroke="rgba(48, 51, 47, 0.72)"
           strokeWidth="1.8"
         />
         <rect
@@ -580,13 +580,13 @@ function TabPicture({ id, color }) {
           height="15"
           rx="2"
           fill="#7cc66d"
-          stroke="rgba(74, 52, 38, 0.7)"
+          stroke="rgba(48, 51, 47, 0.72)"
           strokeWidth="1.8"
         />
         <path
           d="M38 30l2.4 5 5.4.6-4 3.6 1.2 5.3-5-2.8-5 2.8 1.2-5.3-4-3.6 5.4-.6z"
           fill="#f5923e"
-          stroke="rgba(74, 52, 38, 0.7)"
+          stroke="rgba(48, 51, 47, 0.72)"
           strokeWidth="2"
           strokeLinejoin="round"
         />
@@ -601,14 +601,14 @@ function TabPicture({ id, color }) {
         height="34"
         rx="5"
         fill="#cfeefa"
-        stroke="rgba(74, 52, 38, 0.7)"
+        stroke="rgba(48, 51, 47, 0.72)"
         strokeWidth="1.8"
       />
       <circle cx="33" cy="16" r="5" fill="#ffd45e" />
       <path
         d="M5 32c8-8 14-8 20-2s12 4 18-2v9a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"
         fill="#7cc66d"
-        stroke="rgba(74, 52, 38, 0.7)"
+        stroke="rgba(48, 51, 47, 0.72)"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
@@ -616,42 +616,18 @@ function TabPicture({ id, color }) {
   );
 }
 
+/** The mirror: a butterfly on a stick (its two matching wings), standing in the tray like the other tools. */
 function Butterfly() {
+  const ink = { stroke: "rgba(48, 51, 47, 0.72)", strokeWidth: 1.6, strokeLinejoin: "round", strokeLinecap: "round" };
   return (
-    <svg viewBox="0 0 48 64" aria-hidden="true" className="brush-icon">
-      <path
-        d="M24 32C18 18 6 16 6 26c0 6 8 8 18 6zM24 32c6-14 18-16 18-6 0 6-8 8-18 6z"
-        fill="#f49ab4"
-        stroke="rgba(74, 52, 38, 0.7)"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M24 33c-8 2-14 8-10 13 3 3 8-2 10-9zM24 33c8 2 14 8 10 13-3 3-8-2-10-9z"
-        fill="#ffd25e"
-        stroke="rgba(74, 52, 38, 0.7)"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M24 22v24"
-        stroke="rgba(74, 52, 38, 0.7)"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="M24 22l-4-6M24 22l4-6"
-        stroke="rgba(74, 52, 38, 0.7)"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M24 6v52"
-        stroke="rgba(74, 52, 38, 0.7)"
-        strokeWidth="1.6"
-        strokeDasharray="3 4"
-        opacity=".45"
-      />
+    <svg viewBox="0 0 40 120" aria-hidden="true" className="brush-icon">
+      <path d="M18.5 36h3v88h-3z" fill="#d9804a" {...ink} />
+      <path d="M20 20C15 7 2 5 3 15c.5 6 8 8 17 5zM20 20c5-13 18-15 17-5-.5 6-8 8-17 5z" fill="#f49ab4" {...ink} />
+      <path d="M20 21c-7 2-12 8-8.5 12 2.6 2.6 7-1.6 8.5-8zM20 21c7 2 12 8 8.5 12-2.6 2.6-7-1.6-8.5-8z" fill="#ffd25e" {...ink} />
+      <circle cx="10" cy="14" r="2" fill="#fff" opacity=".7" />
+      <circle cx="30" cy="14" r="2" fill="#fff" opacity=".7" />
+      <path d="M20 12v24" stroke="rgba(48, 51, 47, 0.72)" strokeWidth="3" strokeLinecap="round" />
+      <path d="M20 12l-3.5-6M20 12l3.5-6" {...ink} fill="none" />
     </svg>
   );
 }
@@ -662,7 +638,7 @@ function PalettePicture() {
       <path
         d="M24 5C12 5 4 13 4 23c0 9 7 15 14 15 3 0 4-2 4-4s-2-3-2-5 2-4 5-4h6c6 0 13-4 13-11C44 9 35 5 24 5z"
         fill="#fff5e2"
-        stroke="rgba(74, 52, 38, 0.7)"
+        stroke="rgba(48, 51, 47, 0.72)"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />

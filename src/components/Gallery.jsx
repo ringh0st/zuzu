@@ -1,7 +1,6 @@
 import PageThumb from './PageThumb.jsx';
 import SketchThumb from './SketchThumb.jsx';
 import Sticker from './Sticker.jsx';
-import Tape from './Tape.jsx';
 import BlankPad from './BlankPad.jsx';
 import MiniCover from './MiniCover.jsx';
 import { DrawingsSign, PalsSign } from './Signs.jsx';
@@ -13,14 +12,11 @@ const WALLS = [
   { kind: 'pals', title: 'My Pals', sign: <PalsSign /> },
 ];
 
-const TAPES = ['#f2a67e', '#9fd3c7', '#f4c443', '#f5a8c8', '#a5d046', '#9cc3ef'];
-/** The same small tilt for a picture every time (from its id), so the wall looks hung by hand. */
-const tiltOf = (id) => ([...id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 7) - 3;
 const dayOf = (time) => new Date(time).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 
 /**
- * My Gallery: two walls behind two big folder tabs, My Drawings (drawn and created on paper) and My Pals (the
- * colored pages), with a count. Every picture is taped up with the day it was made, newest first; a tap opens it
+ * My Gallery: two collections under one two-way switch, My Drawings (drawn and created on paper) and My Pals (the
+ * colored pages), with a count. Every picture shows in a clean grid with the day it was made, newest first; a tap opens it
  * again (a drawing replays itself). The first frame starts a new one: a blank sheet, or the coloring books. With
  * the remove button on, every picture wiggles with a ✗ to take it off (asked first, with ✓ and ✗). A drawing's
  * label under it is its name (or its day), and a tap on the label names it. An empty wall shows where the first
@@ -86,13 +82,12 @@ export default function Gallery({ kind, counts, items, pinnedId, isLoading = fal
           </>
         )}
         {items.map((item) => (
-          <li key={item.id} className={item.id === pinnedId ? 'just-pinned' : ''} style={{ '--tilt': `${tiltOf(item.id)}deg` }}>
+          <li key={item.id} className={item.id === pinnedId ? 'just-pinned' : ''}>
             <button
               className="framed"
               onClick={() => onOpenItem(item)}
               aria-label={item.page ? `${item.page.name}, colored on ${dayOf(item.at)}` : `${item.sketch.name || 'My drawing'}, from ${dayOf(item.at)}`}
             >
-              <Tape single color={TAPES[tiltOf(item.id) + 3]} />
               <span className="frame-paper">
                 {item.page ? <PageThumb page={item.page} colors={item.colors} paint={item.paint} /> : <SketchThumb sketch={item.sketch} />}
               </span>

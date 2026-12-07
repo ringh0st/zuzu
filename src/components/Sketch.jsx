@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import Tape from './Tape.jsx';
 import { drawStrokes, stepsOf } from '../sketches.js';
 import { PAL_SIZE, STAMP_SIZE, drawStamp, loadStickerImages, palAt, shapeOf } from '../stamps.js';
 import { drawFill } from '../fillMarks.js';
@@ -165,12 +164,10 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
 
   return (
     <div ref={holder} className={`sheet-paper lifted blank ${tool.kind === 'draw' ? '' : 'stamping'} ${tool.brush === 'eraser' && tool.kind === 'draw' ? 'erasing' : ''}`} {...handlers}>
-      <Tape color="#9fd3c7" />
       {sketch.scene && <canvas ref={sceneCanvas} className="sketch-canvas scene-layer" aria-hidden="true" />}
       <canvas ref={canvasRef} className="sketch-canvas" aria-label="A sheet to draw on" />
       {/* With the mirror on, a dotted line down the middle shows where the drawing is mirrored. */}
       {tool.mirror && tool.kind === 'draw' && <div className="mirror-line" aria-hidden="true" />}
-      <div className="grain" aria-hidden="true" />
     </div>
   );
 }

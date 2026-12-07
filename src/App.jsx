@@ -531,12 +531,19 @@ export default function App() {
     page: view.from === 'book' ? 'book' : 'pals',
   }[view.name];
   const wallItems = wall === 'drawings' ? drawingItems : palItems;
+  const recentItems = [...drawingItems.slice(0, 3), ...palItems.slice(0, 3)].sort((a, b) => b.at - a.at).slice(0, 3);
   // With little hands, the tool in hand is always one of theirs (a brush or tab from more tools falls back to the crayon).
   const studioTool = isLittle ? littleTool(drawTool) : drawTool;
   return (
     <div className={`desk at-${view.name} ${sketch ? `studio-${mode}` : ''}`}>
       <header className="bar">
-        <div className="bar-side">{view.name !== 'home' && <BackButton to={backTo} isBeckoning={Boolean(page && celebrate)} onClick={goBack} />}</div>
+        <div className="bar-side">
+          {view.name === 'home' && (
+            <span className="wordmark" aria-hidden="true">
+              Zuzu
+            </span>
+          )}
+          {view.name !== 'home' && <BackButton to={backTo} isBeckoning={Boolean(page && celebrate)} onClick={goBack} />}</div>
         <div className="bar-side">
           {view.name === 'home' && (
             <button className="icon-btn" onClick={() => setGate('settings')} aria-label="Settings, for grown-ups" title="Settings">
@@ -593,7 +600,7 @@ export default function App() {
         </div>
       </header>
       <main className="stage">
-        {view.name === 'home' && <Home onOpen={openPlace} />}
+        {view.name === 'home' && <Home recent={recentItems} onOpen={openPlace} />}
         {view.name === 'shelf' && <Shelf isReady={(id) => id !== 'big' || Boolean(bigPages)} onOpenBook={openBook} />}
         {view.name === 'gallery' && (
           <Gallery

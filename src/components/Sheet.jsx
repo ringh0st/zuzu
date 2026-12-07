@@ -3,7 +3,6 @@ import Drawing from './Drawing.jsx';
 import Sticker from './Sticker.jsx';
 import Confetti from './Confetti.jsx';
 import Joy from './Joy.jsx';
-import Tape from './Tape.jsx';
 import { partAt } from '../drawingDom.js';
 import { drawStrokes } from '../sketches.js';
 import { crayonPaint } from '../crayonTexture.js';
@@ -71,7 +70,6 @@ export default function Sheet({ page, colors, isDone, celebrate, svgRef, onPaint
       className={`sheet-paper lifted ${page.book === 'big' ? 'detailed' : ''} ${isPainting ? 'painting' : ''}`}
       {...(isPainting ? paintHandlers : fillHandlers)}
     >
-      <Tape />
       <h2 className="page-name">{page.name}</h2>
       {/* Finished: the Pal comes alive. Just now: it jumps up off the paper, spins with joy and lands; then it stays
           alive, blinking and breathing, whenever the page is open. */}
