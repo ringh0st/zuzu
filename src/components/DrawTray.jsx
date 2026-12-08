@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import BrushIcon from "./BrushIcon.jsx";
+import { paintBlob } from "../paint.js";
 import Lumi from "./Lumi.jsx";
 import { StampRow } from "./ToolRack.jsx";
 import { BRUSH_GROUPS, LITTLE_BRUSHES } from "../brushes.js";
@@ -297,7 +298,7 @@ function Swatch({ color, name, isOn, onPick }) {
       aria-checked={isOn}
       aria-label={name}
       className={`swatch ${isOn ? "on" : ""}`}
-      style={{ "--c": color }}
+      style={{ "--c": color, backgroundImage: paintBlob(color) }}
       onClick={onPick}
     >
       <span />

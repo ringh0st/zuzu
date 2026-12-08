@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client';
 import './styles.css';
 import App from './App.jsx';
 import { applyTheme, currentTheme } from './theme.js';
+import { installPaint } from './paint.js';
 
 applyTheme(currentTheme());
+installPaint();
 import { startAutoUpdate } from './lib/autoUpdate.js';
 import { isNativeApp } from './lib/platform.js';
 
