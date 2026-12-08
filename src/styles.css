@@ -139,9 +139,14 @@ body {
   -webkit-user-select: none;
   user-select: none;
 }
+/* Plain buttons everywhere: iPhone otherwise paints its own button look (dark keys in dark mode) over ours, and the
+   text inside can vanish. */
 button {
+  -webkit-appearance: none;
+  appearance: none;
   font: inherit;
   color: inherit;
+  -webkit-text-fill-color: currentColor;
   cursor: pointer;
 }
 :focus {
@@ -2637,8 +2642,18 @@ button {
   border: 0;
   border-radius: var(--r-s);
   background: var(--surface-2);
-  font: 700 24px var(--font);
-  color: inherit;
+  font-family: var(--font);
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
+/* At night the keys are lit cream with dark numbers, so they can't read as black boxes. */
+[data-theme='night'] .gate-answer {
+  background: #ece6da;
+  color: #30332f;
+  -webkit-text-fill-color: #30332f;
 }
 .gate-close {
   width: 54px;
