@@ -35,7 +35,7 @@ function pretend() {
 test('the tray shows every brush once, in its groups', () => {
   assert.deepEqual(BRUSH_GROUPS.flat().sort(), [...BRUSHES].sort());
   for (const brush of BRUSHES) assert.ok(brushWidth(brush, 20) > 0, brush);
-  assert.ok(isLayered('stars') && !isLayered('marker'));
+  assert.ok(isLayered('stars') && isLayered('marker') && !isLayered('crayon'));
 });
 
 test('colors mix toward each other, and a line has sides', () => {

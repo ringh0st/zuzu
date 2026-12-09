@@ -52,7 +52,7 @@ export function drawStrokes(context, strokes, width, { paint = (_, color) => col
     reached += stepsOf(mark);
   }
   if (background) {
-    context.fillStyle = paint(context, background.c);
+    context.fillStyle = paint(context, background.c, 'fill');
     context.fillRect(0, 0, width, (width / SKETCH_W) * SKETCH_H);
   }
   let left = limit;
@@ -76,7 +76,10 @@ export const pressedWidth = (w, q) => w * (0.4 + (q / 9) * 1.1);
 /** The pressure of a pointer as 1-9 (a finger or a mouse has none: null). */
 export const pressureOf = (event) => (event.pointerType === 'pen' && event.pressure > 0 ? Math.max(1, Math.min(9, Math.round(event.pressure * 9))) : null);
 
-/** One crayon line, or its newest bit when `from` (a point index) is given. */
+/**
+ * One crayon line, or its newest bit when `from` (a point index) is given. A crayon is laid down twice: a
+ * wider pass that only touches the paper's highest bumps (its soft, broken rim), then the waxy middle.
+ */
 export function drawStroke(context, mark, scale, from = 0, paint = (_, color) => color) {
   const { b, c, w, p, q, m } = mark;
   if (m) drawStroke(context, { b, c, w, q, p: p.map((v, i) => (i % 2 ? v : SKETCH_W - v)) }, scale, from, paint);
@@ -84,19 +87,25 @@ export function drawStroke(context, mark, scale, from = 0, paint = (_, color) =>
   if (b && b !== 'pencil') return drawBrush(context, { b, c, w, p }, scale, from, paint);
   context.lineCap = 'round';
   context.lineJoin = 'round';
-  context.strokeStyle = paint(context, c, b);
-  context.fillStyle = context.strokeStyle;
-  context.lineWidth = w * scale;
+  if (b) return pass(context, mark, scale, from, paint(context, c, b), 1);
+  pass(context, mark, scale, from, paint(context, c, 'edge'), 1);
+  pass(context, mark, scale, from, paint(context, c, 'crayon'), 0.72);
+}
+
+function pass(context, { w, p, q }, scale, from, style, part) {
+  context.strokeStyle = style;
+  context.fillStyle = style;
+  context.lineWidth = w * part * scale;
   if (p.length === 2) {
     context.beginPath();
-    context.arc(p[0] * scale, p[1] * scale, ((q ? pressedWidth(w, q[0]) : w) * scale) / 2, 0, Math.PI * 2);
+    context.arc(p[0] * scale, p[1] * scale, ((q ? pressedWidth(w, q[0]) : w) * part * scale) / 2, 0, Math.PI * 2);
     context.fill();
     return;
   }
   if (q) {
     // A pencil line: each bit as wide as the pencil pressed there (round ends keep the joins smooth).
     for (let i = Math.max(2, from); i < p.length; i += 2) {
-      context.lineWidth = pressedWidth(w, (q[i / 2 - 1] + q[i / 2]) / 2) * scale;
+      context.lineWidth = pressedWidth(w, (q[i / 2 - 1] + q[i / 2]) / 2) * part * scale;
       context.beginPath();
       context.moveTo(p[i - 2] * scale, p[i - 1] * scale);
       context.lineTo(p[i] * scale, p[i + 1] * scale);

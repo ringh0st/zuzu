@@ -27,7 +27,7 @@ export function drawFill(context, mark, scale, before) {
       layer.width = canvas.width;
       layer.height = canvas.height;
       const l = layer.getContext('2d');
-      l.fillStyle = crayonPaint(l, mark.c);
+      l.fillStyle = crayonPaint(l, mark.c, 'fill');
       l.fillRect(0, 0, layer.width, layer.height);
       l.globalCompositeOperation = 'destination-in';
       l.drawImage(mask, 0, 0);

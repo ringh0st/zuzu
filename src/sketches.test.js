@@ -22,7 +22,7 @@ function recorder() {
 
 test('an Apple Pencil line is thicker where it pressed harder', () => {
   const { context, lines } = recorder();
-  drawStroke(context, { c: '#000', w: 20, p: [0, 0, 10, 0, 20, 0], q: [1, 3, 9] }, 1);
+  drawStroke(context, { b: 'pencil', c: '#000', w: 20, p: [0, 0, 10, 0, 20, 0], q: [1, 3, 9] }, 1);
   assert.equal(lines.length, 2);
   assert.ok(lines[1].width > lines[0].width);
   assert.equal(pressedWidth(20, 9), 30);
@@ -32,7 +32,7 @@ test('an Apple Pencil line is thicker where it pressed harder', () => {
 
 test('a line drawn with the mirror on is drawn again on the other half of the sheet', () => {
   const { context, lines } = recorder();
-  drawStroke(context, { c: '#000', w: 20, p: [100, 50, 200, 60], m: 1 }, 1);
+  drawStroke(context, { b: 'pencil', c: '#000', w: 20, p: [100, 50, 200, 60], m: 1 }, 1);
   assert.deepEqual(
     lines.map((l) => l.to),
     [

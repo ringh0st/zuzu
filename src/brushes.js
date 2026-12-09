@@ -6,8 +6,8 @@
  *
  * - crayon: waxy, with paper showing through
  * - pencil: thin and fine-grained
- * - marker: smooth and solid
- * - paint: a brush stroke with bristle streaks
+ * - marker: see-through felt-tip ink: darker where lines cross, a little streaky
+ * - paint: a loaded brush: color pooled darker at its edges, pigment settled in the paper, bristle streaks
  * - rainbow: a ribbon of rainbow stripes (it ignores the chosen color)
  * - glitter: the color with sparkles in it and a few twinkles along the line
  * - glow: a soft halo with a light core, like a glow pen
@@ -35,7 +35,7 @@ const WIDTH = { crayon: 1, pencil: 0.45, marker: 0.9, paint: 1.15, rainbow: 1.25
 export const brushWidth = (brush, w) => Math.round(w * (WIDTH[brush] ?? 1));
 
 /** Brushes drawn in layers (a halo under a core, streaks over paint): a line being drawn is redrawn whole each time. */
-export const isLayered = (brush) => brush === 'paint' || brush === 'rainbow' || brush === 'glow' || brush === 'stars';
+export const isLayered = (brush) => brush === 'marker' || brush === 'paint' || brush === 'rainbow' || brush === 'glow' || brush === 'stars';
 
 /** The rainbow ribbon's stripes, top to bottom. */
 export const RIBBON = ['#e8524f', '#f5923e', '#f7cf3d', '#7cc66d', '#5bb7ea', '#b48be0'];
@@ -147,18 +147,31 @@ export function drawBrush(context, { b, c, w, p }, scale, from = 0, paint = (_, 
     context.globalCompositeOperation = 'destination-out';
     line(context, p, scale, '#000', w, from);
   } else if (b === 'marker') {
-    line(context, p, scale, c, w, from);
-  } else if (b === 'paint') {
+    // Felt-tip ink is see-through: it darkens what it crosses (the whole line in one go, so it never doubles on itself).
+    context.globalCompositeOperation = 'multiply';
+    context.globalAlpha = 0.86;
     line(context, p, scale, c, w);
-    // Bristle streaks: darker at the sides, a wet light one near the top.
+    context.globalAlpha = 0.22;
+    line(context, sideLine(p, w * 0.4), scale, mix(c, '#2a1d14', 0.35), w * 0.14);
+    line(context, sideLine(p, -w * 0.42), scale, mix(c, '#2a1d14', 0.25), w * 0.1);
+    context.globalCompositeOperation = 'source-over';
+    context.globalAlpha = 0.13;
+    line(context, sideLine(p, -w * 0.12), scale, '#ffffff', w * 0.12);
+  } else if (b === 'paint') {
+    // Wet paint pools darker at its edges, then the middle, pigment settled into the paper's valleys, and bristles.
+    line(context, p, scale, mix(c, '#3b2a1e', 0.2), w);
+    line(context, p, scale, c, w * 0.84);
     context.globalAlpha = 0.55;
-    for (const [side, shade, width] of [
-      [0.3, mix(c, '#3b2a1e', 0.22), 0.1],
-      [-0.33, mix(c, '#3b2a1e', 0.16), 0.08],
-      [-0.12, mix(c, '#ffffff', 0.38), 0.09],
-      [0.1, mix(c, '#ffffff', 0.18), 0.06],
-    ])
-      line(context, sideLine(p, side * w), scale, shade, w * width);
+    line(context, p, scale, paint(context, mix(c, '#3b2a1e', 0.32), 'grain'), w * 0.92);
+    const bristles = 9;
+    for (let i = 0; i < bristles; i++) {
+      const side = (i / (bristles - 1) - 0.5) * 0.78;
+      const dark = i % 2 === 0;
+      context.globalAlpha = 0.2 + ((i * 5) % 7) * 0.04;
+      line(context, sideLine(p, side * w), scale, dark ? mix(c, '#3b2a1e', 0.24) : mix(c, '#ffffff', 0.3), w * (0.035 + ((i * 3) % 4) * 0.012));
+    }
+    context.globalAlpha = 0.4;
+    line(context, sideLine(p, -0.14 * w), scale, mix(c, '#ffffff', 0.45), w * 0.06);
   } else if (b === 'rainbow') {
     const stripe = w / RIBBON.length;
     RIBBON.forEach((color, i) => line(context, sideLine(p, (i - (RIBBON.length - 1) / 2) * stripe), scale, color, stripe * 1.25));
