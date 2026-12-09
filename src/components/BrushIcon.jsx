@@ -77,6 +77,30 @@ const brush = (tip, handle = HANDLE, extra = null) => ({
 });
 
 const PICTURES = {
+  // A fine liner: a long thin metal needle with an ink tip in the color, a slim barrel with a clip.
+  pen: (c) => ({
+    wash: (
+      <>
+        <path d="M23 6h2l.6 16h-3.2z" fill={c} />
+        <path d="M21.6 22h4.8l1.6 12h-8z" fill={METAL} />
+        <path d="M18 34h12l1 8H17z" fill={c} />
+        <rect x="17" y="42" width="14" height="84" rx="4" fill={SLEEVE} />
+        <path d="M17 52h14v8H17z" fill={c} />
+        <path d="M27 44h4v80h-4z" fill="#000" opacity=".1" />
+        <path d="M31 56h3v40h-3z" fill={METAL} />
+      </>
+    ),
+    ink: (
+      <>
+        <path d="M23 6h2l.6 16h-3.2zM21.6 22h4.8l1.6 12h-8z" {...ink} />
+        <path d="M18 34h12l1 8H17z" {...ink} />
+        <path d="M17 126V46a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v80" {...ink} />
+        <path d="M17 52h14M17 60h14" {...ink} strokeWidth="1" />
+        <path d="M31 56h3v40h-3" {...ink} strokeWidth="1" />
+        <path d="M27 66l2 2M27 78l2 2M27 90l2 2M27 104l2 2M27 116l2 2" {...hatch} />
+      </>
+    ),
+  }),
   // A wooden pencil: the lead in the color, a sharpened cone with wood grain, a painted body.
   pencil: (c) => ({
     wash: (

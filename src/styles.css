@@ -2167,6 +2167,9 @@ button {
     margin: 12px 1px;
   }
   .tool-btn {
+    /* Eleven tools with more tools on: they narrow a little to fit a phone's width. */
+    flex: 0 1 34px;
+    min-width: 0;
     width: 34px;
     --tool-h: 66px;
   }

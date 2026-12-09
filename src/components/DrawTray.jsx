@@ -24,6 +24,7 @@ import {
 } from "../stamps.js";
 
 const BRUSH_NAMES = {
+  pen: "Fine pen",
   pencil: "Pencil",
   marker: "Marker",
   crayon: "Crayon",

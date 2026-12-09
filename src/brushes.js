@@ -5,6 +5,7 @@
  * `paint(context, color, kind)` (the crayon, pencil and glitter tiles in the app).
  *
  * - crayon: waxy, with paper showing through
+ * - pen: a fine liner: the thinnest line, smooth dark-edged ink for details
  * - pencil: thin and fine-grained
  * - marker: see-through felt-tip ink: darker where lines cross, a little streaky
  * - paint: a loaded brush: color pooled darker at its edges, pigment settled in the paper, bristle streaks
@@ -14,11 +15,11 @@
  * - stars: a magic wand: a trail of little stars in the color, lighter shades and gold, each turned its own way
  * - eraser: takes everything off down to the paper (or the background picture under it)
  */
-export const BRUSHES = ['pencil', 'marker', 'crayon', 'paint', 'rainbow', 'glitter', 'glow', 'stars', 'eraser'];
+export const BRUSHES = ['pen', 'pencil', 'marker', 'crayon', 'paint', 'rainbow', 'glitter', 'glow', 'stars', 'eraser'];
 
 /** The brushes as the tray groups them: everyday ones, magic ones, then the eraser (the bucket joins it there). */
 export const BRUSH_GROUPS = [
-  ['pencil', 'marker', 'crayon', 'paint'],
+  ['pen', 'pencil', 'marker', 'crayon', 'paint'],
   ['rainbow', 'glitter', 'glow', 'stars'],
   ['eraser'],
 ];
@@ -30,9 +31,12 @@ export const BRUSH_GROUPS = [
 export const LITTLE_BRUSHES = ['crayon', 'rainbow', 'stars', 'eraser'];
 export const LITTLE_SIZE = 2;
 
-/** How wide each brush is for a chosen crayon width. */
-const WIDTH = { crayon: 1, pencil: 0.45, marker: 0.9, paint: 1.15, rainbow: 1.25, glitter: 1, glow: 0.75, stars: 1.5, eraser: 1.5 };
-export const brushWidth = (brush, w) => Math.round(w * (WIDTH[brush] ?? 1));
+/**
+ * How wide each brush is for a chosen crayon width: each its own, like the real things (owner: "all the tools
+ * have almost the same thickness"), from the pen's hairline to the fat paintbrush.
+ */
+const WIDTH = { pen: 0.14, pencil: 0.3, marker: 0.72, crayon: 1, paint: 1.4, rainbow: 1.25, glitter: 0.85, glow: 0.6, stars: 1.5, eraser: 1.5 };
+export const brushWidth = (brush, w) => Math.max(2, Math.round(w * (WIDTH[brush] ?? 1)));
 
 /** Brushes drawn in layers (a halo under a core, streaks over paint): a line being drawn is redrawn whole each time. */
 export const isLayered = (brush) => brush === 'marker' || brush === 'paint' || brush === 'rainbow' || brush === 'glow' || brush === 'stars';
@@ -146,6 +150,8 @@ export function drawBrush(context, { b, c, w, p }, scale, from = 0, paint = (_, 
   if (b === 'eraser') {
     context.globalCompositeOperation = 'destination-out';
     line(context, p, scale, '#000', w, from);
+  } else if (b === 'pen') {
+    line(context, p, scale, c, w, from);
   } else if (b === 'marker') {
     // Felt-tip ink is see-through: it darkens what it crosses (the whole line in one go, so it never doubles on itself).
     context.globalCompositeOperation = 'multiply';
