@@ -7,7 +7,6 @@
  */
 
 const INK = '#3b2d24';
-const NIGHT_INK = '#e8dcc6';
 const svgUrl = (svg) => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
 
 /** The two filters every painting shares: `w` for the wash, `k` for the ink line. */
@@ -90,12 +89,26 @@ const PAINTS = {
   wood: { day: '#c98e5a', night: '#7a5236' },
 };
 
+/** A color moved toward another (`t` 0 … 1), as #rrggbb. */
+const toward = (color, other, t) => {
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const a = rgb(color);
+  const b = rgb(other);
+  return `#${a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
+};
+
+/**
+ * The line round a painting is a deeper shade of its own color, never black (owner: "change the black border to
+ * something more fit to the color scheme"), the same way every button's border is.
+ */
+const edgeOf = (fill, theme) => (theme === 'day' ? toward(fill, '#6b4226', 0.42) : toward(fill, '#0e0b08', 0.5));
+
 export function installPaint(root = document.documentElement) {
   for (const theme of ['day', 'night']) {
-    const ink = theme === 'day' ? INK : NIGHT_INK;
     const set = (name, value) => root.style.setProperty(`--w-${name}-${theme}`, value);
     for (const [name, colors] of Object.entries(PAINTS)) {
       const fill = colors[theme];
+      const ink = edgeOf(fill, theme);
       // Keys are square-ish, cards and dialogs wide; each gets its own drawing so its corners stay round.
       set(name, patch(fill, { ink, seed: name.length * 3 }));
       set(`${name}-wide`, patch(fill, { w: 240, h: 120, r: 7, ink, seed: name.length * 5 }));

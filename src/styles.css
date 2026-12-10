@@ -3645,15 +3645,16 @@ body,
   --b-main-edge: #3b8a62;
   --b-radius: 8px;
 }
+/* At night the buttons stay light, like in the day (owner), so they stand out on the dark desk. */
 [data-theme='night'] {
-  --b-face: #3d342b;
-  --b-edge: #1d1813;
-  --b-ink: #f3e8d6;
-  --b-on: #eab94e;
-  --b-on-edge: #9c7020;
-  --b-on-ink: #2b2118;
-  --b-main: #4f9e77;
-  --b-main-edge: #2c6b4c;
+  --b-face: #fffaf0;
+  --b-edge: #c8a47c;
+  --b-ink: #3b2d24;
+  --b-on: #f8d77c;
+  --b-on-edge: #d6a23c;
+  --b-on-ink: #3b2d24;
+  --b-main: #58ac82;
+  --b-main-edge: #3b8a62;
 }
 :is(
     .icon-btn,
@@ -3762,8 +3763,9 @@ body,
   border-color: var(--b-edge);
   background: var(--b-face);
   box-shadow: none;
-  color: var(--b-ink);
-  opacity: 0.4;
+  color: color-mix(in srgb, var(--b-ink) 35%, var(--b-face));
+  border-color: color-mix(in srgb, var(--b-edge) 55%, var(--b-face));
+  opacity: 1;
 }
 
 /* Settings rows are lines in a card, not buttons: only the switch looks like something to press. */
@@ -3803,4 +3805,23 @@ body,
 }
 .setting.on .switch::after {
   border-color: var(--b-main-edge);
+}
+
+/* Pictures inside a button take the button's own ink (at night too, since the buttons stay light). */
+:is(
+    .icon-btn,
+    .back-btn,
+    .round,
+    .size-btn,
+    .more-btn,
+    .zoom-btn,
+    .take-off,
+    .undo,
+    .scroll-arrow,
+    .tray-tab,
+    .wall-tab,
+    .tool-rack button
+  )
+  .line-icon {
+  color: inherit;
 }
