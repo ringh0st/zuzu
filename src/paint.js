@@ -32,7 +32,7 @@ const filters = (seed, wobble, size = 120) => `
  * A painted rounded patch, stretched to whatever it backs. `ink` draws the hand line round it (twice, the second
  * lighter and a little off, as a hand goes over a line again).
  */
-export function patch(fill, { w = 120, h = 120, r = 30, ink = INK, line = 2.4, seed = 3, wobble = 7, inset = 7 } = {}) {
+export function patch(fill, { w = 120, h = 120, r = 7, ink = INK, line = 2.4, seed = 3, wobble = 7, inset = 7 } = {}) {
   const x = inset;
   const y = inset;
   const pw = w - inset * 2;
@@ -98,8 +98,8 @@ export function installPaint(root = document.documentElement) {
       const fill = colors[theme];
       // Keys are square-ish, cards and dialogs wide; each gets its own drawing so its corners stay round.
       set(name, patch(fill, { ink, seed: name.length * 3 }));
-      set(`${name}-wide`, patch(fill, { w: 240, h: 120, r: 30, ink, seed: name.length * 5 }));
-      set(`${name}-card`, patch(fill, { w: 300, h: 300, r: 34, ink, line: 2.6, seed: name.length * 7, wobble: 9, inset: 8 }));
+      set(`${name}-wide`, patch(fill, { w: 240, h: 120, r: 7, ink, seed: name.length * 5 }));
+      set(`${name}-card`, patch(fill, { w: 300, h: 300, r: 8, ink, line: 2.6, seed: name.length * 7, wobble: 9, inset: 8 }));
     }
     set('paper', theme === 'day' ? paper('#f8f0e1', [0.86, 0.7, 0.48], [0.55, 0.42, 0.3]) : paper('#231f1a', [0.3, 0.24, 0.18], [0.5, 0.42, 0.33], 0.22));
     set('tray', theme === 'day' ? paper('#f3e7d0', [0.82, 0.64, 0.42], [0.55, 0.42, 0.3]) : paper('#2b261f', [0.32, 0.25, 0.19], [0.5, 0.42, 0.33], 0.22));

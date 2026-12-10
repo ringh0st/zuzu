@@ -41,10 +41,10 @@
   --selected: 2px solid var(--accent);
   --ring: 2.5px solid var(--ink);
   /* Shape */
-  --r-xs: 6px;
-  --r-s: 10px;
-  --r-m: 14px;
-  --r-l: 18px;
+  --r-xs: 4px;
+  --r-s: 6px;
+  --r-m: 8px;
+  --r-l: 8px;
   /* Depth: one shadow, for what floats over the drawing (popovers, dialogs, the magnifiers). */
   --shadow-float: 0 1px 2px rgba(48, 51, 47, 0.06), 0 10px 28px -8px rgba(48, 51, 47, 0.22);
   --shadow-canvas: 0 1px 2px rgba(48, 51, 47, 0.08), 0 6px 20px -10px rgba(48, 51, 47, 0.18);
@@ -222,14 +222,14 @@ button {
   content: '';
   position: absolute;
   inset: -6px -10px -12px -4px;
-  border-radius: 8px 18px 18px 8px;
+  border-radius: 8px 8px 8px 8px;
   background: var(--cover-deep);
   box-shadow: 0 18px 30px -8px rgba(60, 30, 5, 0.45);
 }
 .sheet-stack {
   position: absolute;
   inset: 0;
-  border-radius: 4px 14px 14px 4px;
+  border-radius: 4px 8px 8px 4px;
   background: var(--paper-edge);
   box-shadow:
     2px 3px 0 #f4ecdc,
@@ -259,7 +259,7 @@ button {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  border-radius: 4px 14px 14px 4px;
+  border-radius: 4px 8px 8px 4px;
 }
 .cast {
   background: linear-gradient(90deg, rgba(70, 40, 15, 0.45), transparent 55%);
@@ -270,7 +270,7 @@ button {
 .ghost {
   position: absolute;
   inset: 0;
-  border-radius: 4px 14px 14px 4px;
+  border-radius: 4px 8px 8px 4px;
   background: var(--paper);
   box-shadow: inset 0 0 0 1px var(--paper-edge);
   transform-origin: left center;
@@ -307,7 +307,7 @@ button {
   flex-direction: column;
   align-items: center;
   padding: 5% 6% 7% 12%;
-  border-radius: 4px 14px 14px 4px;
+  border-radius: 4px 8px 8px 4px;
   background: linear-gradient(90deg, #efe6d4 0, var(--paper) 7%, var(--paper) 94%, #f6efe1);
   box-shadow: inset 0 0 0 1px rgba(160, 120, 70, 0.12);
   overflow: hidden;
@@ -409,7 +409,7 @@ button {
   height: 46px;
   background: linear-gradient(315deg, #c99a68 0 50%, transparent 50%), linear-gradient(135deg, transparent 50%, #e9dcc3 50%, #fffaf0 82%, #f3e9d6);
   filter: drop-shadow(-3px -3px 3px rgba(80, 50, 20, 0.2));
-  border-radius: 0 0 14px 0;
+  border-radius: 0 0 8px 0;
   transform-origin: 100% 100%;
   animation: curl-wiggle 5s ease-in-out infinite;
 }
@@ -526,7 +526,7 @@ button {
   aspect-ratio: 1;
   padding: 3px;
   border: 2px solid var(--paper-edge);
-  border-radius: 12px;
+  border-radius: 8px;
   background: #fff;
 }
 .thumbs .sticker.small {
@@ -595,7 +595,7 @@ button {
 .cover-inside {
   position: absolute;
   inset: 0;
-  border-radius: 6px 18px 18px 6px;
+  border-radius: 6px 8px 8px 6px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -632,7 +632,7 @@ button {
   display: grid;
   justify-items: center;
   padding: 4% 9% 5%;
-  border-radius: 18px;
+  border-radius: 8px;
   background: #fffaf0;
   outline: 2px dashed #e6b493;
   outline-offset: -8px;
@@ -2390,7 +2390,7 @@ button {
   flex: none;
   width: 52px;
   height: 30px;
-  border-radius: 15px;
+  border-radius: 8px;
   background: var(--surface-3);
   transition: background-color 0.2s;
 }
@@ -3128,7 +3128,7 @@ body,
    a solid green wash with a white picture. */
 :is(.icon-btn, .back-btn, .round, .gate-answer, .size-btn, .more-btn, .zoom-btn, .take-off) {
   border: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--key) center / 100% 100% no-repeat;
   box-shadow: none;
 }
@@ -3191,7 +3191,7 @@ body,
 :is(.tray-tab, .wall-tab) {
   background: var(--key-wide) center / 100% 100% no-repeat;
   box-shadow: none;
-  border-radius: 14px;
+  border-radius: 8px;
 }
 :is(.tray-tab, .wall-tab).on {
   background-image: var(--key-on-wide);
@@ -3205,7 +3205,7 @@ body,
 
 /* Dialogs are painted cards; titles in Fredoka. */
 .dialog {
-  border-radius: 22px;
+  border-radius: 8px;
   background: var(--card) center / 100% 100% no-repeat;
   box-shadow: 0 18px 40px -18px rgba(59, 45, 36, 0.45);
 }
@@ -3354,7 +3354,7 @@ body,
   align-items: center;
   padding: 0 0 clamp(10px, 2.6cqh, 22px);
   overflow: visible;
-  border-radius: 26px;
+  border-radius: 8px;
   background: var(--field) center / 100% 100% no-repeat;
   box-shadow: none;
   filter: drop-shadow(0 10px 14px rgba(59, 45, 36, 0.16));
@@ -3628,7 +3628,7 @@ body,
 /* ======================================================================================================
    One button (owner: "the buttons are not well. I want all buttons to have the same styling"; ten testers
    counted nine to twelve different button looks). Every button is the same sticker: a flat face, a 3px border
-   in a deeper shade of that face, a solid edge underneath it, and the same 16px corners at every size. A press
+   in a deeper shade of that face, a solid edge underneath it, and the same 8px corners at every size (owner: corners at most 8px). A press
    pushes it down onto its edge. Three faces only: cream (every key), honey (the one that's chosen) and sage (the
    main action: Keep, ✓). Disabled is the same shape, faded, with no edge. The watercolor stays in the pictures,
    cards and dialogs; only buttons are built this way, so they read as buttons.
@@ -3643,6 +3643,7 @@ body,
   --b-main: #58ac82;
   --b-main-edge: #3b8a62;
   --b-ledge: 4px;
+  --b-radius: 8px;
 }
 [data-theme='night'] {
   --b-face: #3d342b;
@@ -3672,7 +3673,7 @@ body,
     .studio-tray .idea-row .tool-btn
   ) {
   border: 3px solid var(--b-edge);
-  border-radius: 16px;
+  border-radius: var(--b-radius);
   background: var(--b-face);
   box-shadow: 0 var(--b-ledge) 0 var(--b-edge);
   color: var(--b-ink);
@@ -3702,7 +3703,7 @@ body,
 }
 .stamp.on,
 .scene-btn.on {
-  border-radius: 16px;
+  border-radius: var(--b-radius);
 }
 /* The main action: sage with a white picture. */
 :is(.icon-btn.keep, .round.yes, .scroll-arrow.down, .studio-tray .idea-row .tool-btn.keep) {
@@ -3788,7 +3789,7 @@ body,
   width: 56px;
   height: 34px;
   border: 3px solid var(--b-edge);
-  border-radius: 17px;
+  border-radius: var(--b-radius);
   background: var(--b-face);
 }
 .switch::after {
@@ -3797,6 +3798,7 @@ body,
   width: 24px;
   height: 24px;
   border: 2px solid var(--b-edge);
+  border-radius: 5px;
   background: #fffdf7;
   box-shadow: none;
 }
