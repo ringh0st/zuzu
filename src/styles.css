@@ -3624,3 +3624,186 @@ body,
 [data-theme='night'] .shelf-books::after {
   background-image: var(--w-wood-wide-night);
 }
+
+/* ======================================================================================================
+   One button (owner: "the buttons are not well. I want all buttons to have the same styling"; ten testers
+   counted nine to twelve different button looks). Every button is the same sticker: a flat face, a 3px border
+   in a deeper shade of that face, a solid edge underneath it, and the same 16px corners at every size. A press
+   pushes it down onto its edge. Three faces only: cream (every key), honey (the one that's chosen) and sage (the
+   main action: Keep, ✓). Disabled is the same shape, faded, with no edge. The watercolor stays in the pictures,
+   cards and dialogs; only buttons are built this way, so they read as buttons.
+   ====================================================================================================== */
+:root {
+  --b-face: #fffaf0;
+  --b-edge: #c8a47c;
+  --b-ink: #3b2d24;
+  --b-on: #f8d77c;
+  --b-on-edge: #d6a23c;
+  --b-on-ink: #3b2d24;
+  --b-main: #58ac82;
+  --b-main-edge: #3b8a62;
+  --b-ledge: 4px;
+}
+[data-theme='night'] {
+  --b-face: #3d342b;
+  --b-edge: #1d1813;
+  --b-ink: #f3e8d6;
+  --b-on: #eab94e;
+  --b-on-edge: #9c7020;
+  --b-on-ink: #2b2118;
+  --b-main: #4f9e77;
+  --b-main-edge: #2c6b4c;
+}
+:is(
+    .icon-btn,
+    .back-btn,
+    .round,
+    .gate-answer,
+    .size-btn,
+    .more-btn,
+    .zoom-btn,
+    .take-off,
+    .undo,
+    .scroll-arrow,
+    .lesson-say,
+    .tray-tab,
+    .wall-tab,
+    .tool-rack button,
+    .studio-tray .idea-row .tool-btn
+  ) {
+  border: 3px solid var(--b-edge);
+  border-radius: 16px;
+  background: var(--b-face);
+  box-shadow: 0 var(--b-ledge) 0 var(--b-edge);
+  color: var(--b-ink);
+  -webkit-text-fill-color: currentColor;
+  filter: none;
+  transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease), background-color 0.15s;
+}
+/* The chosen one: honey, for every kind of choice (a tab, a tool, a sticker, a background, a wall). */
+:is(
+    .icon-btn,
+    .back-btn,
+    .round,
+    .size-btn,
+    .more-btn,
+    .zoom-btn,
+    .tray-tab,
+    .wall-tab,
+    .tool-rack button,
+    .studio-tray .idea-row .tool-btn
+  ):is(.on, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']),
+.stamp.on,
+.scene-btn.on {
+  border: 3px solid var(--b-on-edge);
+  background: var(--b-on);
+  box-shadow: 0 var(--b-ledge) 0 var(--b-on-edge);
+  color: var(--b-on-ink);
+}
+.stamp.on,
+.scene-btn.on {
+  border-radius: 16px;
+}
+/* The main action: sage with a white picture. */
+:is(.icon-btn.keep, .round.yes, .scroll-arrow.down, .studio-tray .idea-row .tool-btn.keep) {
+  border-color: var(--b-main-edge);
+  background: var(--b-main);
+  box-shadow: 0 var(--b-ledge) 0 var(--b-main-edge);
+  color: #fff;
+}
+.studio-tray .idea-row .idea-btn {
+  background: var(--b-on);
+  border-color: var(--b-on-edge);
+  box-shadow: 0 var(--b-ledge) 0 var(--b-on-edge);
+}
+@media (hover: hover) {
+  :is(
+      .icon-btn,
+      .back-btn,
+      .round,
+      .gate-answer,
+      .size-btn,
+      .more-btn,
+      .zoom-btn,
+      .take-off,
+      .undo,
+      .scroll-arrow,
+      .lesson-say,
+      .tray-tab,
+      .wall-tab,
+      .tool-rack button,
+      .studio-tray .idea-row .tool-btn
+    ):hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+}
+:is(
+    .icon-btn,
+    .back-btn,
+    .round,
+    .gate-answer,
+    .size-btn,
+    .more-btn,
+    .zoom-btn,
+    .take-off,
+    .undo,
+    .scroll-arrow,
+    .lesson-say,
+    .tray-tab,
+    .wall-tab,
+    .tool-rack button,
+    .studio-tray .idea-row .tool-btn
+  ):active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--b-edge);
+}
+:is(.icon-btn.keep, .round.yes, .scroll-arrow.down, .studio-tray .idea-row .tool-btn.keep):active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--b-main-edge);
+}
+:is(.icon-btn, .back-btn, .round, .undo, .size-btn, .more-btn, .zoom-btn, .tool-rack button, .studio-tray .idea-row .tool-btn):disabled,
+:is(.icon-btn.keep, .studio-tray .idea-row .tool-btn.keep):disabled {
+  border-color: var(--b-edge);
+  background: var(--b-face);
+  box-shadow: none;
+  color: var(--b-ink);
+  opacity: 0.4;
+  transform: translateY(var(--b-ledge));
+}
+
+/* Settings rows are lines in a card, not buttons: only the switch looks like something to press. */
+.settings-list .setting,
+.settings-list .setting:hover {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.settings-list {
+  gap: 0;
+}
+.settings-list li + li {
+  border-top: 2px dashed color-mix(in srgb, var(--b-edge) 60%, transparent);
+}
+.switch {
+  width: 56px;
+  height: 34px;
+  border: 3px solid var(--b-edge);
+  border-radius: 17px;
+  background: var(--b-face);
+}
+.switch::after {
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--b-edge);
+  background: #fffdf7;
+  box-shadow: none;
+}
+.setting.on .switch {
+  border-color: var(--b-main-edge);
+  background: var(--b-main);
+}
+.setting.on .switch::after {
+  border-color: var(--b-main-edge);
+}
