@@ -3627,10 +3627,11 @@ body,
 
 /* ======================================================================================================
    One button (owner: "the buttons are not well. I want all buttons to have the same styling"; ten testers
-   counted nine to twelve different button looks). Every button is the same sticker: a flat face, a 3px border
-   in a deeper shade of that face, a solid edge underneath it, and the same 8px corners at every size (owner: corners at most 8px). A press
-   pushes it down onto its edge. Three faces only: cream (every key), honey (the one that's chosen) and sage (the
-   main action: Keep, ✓). Disabled is the same shape, faded, with no edge. The watercolor stays in the pictures,
+   counted nine to twelve different button looks). Every button is the same: a flat face, a thin 2px border in a
+   deeper shade of that face, no edge or shadow under it (owner: "such an old style"), and the same 8px corners at
+   every size (owner: corners 4-8px). A press
+   shrinks it a little. Three faces only: cream (every key), honey (the one that's chosen) and sage (the
+   main action: Keep, ✓). Disabled is the same shape, faded. The watercolor stays in the pictures,
    cards and dialogs; only buttons are built this way, so they read as buttons.
    ====================================================================================================== */
 :root {
@@ -3642,7 +3643,6 @@ body,
   --b-on-ink: #3b2d24;
   --b-main: #58ac82;
   --b-main-edge: #3b8a62;
-  --b-ledge: 4px;
   --b-radius: 8px;
 }
 [data-theme='night'] {
@@ -3672,10 +3672,10 @@ body,
     .tool-rack button,
     .studio-tray .idea-row .tool-btn
   ) {
-  border: 3px solid var(--b-edge);
+  border: 2px solid var(--b-edge);
   border-radius: var(--b-radius);
   background: var(--b-face);
-  box-shadow: 0 var(--b-ledge) 0 var(--b-edge);
+  box-shadow: none;
   color: var(--b-ink);
   -webkit-text-fill-color: currentColor;
   filter: none;
@@ -3696,9 +3696,9 @@ body,
   ):is(.on, [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']),
 .stamp.on,
 .scene-btn.on {
-  border: 3px solid var(--b-on-edge);
+  border: 2px solid var(--b-on-edge);
   background: var(--b-on);
-  box-shadow: 0 var(--b-ledge) 0 var(--b-on-edge);
+  box-shadow: none;
   color: var(--b-on-ink);
 }
 .stamp.on,
@@ -3709,13 +3709,13 @@ body,
 :is(.icon-btn.keep, .round.yes, .scroll-arrow.down, .studio-tray .idea-row .tool-btn.keep) {
   border-color: var(--b-main-edge);
   background: var(--b-main);
-  box-shadow: 0 var(--b-ledge) 0 var(--b-main-edge);
+  box-shadow: none;
   color: #fff;
 }
 .studio-tray .idea-row .idea-btn {
   background: var(--b-on);
   border-color: var(--b-on-edge);
-  box-shadow: 0 var(--b-ledge) 0 var(--b-on-edge);
+  box-shadow: none;
 }
 @media (hover: hover) {
   :is(
@@ -3755,11 +3755,7 @@ body,
     .tool-rack button,
     .studio-tray .idea-row .tool-btn
   ):active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--b-edge);
-}
-:is(.icon-btn.keep, .round.yes, .scroll-arrow.down, .studio-tray .idea-row .tool-btn.keep):active:not(:disabled) {
-  box-shadow: 0 1px 0 var(--b-main-edge);
+  transform: scale(0.94);
 }
 :is(.icon-btn, .back-btn, .round, .undo, .size-btn, .more-btn, .zoom-btn, .tool-rack button, .studio-tray .idea-row .tool-btn):disabled,
 :is(.icon-btn.keep, .studio-tray .idea-row .tool-btn.keep):disabled {
@@ -3768,7 +3764,6 @@ body,
   box-shadow: none;
   color: var(--b-ink);
   opacity: 0.4;
-  transform: translateY(var(--b-ledge));
 }
 
 /* Settings rows are lines in a card, not buttons: only the switch looks like something to press. */
@@ -3788,7 +3783,7 @@ body,
 .switch {
   width: 56px;
   height: 34px;
-  border: 3px solid var(--b-edge);
+  border: 2px solid var(--b-edge);
   border-radius: var(--b-radius);
   background: var(--b-face);
 }
