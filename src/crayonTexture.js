@@ -126,12 +126,30 @@ function makeTile(color, kind) {
   return tile;
 }
 
+/**
+ * The tile drawn once at the size it shows on this canvas. A pattern scaled by a transform leaves thin seams
+ * between its tiles in Safari (white hairlines across the crayon once a picture is zoomed in), so the pattern
+ * itself is never scaled: the tile is.
+ */
+function sizedTile(color, kind, size) {
+  const key = `${kind}:${color}:${size}`;
+  if (!tiles.has(key)) {
+    const baseKey = `${kind}:${color}`;
+    if (!tiles.has(baseKey)) tiles.set(baseKey, makeTile(color, kind));
+    if (size === SIDE) return tiles.get(baseKey);
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = size;
+    const t = tile.getContext('2d');
+    t.imageSmoothingQuality = 'high';
+    t.drawImage(tiles.get(baseKey), 0, 0, size, size);
+    tiles.set(key, tile);
+  }
+  return tiles.get(key);
+}
+
 export function crayonPaint(context, color, kind = 'crayon') {
-  const key = `${kind}:${color}`;
-  if (!tiles.has(key)) tiles.set(key, makeTile(color, kind));
-  const pattern = context.createPattern(tiles.get(key), 'repeat');
   // The grain is the paper's, so it keeps one size on the sheet: a little bigger on a bigger canvas.
   const k = Math.max(0.7, Math.min(1.6, (context.canvas?.width ?? 1200) / 1200));
-  if (typeof DOMMatrix !== 'undefined' && pattern?.setTransform) pattern.setTransform(new DOMMatrix().scale(k));
-  return pattern;
+  const size = Math.round((SIDE * k) / 8) * 8;
+  return context.createPattern(sizedTile(color, kind, size), 'repeat');
 }

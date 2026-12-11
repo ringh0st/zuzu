@@ -1594,6 +1594,7 @@ button {
   display: block;
   width: 110px;
   padding: 8px;
+  --mat: 8px;
 }
 .framed.small .sketch-thumb {
   position: static;
@@ -1601,15 +1602,16 @@ button {
   height: auto;
 }
 
-/* A picture in a frame: its paper clips it (paint can reach past the drawing), the tape stays on top. */
+/* A picture in a frame: its paper sits inside the mat and clips it (paint can reach past the drawing, a background
+   fills the paper), so nothing ever covers the mat; the tape stays on top. */
 .frame-paper {
   position: absolute;
-  inset: 0;
+  inset: var(--mat, 7px);
   display: grid;
   align-items: center;
-  padding: inherit;
+  padding: 0 5%;
   overflow: hidden;
-  border-radius: inherit;
+  border-radius: 4px;
 }
 .frame-paper .sketch-thumb {
   position: absolute;
