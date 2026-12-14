@@ -3309,6 +3309,11 @@ body,
   height: 100%;
   z-index: 0;
 }
+.meadow.frozen {
+  object-fit: cover;
+  object-position: 50% 100%;
+  pointer-events: none;
+}
 .meadow-clouds {
   animation: drift 26s ease-in-out infinite alternate;
 }

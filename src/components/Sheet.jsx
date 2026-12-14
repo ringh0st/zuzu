@@ -7,7 +7,8 @@ import { partAt } from '../drawingDom.js';
 import { drawStrokes } from '../sketches.js';
 import { crayonPaint } from '../crayonTexture.js';
 import { useCrayonLines } from '../useCrayonLines.js';
-import { MAX_ZOOM, useZoom } from '../useZoom.js';
+import { useZoom } from '../useZoom.js';
+import Zoomable from './Zoomable.jsx';
 
 /**
  * A Pal's picture taken out of the book onto the desk as a big sheet of paper. Nothing moves or turns here.
@@ -24,7 +25,6 @@ export default function Sheet({ page, colors, isDone, celebrate, svgRef, onPaint
   const paintStrokes = useRef(paint);
   paintStrokes.current = paint;
   const isPainting = tool?.kind === 'draw';
-  const canZoom = page.book === 'big';
   const lens = useZoom({
     onTakeOver: () => {
       stroke.current = null;
@@ -83,30 +83,5 @@ export default function Sheet({ page, colors, isDone, celebrate, svgRef, onPaint
       {celebrate && <Confetti key={celebrate} />}
     </div>
   );
-  if (!canZoom) return sheet;
-  return (
-    <div ref={lens.frame} className={`zoom-frame ${lens.zoom > 1 ? 'zoomed' : ''}`} {...lens.frameHandlers}>
-      <div className="zoom-stage" style={lens.stageStyle}>
-        {sheet}
-      </div>
-      <div className="zoom-btns">
-        <button className="zoom-btn" aria-label="Look closer" disabled={lens.zoom >= MAX_ZOOM} onClick={lens.zoomIn}>
-          <Magnifier isIn />
-        </button>
-        <button className="zoom-btn" aria-label="See the whole page" disabled={lens.zoom <= 1} onClick={lens.zoomOut}>
-          <Magnifier />
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function Magnifier({ isIn = false }) {
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden="true">
-      <path d="m25 25 9 9" stroke="#9a6440" strokeWidth="6" strokeLinecap="round" />
-      <circle cx="17" cy="17" r="12" fill="#e8f6f8" stroke="#4a3426" strokeWidth="3" />
-      <path d={isIn ? 'M11 17h12M17 11v12' : 'M11 17h12'} stroke="#4a3426" strokeWidth="3.2" strokeLinecap="round" />
-    </svg>
-  );
+  return <Zoomable lens={lens}>{sheet}</Zoomable>;
 }

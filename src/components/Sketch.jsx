@@ -7,6 +7,8 @@ import { crayonRub, sfx } from '../audio.js';
 import { crayonPaint } from '../crayonTexture.js';
 import { useCrayonLines } from '../useCrayonLines.js';
 import { drawScene } from '../scenes.js';
+import { useZoom } from '../useZoom.js';
+import Zoomable from './Zoomable.jsx';
 
 const marks = { paint: crayonPaint, stamp: (context, mark, scale) => drawStamp(context, mark, scale, crayonPaint), fill: drawFill };
 
@@ -48,9 +50,12 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
     paintNow();
     onReplayed();
   };
-  const { handlers, paintNow } = useCrayonLines({
+  // Two fingers look closer; a line the first finger started is dropped.
+  const lens = useZoom({ onTakeOver: () => abortLine() });
+  const { handlers, paintNow, abort: abortLine } = useCrayonLines({
     holder,
     canvas: canvasRef,
+    zoomOf: lens.zoomOf,
     size: tool.size,
     brush: tool.brush ?? 'crayon',
     isMirrored: Boolean(tool.mirror),
@@ -174,11 +179,13 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
   }, [isReplaying]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div ref={holder} className={`sheet-paper lifted blank ${tool.kind === 'draw' ? '' : 'stamping'} ${tool.brush === 'eraser' && tool.kind === 'draw' ? 'erasing' : ''}`} {...handlers}>
-      {sketch.scene && <canvas ref={sceneCanvas} className="sketch-canvas scene-layer" aria-hidden="true" />}
-      <canvas ref={canvasRef} className="sketch-canvas" aria-label="A sheet to draw on" />
-      {/* With the mirror on, a dotted line down the middle shows where the drawing is mirrored. */}
-      {tool.mirror && tool.kind === 'draw' && <div className="mirror-line" aria-hidden="true" />}
-    </div>
+    <Zoomable lens={lens}>
+      <div ref={holder} className={`sheet-paper lifted blank ${tool.kind === 'draw' ? '' : 'stamping'} ${tool.brush === 'eraser' && tool.kind === 'draw' ? 'erasing' : ''}`} {...handlers}>
+        {sketch.scene && <canvas ref={sceneCanvas} className="sketch-canvas scene-layer" aria-hidden="true" />}
+        <canvas ref={canvasRef} className="sketch-canvas" aria-label="A sheet to draw on" />
+        {/* With the mirror on, a dotted line down the middle shows where the drawing is mirrored. */}
+        {tool.mirror && tool.kind === 'draw' && <div className="mirror-line" aria-hidden="true" />}
+      </div>
+    </Zoomable>
   );
 }

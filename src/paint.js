@@ -104,17 +104,55 @@ const toward = (color, other, t) => {
 const edgeOf = (fill, theme) => (theme === 'day' ? toward(fill, '#6b4226', 0.42) : toward(fill, '#0e0b08', 0.5));
 
 export function installPaint(root = document.documentElement) {
+  const later = [];
   for (const theme of ['day', 'night']) {
     const set = (name, value) => root.style.setProperty(`--w-${name}-${theme}`, value);
     for (const [name, colors] of Object.entries(PAINTS)) {
       const fill = colors[theme];
       const ink = edgeOf(fill, theme);
       // Keys are square-ish, cards and dialogs wide; each gets its own drawing so its corners stay round.
-      set(name, patch(fill, { ink, seed: name.length * 3 }));
-      set(`${name}-wide`, patch(fill, { w: 240, h: 120, r: 7, ink, seed: name.length * 5 }));
-      set(`${name}-card`, patch(fill, { w: 300, h: 300, r: 8, ink, line: 2.6, seed: name.length * 7, wobble: 9, inset: 8 }));
+      const pieces = [
+        [name, patch(fill, { ink, seed: name.length * 3 })],
+        [`${name}-wide`, patch(fill, { w: 240, h: 120, r: 7, ink, seed: name.length * 5 })],
+        [`${name}-card`, patch(fill, { w: 300, h: 300, r: 8, ink, line: 2.6, seed: name.length * 7, wobble: 9, inset: 8 })],
+      ];
+      for (const [piece, url] of pieces) {
+        set(piece, url);
+        later.push({ theme, set: (value) => set(piece, value), url });
+      }
     }
     set('paper', theme === 'day' ? paper('#f8f0e1', [0.86, 0.7, 0.48], [0.55, 0.42, 0.3]) : paper('#231f1a', [0.3, 0.24, 0.18], [0.5, 0.42, 0.33], 0.22));
     set('tray', theme === 'day' ? paper('#f3e7d0', [0.82, 0.64, 0.42], [0.55, 0.42, 0.3]) : paper('#2b261f', [0.32, 0.25, 0.19], [0.5, 0.42, 0.33], 0.22));
   }
+  // Then each painting is made into a plain picture, one at a time while the opening screen plays, the look in use
+  // first (owner: screens took seconds to show on an iPhone, which paints SVG filters again, slowly, every time).
+  const now = root.dataset.theme || 'day';
+  later.sort((a, b) => (a.theme === now ? 0 : 1) - (b.theme === now ? 0 : 1));
+  const next = () => {
+    const job = later.shift();
+    if (!job) return;
+    flatten(job.url)
+      .then(job.set)
+      .catch(() => {}) // the SVG stays
+      .finally(() => setTimeout(next, 0));
+  };
+  setTimeout(next, 300);
+}
+
+/** A painting's SVG drawn into a PNG, sharp enough for the biggest it is shown: 3 times its size, at most 720 pixels. */
+async function flatten(url) {
+  const source = decodeURIComponent(url.slice('url("data:image/svg+xml;charset=utf-8,'.length, -2));
+  const view = source.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+  const w = Number(view[1]);
+  const h = Number(view[2]);
+  const scale = Math.min(3, 720 / Math.max(w, h));
+  const image = new Image();
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source.replace('<svg ', `<svg width="${w}" height="${h}" `))}`;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('no picture'))), 'image/png'));
+  return `url("${URL.createObjectURL(blob)}")`;
 }

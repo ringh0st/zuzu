@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import Frozen from './Frozen.jsx';
 
 /**
  * An illustrated drawing tool in a hand-drawn watercolor look (owner's pick): soft washes of color that are uneven
@@ -15,39 +16,41 @@ const METAL = '#bdb7ab';
 const HANDLE = '#c65a43';
 const SLEEVE = '#f1e6d0';
 
-export default function BrushIcon({ brush, color = '#e8524f', short = false }) {
+export default function BrushIcon({ brush, color = '#e8524f', short = false, place = 'tray' }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const paint = color === '#ffffff' ? '#f3ede2' : color;
   const picture = PICTURES[brush]?.(paint);
   if (!picture) return null;
   return (
-    <svg viewBox={short ? '0 0 48 64' : '0 0 48 120'} aria-hidden="true" className="brush-icon">
-      <defs>
-        {/* The wash: its edge wobbles, and paper-like blotches make the color pool unevenly. */}
-        <filter id={`${id}w`} x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="4" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="wobbly" />
-          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.5 0.05" result="thin" />
-          <feComposite in="wobbly" in2="thin" operator="in" result="washed" />
-          <feMorphology in="wobbly" operator="erode" radius="1.1" result="inner" />
-          <feComposite in="wobbly" in2="inner" operator="out" result="rim" />
-          <feColorMatrix in="rim" type="matrix" values=".7 0 0 0 0  0 .7 0 0 0  0 0 .7 0 0  0 0 0 .75 0" result="pooled" />
-          <feMerge>
-            <feMergeNode in="washed" />
-            <feMergeNode in="pooled" />
-          </feMerge>
-        </filter>
-        {/* The ink: a hand's line, never quite straight. */}
-        <filter id={`${id}k`} x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="9" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </defs>
-      <g filter={`url(#${id}w)`} transform="translate(.7 .5)">
-        {picture.wash}
-      </g>
-      <g filter={`url(#${id}k)`}>{picture.ink}</g>
-    </svg>
+    <Frozen name={`brush-${brush}-${paint}-${short ? 'short' : 'tall'}-${place}`}>
+      <svg viewBox={short ? '0 0 48 64' : '0 0 48 120'} aria-hidden="true" className="brush-icon">
+        <defs>
+          {/* The wash: its edge wobbles, and paper-like blotches make the color pool unevenly. */}
+          <filter id={`${id}w`} x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="4" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="wobbly" />
+            <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.5 0.05" result="thin" />
+            <feComposite in="wobbly" in2="thin" operator="in" result="washed" />
+            <feMorphology in="wobbly" operator="erode" radius="1.1" result="inner" />
+            <feComposite in="wobbly" in2="inner" operator="out" result="rim" />
+            <feColorMatrix in="rim" type="matrix" values=".7 0 0 0 0  0 .7 0 0 0  0 0 .7 0 0  0 0 0 .75 0" result="pooled" />
+            <feMerge>
+              <feMergeNode in="washed" />
+              <feMergeNode in="pooled" />
+            </feMerge>
+          </filter>
+          {/* The ink: a hand's line, never quite straight. */}
+          <filter id={`${id}k`} x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="2" seed="9" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+        <g filter={`url(#${id}w)`} transform="translate(.7 .5)">
+          {picture.wash}
+        </g>
+        <g filter={`url(#${id}k)`}>{picture.ink}</g>
+      </svg>
+    </Frozen>
   );
 }
 
