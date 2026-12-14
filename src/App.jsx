@@ -17,6 +17,7 @@ import DrawTray from './components/DrawTray.jsx';
 import Sheet from './components/Sheet.jsx';
 import Sketch from './components/Sketch.jsx';
 import BackButton from './components/BackButton.jsx';
+import Splash from './components/Splash.jsx';
 import Settings from './components/Settings.jsx';
 import Confetti from './components/Confetti.jsx';
 import LessonGuide from './components/LessonGuide.jsx';
@@ -106,6 +107,8 @@ export default function App() {
   const [isSoundOn, setIsSoundOn] = useState(() => store.get('coloring.sound', true));
   const [isMusicOn, setIsMusicOn] = useState(() => store.get('coloring.music', true));
   const [isCalm, setIsCalm] = useState(() => store.get('coloring.calm', false));
+  const [isSplash, setIsSplash] = useState(true); // the opening screen, at every start
+  const hideSplash = useCallback(() => setIsSplash(false), []);
   // Little hands (2 to 4) is how the app starts: big, few tools. A grown-up turns on more tools in Settings.
   const [isLittle, setIsLittle] = useState(() => !store.get('coloring.moreTools', false));
   const [theme, setTheme] = useState(currentTheme);
@@ -536,6 +539,7 @@ export default function App() {
   const studioTool = isLittle ? littleTool(drawTool) : drawTool;
   return (
     <div className={`desk at-${view.name} ${sketch ? `studio-${mode}` : ''}`}>
+      {isSplash && <Splash onDone={hideSplash} />}
       <header className="bar">
         <div className="bar-side">
           {view.name === 'home' && (

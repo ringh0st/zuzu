@@ -3827,3 +3827,101 @@ body,
   .line-icon {
   color: inherit;
 }
+
+/* The opening screen: starts exactly as the iPhone's launch picture (the icon on warm orange, a fifth of the
+   screen's height), then the name pops in under it. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(240 190 120);
+  outline: none;
+  cursor: pointer;
+  transition: opacity 0.45s ease;
+}
+.splash.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.splash-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(29.3vmax, 64vw);
+  height: auto;
+  border-radius: 22.5%;
+  translate: -50% -50%;
+  filter: drop-shadow(0 10px 18px rgb(150 80 30 / 0.22));
+  animation: splashBob 2.4s ease-in-out 0.3s infinite;
+}
+.splash-words {
+  position: absolute;
+  top: calc(50% + min(14.65vmax, 32vw) + 3vh);
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 1.4vh;
+}
+.splash-title {
+  margin: 0;
+  font: 700 clamp(56px, 9vh, 96px) / 1 'Fredoka', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  display: flex;
+  gap: 0.02em;
+}
+.splash-title span {
+  display: inline-block;
+  text-shadow: 0 3px 0 rgb(255 255 255 / 0.85), 0 6px 14px rgb(150 80 30 / 0.2);
+  opacity: 0;
+  animation: splashLetter 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) forwards;
+  animation-delay: calc(0.25s + var(--i) * 0.12s);
+}
+.splash-studio {
+  margin: 0;
+  font: 600 15px 'Figtree', system-ui, sans-serif;
+  color: #7a4a22;
+  opacity: 0;
+  animation: splashFade 0.5s ease 0.85s forwards;
+}
+.splash-version {
+  position: absolute;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  margin: 0;
+  font: 500 13px 'Figtree', system-ui, sans-serif;
+  color: rgb(122 74 34 / 0.7);
+}
+@keyframes splashBob {
+  50% {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}
+@keyframes splashLetter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes splashFade {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-icon {
+    animation: none;
+  }
+  .splash-title span,
+  .splash-studio {
+    animation: none;
+    opacity: 1;
+  }
+}
+[data-calm='on'] .splash-title span,
+[data-calm='on'] .splash-studio {
+  opacity: 1;
+}
