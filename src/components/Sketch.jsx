@@ -5,7 +5,7 @@ import { PAL_SIZE, STAMP_SIZE, drawStamp, loadStickerImages, palAt, shapeOf } fr
 import { drawFill } from '../fillMarks.js';
 import { crayonRub, sfx } from '../audio.js';
 import { crayonPaint } from '../crayonTexture.js';
-import { useCrayonLines } from '../useCrayonLines.js';
+import { canvasRatio, useCrayonLines } from '../useCrayonLines.js';
 import { drawScene } from '../scenes.js';
 import { useZoom } from '../useZoom.js';
 import Zoomable from './Zoomable.jsx';
@@ -55,6 +55,7 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
   const { handlers, paintNow, abort: abortLine } = useCrayonLines({
     holder,
     canvas: canvasRef,
+    zoom: lens.zoom,
     zoomOf: lens.zoomOf,
     size: tool.size,
     brush: tool.brush ?? 'crayon',
@@ -142,7 +143,7 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
     const draw = () => {
       // The sheet may already be leaving when the last size change arrives.
       if (!box.isConnected) return;
-      const ratio = Math.min(2.5, window.devicePixelRatio || 1);
+      const ratio = canvasRatio(box.offsetWidth, box.offsetHeight, lens.zoom);
       c.width = Math.round(box.offsetWidth * ratio);
       c.height = Math.round(box.offsetHeight * ratio);
       drawScene(c.getContext('2d'), sketch.scene, c.width);
@@ -151,7 +152,7 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
     const observer = new ResizeObserver(draw);
     observer.observe(box);
     return () => observer.disconnect();
-  }, [sketch.scene]);
+  }, [sketch.scene, lens.zoom]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The replay: the marks appear in the order they were made, in a few seconds, with the crayon's sound.
   useEffect(() => {

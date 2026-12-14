@@ -36,6 +36,7 @@ export default function Sheet({ page, colors, isDone, celebrate, svgRef, onPaint
     holder: art,
     surface: paper,
     canvas: paintRef,
+    zoom: lens.zoom,
     zoomOf: lens.zoomOf,
     size: tool?.size ?? 1,
     pickColor,

@@ -24,7 +24,18 @@ const PEN_KEEPS_MS = 12000;
 let penUsedAt = -Infinity;
 const isPalm = (event) => event.pointerType === 'touch' && performance.now() - penUsedAt < PEN_KEEPS_MS;
 
-export function useCrayonLines({ holder, surface = holder, canvas, size, brush = 'crayon', isMirrored = false, zoomOf = () => 1, pickColor, redraw, onLine, onTap }) {
+/**
+ * How many canvas pixels a sheet gets per screen point: the screen's own sharpness, times the zoom (owner: zoomed
+ * in, the drawing looked "pixelish… too square"), but never more than iPhones allow a canvas (about 16 million
+ * pixels; 12 leaves room).
+ */
+const MAX_PIXELS = 12e6;
+export function canvasRatio(width, height, zoom = 1) {
+  const ratio = Math.min(2.5, window.devicePixelRatio || 1) * zoom;
+  return Math.min(ratio, Math.sqrt(MAX_PIXELS / Math.max(1, width * height)));
+}
+
+export function useCrayonLines({ holder, surface = holder, canvas, size, brush = 'crayon', isMirrored = false, zoom = 1, zoomOf = () => 1, pickColor, redraw, onLine, onTap }) {
   const line = useRef(null);
   const geometry = useRef({ x: 0, y: 0, width: 1 }); // where the holder sits on the canvas, in canvas pixels
   const carry = useRef(null);
@@ -43,6 +54,15 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, brush =
     if (line.current) drawStroke(context, line.current.stroke, width / SKETCH_W, 0, crayonPaint);
   };
 
+  const fitRef = useRef(() => {});
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  // Zoomed in or out: once the fingers have settled, the canvas is drawn again as sharp as the zoom needs.
+  useEffect(() => {
+    const timer = setTimeout(() => fitRef.current(), 220);
+    return () => clearTimeout(timer);
+  }, [zoom]);
+
   useEffect(() => {
     // No canvas (a little-book page has nothing to paint by hand): nothing to fit.
     if (!canvas?.current) return undefined;
@@ -51,14 +71,15 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, brush =
       const c = canvas.current;
       const area = surface.current;
       const box = holder.current;
-      if (!c || !area || !box || box.offsetWidth < 10) return;
+      // Never in the middle of a line (resizing the canvas would wipe it); the next change fits it.
+      if (!c || !area || !box || box.offsetWidth < 10 || line.current) return;
       let x = 0;
       let y = 0;
       for (let el = box; el && el !== area; el = el.offsetParent) {
         x += el.offsetLeft;
         y += el.offsetTop;
       }
-      const ratio = Math.min(2.5, window.devicePixelRatio || 1);
+      const ratio = canvasRatio(area.offsetWidth, area.offsetHeight, zoomRef.current);
       const width = Math.round(area.offsetWidth * ratio);
       const height = Math.round(area.offsetHeight * ratio);
       if (c.width !== width || c.height !== height) {
@@ -68,6 +89,7 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, brush =
       geometry.current = { x: x * ratio, y: y * ratio, width: box.offsetWidth * ratio };
       paintNow();
     };
+    fitRef.current = fit;
     const observer = new ResizeObserver(fit);
     observer.observe(surface.current);
     observer.observe(holder.current);

@@ -14,6 +14,8 @@ import { Color, mix as mixPigments } from 'spectral.js';
  * looks the same. `v: 1` marks how it was mixed, so later tuning never changes old drawings.
  */
 export const LANES = 7;
+/** How wide the painted ribbon is, against the brush's width. */
+const RIBBON = 0.95;
 const SPACING = 0.22; // dabs, as parts of the brush's width
 const PULL = 0.2; // how much of the color under a lane it picks up at each dab…
 const LANE_PULL = [1.3, 0.6, 1.1, 0.75, 1.2, 0.55, 1.4]; // …more on some bristles than others, so a mix comes out in streaks
@@ -182,33 +184,51 @@ export function drawWet(context, { c, w, p }, k = [], scale, paint = (_, color) 
     context.fill();
   }
   const grain = paint(context, '#3b2a1e', 'grain');
-  const segment = (x0, y0, x1, y1) => {
-    context.beginPath();
-    context.moveTo(x0 * scale, y0 * scale);
-    context.lineTo(x1 * scale, y1 * scale);
-    context.stroke();
+  // The line is a smooth ribbon (owner: zoomed in, the lanes' square ends looked "pixelish… too square"): each lane
+  // is a band between two edges that follow the line, filled from dab to dab, its corners turned with each dab's own
+  // direction so neighbouring pieces share an edge exactly. A hairline of the same color hides the seams.
+  const side = (j) => {
+    const [, , dx, dy] = dabs[j];
+    return dx || dy ? [-dy, dx] : dabs[j + 1] ? [-dabs[j + 1][3], dabs[j + 1][2]] : [0, 1];
   };
+  const edge = (j, lane) => {
+    const [x, y] = dabs[j];
+    const [nx, ny] = side(j);
+    const off = (lane / LANES - 0.5) * w * RIBBON;
+    return [(x + nx * off) * scale, (y + ny * off) * scale];
+  };
+  const blob = (j, color) => {
+    context.fillStyle = color;
+    context.beginPath();
+    context.arc(dabs[j][0] * scale, dabs[j][1] * scale, (w * RIBBON * scale) / 2, 0, Math.PI * 2);
+    context.fill();
+  };
+  context.lineJoin = 'round';
+  context.lineWidth = Math.max(0.6, scale * 0.6);
+  // A brush's round tip where the line starts, and where it ends once the finger lifts.
+  if (from <= 1 && dabs.length > 1) blob(0, shade(loaded, 1));
   for (let j = Math.max(1, from); j < dabs.length; j++) {
-    const [ax, ay] = dabs[j - 1];
-    const [bx, by, dx, dy] = dabs[j];
-    const across = (off, back = 0) => [ax - dy * off - dx * back, ay + dx * off - dy * back, bx - dy * off, by + dx * off];
-    // Square ends, each reaching back over the last dab a little, so the lanes join without scallops or gaps.
-    // The first and last dab are round, like a brush's tip.
-    const isEnd = j === 1 || j === dabs.length - 1;
-    context.globalAlpha = 1;
-    context.lineCap = isEnd ? 'round' : 'butt';
-    context.lineWidth = (w / LANES) * 2.3 * scale;
-    const step = Math.hypot(bx - ax, by - ay);
     for (let lane = 0; lane < LANES; lane++) {
-      context.strokeStyle = shade(colors.get(j * LANES + lane) ?? loaded, LANE_SHADE[lane]);
-      segment(...across((lane / (LANES - 1) - 0.5) * w * 0.78, step * 0.6));
+      const color = shade(colors.get(j * LANES + lane) ?? loaded, LANE_SHADE[lane]);
+      const corners = [edge(j - 1, lane), edge(j - 1, lane + 1), edge(j, lane + 1), edge(j, lane)];
+      context.fillStyle = color;
+      context.strokeStyle = color;
+      context.beginPath();
+      corners.forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)));
+      context.closePath();
+      context.fill();
+      context.stroke();
     }
+  }
+  if (!isLive && dabs.length > 1) {
+    const last = dabs.length - 1;
+    blob(last, shade(colors.get(last * LANES + (LANES >> 1)) ?? loaded, 1));
   }
   // The paper's grain shows through a little, and fine bristle streaks, over the whole line in one go (drawn bit by
   // bit, their pieces would overlap in dots). While the line is being painted they wait until the finger lifts.
   if (!isLive && dabs.length > 1) {
     const middle = dabs.flatMap(([x, y]) => [x, y]);
-    context.lineCap = 'butt';
+    context.lineCap = 'round';
     context.lineJoin = 'round';
     context.globalAlpha = 0.14;
     context.lineWidth = w * 0.86 * scale;
