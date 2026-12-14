@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" class="drawing" data-page="car">
+  <g stroke="#2b2118" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+    <path data-r="0" d="M130 650 C130 596 160 566 226 560 L300 554 L344 456 C354 430 374 414 402 414 L522 414 C552 414 572 430 588 456 L634 550 L666 556 C708 562 712 606 712 650 L712 690 C712 712 700 722 680 722 L162 722 C142 722 130 712 130 690 Z"/>
+    <path data-r="1" d="M356 552 L388 464 C392 452 400 446 412 446 L456 446 L456 552 Z"/>
+    <path data-r="2" d="M488 552 L488 446 L522 446 C536 446 546 454 552 466 L594 552 Z"/>
+    <path data-r="3" d="M664 600 C686 600 700 612 700 628 C700 644 686 654 664 654 C646 654 638 642 638 628 C638 612 646 600 664 600 Z"/>
+    <path data-r="4" d="M200 724 a76 76 0 1 0 152 0 a76 76 0 1 0 -152 0 Z"/>
+    <path data-r="5" d="M490 724 a76 76 0 1 0 152 0 a76 76 0 1 0 -152 0 Z"/>
+  </g>
+  <g fill="none" stroke="#2b2118" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+    <path stroke-width="9" d="M472 446 L472 700"/>
+    <path stroke-width="9" d="M400 610 L436 610"/>
+    <path stroke-width="9" d="M60 820 L740 820"/>
+    <path stroke-width="9" d="M250 724 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0 Z"/>
+    <path stroke-width="9" d="M540 724 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0 Z"/>
+    <path stroke-width="8" d="M136 640 L168 640"/>
+  </g>
+  <g pointer-events="none">
+  </g>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" class="drawing" data-page="kitten">
+  <g stroke="#2b2118" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+    <!-- tail, curling up behind the body -->
+    <path data-r="0" d="M520 800 C640 800 700 720 690 610 C682 530 640 490 600 500 C572 508 572 540 596 556 C628 578 640 630 620 690 C600 745 560 760 510 760 Z"/>
+    <!-- ears, behind the head -->
+    <path data-r="1" d="M232 330 C222 250 232 175 262 140 C300 160 345 210 372 262 Z"/>
+    <path data-r="2" d="M568 330 C578 250 568 175 538 140 C500 160 455 210 428 262 Z"/>
+    <path fill="none" stroke-width="9" d="M262 300 C258 250 264 210 278 190 C300 208 318 236 330 262"/>
+    <path fill="none" stroke-width="9" d="M538 300 C542 250 536 210 522 190 C500 208 482 236 470 262"/>
+    <!-- body -->
+    <path data-r="3" d="M400 470 C300 470 232 560 226 680 C220 790 260 860 400 860 C540 860 580 790 574 680 C568 560 500 470 400 470 Z"/>
+    <!-- head -->
+    <path data-r="4" d="M400 230 C540 230 620 300 620 400 C620 500 530 560 400 560 C270 560 180 500 180 400 C180 300 260 230 400 230 Z"/>
+    <!-- front paws -->
+    <path data-r="5" d="M300 800 C260 800 246 830 252 852 C258 874 290 880 330 880 C368 880 382 862 378 840 C374 816 346 800 300 800 Z"/>
+    <path data-r="6" d="M500 800 C540 800 554 830 548 852 C542 874 510 880 470 880 C432 880 418 862 422 840 C426 816 454 800 500 800 Z"/>
+    <!-- a ball of yarn -->
+    <path data-r="7" d="M96 820 C96 776 130 742 174 742 C218 742 250 776 250 820 C250 864 218 896 174 896 C130 896 96 864 96 820 Z"/>
+  </g>
+  <g fill="none" stroke="#2b2118" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+    <!-- yarn lines and the loose end -->
+    <path stroke-width="8" d="M112 782 C150 796 196 830 222 884"/>
+    <path stroke-width="8" d="M100 840 C134 842 168 862 184 894"/>
+    <path stroke-width="8" d="M150 746 C182 770 222 800 248 796"/>
+    <path stroke-width="8" d="M250 836 C280 870 300 912 360 926 C420 940 500 920 600 934"/>
+    <!-- tummy and toe lines -->
+    <path stroke-width="9" d="M330 640 C350 700 450 700 470 640"/>
+    <path stroke-width="7" d="M300 846 L302 872 M330 846 L332 874"/>
+    <path stroke-width="7" d="M500 846 L498 872 M470 846 L468 874"/>
+    <!-- whiskers -->
+    <path stroke-width="6" d="M250 440 L170 428 M252 466 L176 478"/>
+    <path stroke-width="6" d="M550 440 L630 428 M548 466 L624 478"/>
+    <!-- smile -->
+    <path stroke-width="9" d="M362 462 C374 480 394 478 400 460 C406 478 426 480 438 462"/>
+  </g>
+  <g pointer-events="none">
+    <!-- cheeks -->
+    <ellipse cx="282" cy="452" rx="30" ry="18" fill="#f6b3b3" opacity=".75"/>
+    <ellipse cx="518" cy="452" rx="30" ry="18" fill="#f6b3b3" opacity=".75"/>
+    <!-- eyes -->
+    <g class="eye" style="transform-origin:325px 395px"><ellipse cx="325" cy="395" rx="30" ry="38" fill="#2b2118"/><circle cx="336" cy="380" r="11" fill="#fff"/><circle cx="316" cy="410" r="5" fill="#fff"/></g>
+    <g class="eye" style="transform-origin:475px 395px"><ellipse cx="475" cy="395" rx="30" ry="38" fill="#2b2118"/><circle cx="486" cy="380" r="11" fill="#fff"/><circle cx="466" cy="410" r="5" fill="#fff"/></g>
+    <!-- nose -->
+    <path d="M384 440 C384 430 416 430 416 440 C416 450 404 458 400 460 C396 458 384 450 384 440 Z" fill="#e98a8a" stroke="#2b2118" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+</svg>

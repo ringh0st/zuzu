@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" class="drawing" data-page="cupcake">
+  <g stroke="#2b2118" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+    <path data-r="0" d="M180 880 C180 852 280 834 400 834 C520 834 620 852 620 880 C620 908 520 926 400 926 C280 926 180 908 180 880 Z"/>
+    <path data-r="1" d="M228 600 L572 600 L522 870 L278 870 Z"/>
+    <path data-r="2" d="M210 610 C176 600 176 540 222 528 C214 470 280 438 330 466 C356 420 444 420 470 466 C520 438 586 470 578 528 C624 540 624 600 590 610 C560 630 240 630 210 610 Z"/>
+    <path data-r="3" d="M296 472 C270 420 322 368 374 380 C388 338 446 338 458 378 C508 370 530 424 504 472 C472 490 328 490 296 472 Z"/>
+    <path data-r="4" d="M354 318 a46 46 0 1 0 92 0 a46 46 0 1 0 -92 0 Z"/>
+  </g>
+  <g fill="none" stroke="#2b2118" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+    <path stroke-width="9" d="M320 610 L336 866 M400 610 L400 866 M480 610 L464 866"/>
+    <path stroke-width="9" d="M404 274 C410 238 430 214 456 202"/>
+    <path stroke-width="8" d="M268 560 L286 546 M360 540 L380 552 M450 556 L470 542 M530 566 L548 554 M330 586 L346 596 M500 592 L516 582"/>
+    <path stroke-width="8" d="M386 304 C390 296 398 294 404 296"/>
+  </g>
+  <g pointer-events="none">
+  </g>
+</svg>

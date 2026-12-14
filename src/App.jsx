@@ -25,12 +25,14 @@ import IdeaBubble from './components/IdeaBubble.jsx';
 import { IDEAS, nextIdea } from './ideas.js';
 import { lessonOf } from './lessons.js';
 import { PAGES } from './pages.js';
+import { PICTURE_PAGES } from './picturePages.js';
 import { BOOKS } from './books.js';
 import { CRAYONS, GLITTER, canUndo, cleanPage, coloredPageIds, colorFor, isPageDone, paintPart, restoreBook, undoOnPage } from './book.js';
 import { DEFAULT_SIZE, addStroke, clearSketch, isBlank, moveStamp, newSketch, redoStroke, undoStroke } from './sketches.js';
 import { DEFAULT_COLOR } from './palette.js';
 import { deleteSketch, loadSketches, saveSketch } from './sketchStore.js';
 import { spreadColor } from './drawingDom.js';
+import { sparkleOver, splashAt } from './fillFeedback.js';
 import { savePicture } from './savePicture.js';
 import { LITTLE_BRUSHES, LITTLE_SIZE } from './brushes.js';
 import ParentGate from './components/ParentGate.jsx';
@@ -98,7 +100,7 @@ export default function App() {
   const [sketches, setSketches] = useState([]);
   const [paints, setPaints] = useState({}); // crayon painted by hand over big-book pages: { pageId: { strokes, updated } }
   const [bigPages, setBigPages] = useState(null);
-  const [indexes, setIndexes] = useState(() => ({ little: store.get('coloring.page', 0), big: store.get('coloring.page.big', 0) }));
+  const [indexes, setIndexes] = useState(() => ({ little: store.get('coloring.page', 0), big: store.get('coloring.page.big', 0), pictures: store.get('coloring.page.pictures', 0) }));
   // home | shelf | gallery { kind } | book { bookId } | page { pageId, from } | sketch { id, from, replay }
   const [view, setView] = useState({ name: 'home' });
   const [wall, setWall] = useState(() => (store.get('coloring.roomWall', 'drawings') === 'pals' ? 'pals' : 'drawings'));
@@ -142,8 +144,8 @@ export default function App() {
   bookRef.current = book;
   const isReduced = useMemo(reducedMotion, []);
 
-  const allPages = useMemo(() => [...PAGES, ...(bigPages ?? [])], [bigPages]);
-  const pagesOf = (bookId) => (bookId === 'big' ? (bigPages ?? []) : PAGES);
+  const allPages = useMemo(() => [...PICTURE_PAGES, ...PAGES, ...(bigPages ?? [])], [bigPages]);
+  const pagesOf = (bookId) => (bookId === 'big' ? (bigPages ?? []) : bookId === 'pictures' ? PICTURE_PAGES : PAGES);
   const page = view.name === 'page' ? allPages.find((p) => p.id === view.pageId) : null;
   const sketch = view.name === 'sketch' ? sketches.find((s) => s.id === view.id) : null;
   const mode = sketch?.mode === 'create' ? 'create' : 'draw';
@@ -194,6 +196,7 @@ export default function App() {
   useEffect(() => {
     store.set('coloring.page', indexes.little);
     store.set('coloring.page.big', indexes.big);
+    store.set('coloring.page.pictures', indexes.pictures);
   }, [indexes]);
   useEffect(() => store.set('coloring.crayon', crayonId), [crayonId]);
   useEffect(() => store.set('coloring.drawColor', drawColor), [drawColor]);
@@ -321,7 +324,10 @@ export default function App() {
     if (color === GLITTER) sfx.twinkle();
     navigator.vibrate?.(8);
     remember(page.id, 'fill');
+    const sheet = svg.closest('.sheet-paper');
+    splashAt(sheet, x, y, color);
     await spreadColor(svg, part, color, x, y, isReduced ? 0 : PAINT_SECONDS);
+    sparkleOver(sheet, svg, part);
     const next = paintPart(bookRef.current, page.id, part, color);
     bookRef.current = next;
     setBook(next);
@@ -511,7 +517,7 @@ export default function App() {
     const isOpen = isTop && isCoverOpen;
     if (i === 0)
       return (
-        <Contents pages={pages} book={book} doneIds={doneIds} isOpen={isOpen} isReduced={isReduced} onOpenPage={(n) => openPage(pages[n - 1].id, 'book')} onNext={() => turnTo(1)} />
+        <Contents title={BOOKS[view.bookId].contents} pages={pages} book={book} doneIds={doneIds} isOpen={isOpen} isReduced={isReduced} onOpenPage={(n) => openPage(pages[n - 1].id, 'book')} onNext={() => turnTo(1)} />
       );
     const p = pages[i - 1];
     return (

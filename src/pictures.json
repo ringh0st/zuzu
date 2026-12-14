@@ -1,0 +1,11 @@
+[
+  { "id": "kitten", "name": "Kitten", "category": "animals", "level": "little", "colors": ["#f5923e", "#f5923e", "#f5923e", "#f5923e", "#f5923e", "#f7c39c", "#f7c39c", "#f284b5"] },
+  { "id": "fish", "name": "Little Fish", "category": "underwater", "level": "little", "colors": ["#f5923e", "#f5923e", "#f5923e", "#f7cf3d", "#f5923e", "#bfe3f5", "#bfe3f5", "#bfe3f5"] },
+  { "id": "dino", "name": "Baby Dino", "category": "dinosaurs", "level": "little", "colors": ["#a5d046", "#f5923e", "#f5923e", "#f5923e", "#a5d046", "#a5d046", "#a5d046", "#a5d046"] },
+  { "id": "car", "name": "Red Car", "category": "vehicles", "level": "little", "colors": ["#e8524f", "#bfe3f5", "#bfe3f5", "#f7cf3d", "#3b3634", "#3b3634"] },
+  { "id": "rocket", "name": "Rocket", "category": "space", "level": "little", "colors": ["#e8524f", "#e8524f", "#f7cf3d", "#fff6e6", "#e8524f", "#5bb7ea", "#f7cf3d", "#f7cf3d"] },
+  { "id": "cupcake", "name": "Cupcake", "category": "sweets", "level": "little", "colors": ["#bfe3f5", "#f284b5", "#fff3dc", "#f7c39c", "#e8524f"] },
+  { "id": "icecream", "name": "Ice Cream", "category": "sweets", "level": "little", "colors": ["#e0b07a", "#f284b5", "#fff3d6", "#e8524f"] },
+  { "id": "flowerpot", "name": "Happy Flower", "category": "nature", "level": "growing", "colors": ["#3ea05a", "#a5d046", "#a5d046", "#f284b5", "#f284b5", "#f284b5", "#f284b5", "#f284b5", "#f284b5", "#f7cf3d", "#e07a4f", "#c9643f"] },
+  { "id": "castle", "name": "Castle", "category": "castles", "level": "growing", "colors": ["#f7c39c", "#f7c39c", "#e8524f", "#f7c39c", "#e8524f", "#f7cf3d", "#f7cf3d", "#9a6440", "#5bb7ea", "#5bb7ea", "#5bb7ea", "#e0b07a", "#3ea05a", "#3ea05a", "#f7cf3d"] }
+]

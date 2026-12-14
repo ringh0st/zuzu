@@ -1,9 +1,11 @@
 import { APP_VERSION } from '../appInfo.js';
 import { BOOKS } from '../books.js';
+import { coloredPicture } from '../picturePages.js';
 
 const coverDrawings = import.meta.glob('../art/pals/{bamboo,waffles,ribbit}-1.svg', { query: '?raw', import: 'default', eager: true });
 const bigCoverDrawings = import.meta.glob('../art/pals/{storm,aurora,leo}-5.svg', { query: '?raw', import: 'default', eager: true });
-export const coverPal = (book, id) => (book.form === 1 ? coverDrawings : bigCoverDrawings)[`../art/pals/${id}-${book.form}.svg`];
+export const coverPal = (book, id) =>
+  book.coverPictures ? coloredPicture(id) : (book.form === 1 ? coverDrawings : bigCoverDrawings)[`../art/pals/${id}-${book.form}.svg`];
 
 /**
  * A book's hard cover: three Pals in full color, the title, crayon scribbles, and the studio with the version at
@@ -11,7 +13,7 @@ export const coverPal = (book, id) => (book.form === 1 ? coverDrawings : bigCove
  */
 export default function Cover({ bookId }) {
   const book = BOOKS[bookId];
-  const [left, middle, right] = book.coverPals;
+  const [left, middle, right] = book.coverPictures ?? book.coverPals;
   return (
     <div className={`cover opening ${book.cover}`} aria-hidden="true">
       <div className="cover-face">

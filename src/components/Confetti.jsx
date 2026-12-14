@@ -4,11 +4,11 @@ import { RAINBOW } from '../book.js';
 export default function Confetti() {
   return (
     <div className="confetti" aria-hidden="true">
-      {Array.from({ length: 26 }, (_, i) => (
+      {Array.from({ length: 16 }, (_, i) => (
         <i
           key={i}
           style={{
-            '--x': `${(i * 37) % 100}%`,
+            '--x': `${(i * 37 + 5) % 96}%`,
             '--delay': `${(i % 7) * 0.09}s`,
             '--spin': `${(i % 2 ? 1 : -1) * (200 + ((i * 53) % 300))}deg`,
             '--drift': `${((i * 29) % 60) - 30}px`,

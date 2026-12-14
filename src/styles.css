@@ -4147,3 +4147,134 @@ body,
     animation: none;
   }
 }
+
+/* Coloring a part answers (fillFeedback.js): a soft splash of the color where the finger landed, and a few
+   sparkles over a big part once it's filled. Small, quick, never in the way (no taps), not shown for reduced
+   motion or Calm. */
+.fill-splash {
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fill-splash::before {
+  content: '';
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgb(255 255 255 / 0.85);
+  box-shadow: 0 0 0 2px var(--c);
+  opacity: 0;
+  animation: fill-ring 0.45s ease-out both;
+}
+.fill-splash i {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    0 0 0 1.5px rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(60 40 20 / 0.25);
+  animation: fill-drop 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes fill-ring {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes fill-drop {
+  0% {
+    transform: translate(0, 0) scale(var(--s));
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(calc(var(--s) * 0.4));
+    opacity: 0;
+  }
+}
+.fill-sparkle {
+  position: absolute;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  pointer-events: none;
+  background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l2.3 7.2 7.2 2.3-7.2 2.3L12 22.5l-2.3-7.2L2.5 11l7.2-2.3z' fill='%23fff8d6' stroke='%23e0a23a' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  animation: fill-twinkle 0.7s ease-out var(--delay) both;
+}
+@keyframes fill-twinkle {
+  0% {
+    transform: scale(0) rotate(-30deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.6) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+/* The Picture Book: a warm honey cover. */
+.cover.pictures .cover-face {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(90, 50, 10, 0.07) 0 1px, transparent 1px 3px), linear-gradient(160deg, #f6c766, #eba94a 50%, #dc923a);
+}
+.cover.pictures .subtitle {
+  color: #b9772a;
+}
+.mini-cover.pictures {
+  background: #e39d42;
+}
+.mini-cover.pictures .mini-label {
+  color: #a8651f;
+}
+
+/* Three books on the shelf (the Picture Book joined): on a phone they stand closer and a little smaller, so all
+   three fit side by side. */
+@media (max-width: 720px) {
+  .shelf-books {
+    gap: 14px;
+    padding: 0 12px 10px;
+  }
+  .shelf-book .mini-cover {
+    zoom: 1.2;
+  }
+}
+@media (max-width: 480px) {
+  .shelf-book .mini-cover {
+    zoom: 0.84;
+  }
+}
+@media (max-width: 360px) {
+  .shelf-books {
+    gap: 8px;
+  }
+  .shelf-book .mini-cover {
+    zoom: 0.74;
+  }
+}
+/* The Picture Book's cover pictures are on a taller sheet (4:5) than a Pal's square, so they stand a little narrower. */
+.mini-cover.pictures .mini-pal {
+  width: 74px;
+}
+.cover.pictures .pal svg {
+  transform: scale(0.82);
+  transform-origin: 50% 100%;
+}

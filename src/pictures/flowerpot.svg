@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" class="drawing" data-page="flowerpot">
+  <g stroke="#2b2118" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+    <path data-r="0" d="M380 430 C376 520 376 620 384 700 L416 700 C424 620 424 520 420 430 Z"/>
+    <path data-r="1" d="M392 600 C330 600 260 560 230 500 C300 480 370 520 392 600 Z"/>
+    <path data-r="2" d="M408 560 C470 560 540 520 570 460 C500 440 430 480 408 560 Z"/>
+    <path data-r="3" d="M400 290 C470 266 449 180 400 170 C351 180 330 266 400 290 Z"/>
+    <path data-r="4" d="M435 310 C490 359 554 297 539 250 C505 213 420 237 435 310 Z"/>
+    <path data-r="5" d="M435 350 C420 423 505 447 539 410 C554 363 490 301 435 350 Z"/>
+    <path data-r="6" d="M400 370 C330 394 351 480 400 490 C449 480 470 394 400 370 Z"/>
+    <path data-r="7" d="M365 350 C310 301 246 363 261 410 C295 447 380 423 365 350 Z"/>
+    <path data-r="8" d="M365 310 C380 237 295 213 261 250 C246 297 310 359 365 310 Z"/>
+    <path data-r="9" d="M336 330 a64 64 0 1 0 128 0 a64 64 0 1 0 -128 0 Z"/>
+    <path data-r="10" d="M250 760 L550 760 L510 930 L290 930 Z"/>
+    <path data-r="11" d="M220 690 L580 690 C592 690 600 698 600 710 L600 750 C600 762 592 770 580 770 L220 770 C208 770 200 762 200 750 L200 710 C200 698 208 690 220 690 Z"/>
+  </g>
+  <g fill="none" stroke="#2b2118" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+    <path d="M392 600 C330 560 290 530 260 504"/>
+    <path d="M408 560 C470 520 510 494 540 470"/>
+    <path d="M120 940 L680 940"/>
+  </g>
+  <g pointer-events="none">
+    <g class="eye" style="transform-origin:376px 326px"><ellipse cx="376" cy="326" rx="11" ry="14" fill="#2b2118"/><circle cx="380" cy="320" r="4" fill="#fff"/></g>
+    <g class="eye" style="transform-origin:424px 326px"><ellipse cx="424" cy="326" rx="11" ry="14" fill="#2b2118"/><circle cx="428" cy="320" r="4" fill="#fff"/></g>
+    <path d="M384 352 C394 362 406 362 416 352" fill="none" stroke="#2b2118" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="360" cy="350" rx="10" ry="6" fill="#f6b3b3" opacity=".75"/>
+    <ellipse cx="440" cy="350" rx="10" ry="6" fill="#f6b3b3" opacity=".75"/>
+  </g>
+</svg>

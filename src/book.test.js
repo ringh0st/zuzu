@@ -98,3 +98,22 @@ test('saved colors move with their parts when a page changes', () => {
   assert.equal(restored.history.length, 0, 'no undo across the move');
   assert.equal(restoreBook(restored).colors['big-basil'][0], '#111', 'moved only once');
 });
+
+test('every Picture Book page matches its drawing', async () => {
+  const { readFileSync } = await import('node:fs');
+  const list = JSON.parse(readFileSync(new URL('./pictures.json', import.meta.url)));
+  assert.equal(new Set(list.map((p) => p.id)).size, list.length, 'page ids are unique');
+  for (const page of list) {
+    const svg = readFileSync(new URL(`./pictures/${page.id}.svg`, import.meta.url), 'utf8');
+    const parts = [...svg.matchAll(/data-r="(\d+)"/g)].map((m) => Number(m[1]));
+    assert.deepEqual(
+      [...new Set(parts)].sort((a, b) => a - b),
+      page.colors.map((_, i) => i),
+      `${page.id}: one color per part, parts numbered 0…n`,
+    );
+    assert.match(svg, /viewBox="0 0 800 1000"/, `${page.id} is on the 4:5 sheet`);
+    assert.ok(['little', 'growing', 'big'].includes(page.level), `${page.id} has a level`);
+    const [low, high] = { little: [3, 8], growing: [8, 20], big: [15, 80] }[page.level];
+    assert.ok(parts.length >= low && parts.length <= high, `${page.id}: ${parts.length} parts fits its level`);
+  }
+});

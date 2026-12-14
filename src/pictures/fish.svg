@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" class="drawing" data-page="fish">
+  <g stroke="#2b2118" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+    <path data-r="0" d="M180 520 C130 450 100 410 76 386 C100 470 100 570 76 654 C100 630 130 590 180 520 Z"/>
+    <path data-r="1" d="M290 380 C300 290 400 250 480 296 C470 330 455 352 445 380 Z"/>
+    <path data-r="2" d="M320 660 C330 740 390 770 440 742 C430 712 420 690 410 670 Z"/>
+    <path data-r="3" d="M150 520 C150 410 260 350 390 350 C520 350 620 420 620 520 C620 620 520 690 390 690 C260 690 150 630 150 520 Z"/>
+    <path data-r="4" d="M350 560 C390 520 460 530 470 580 C440 620 380 616 350 560 Z"/>
+    <path data-r="5" d="M642 330 a48 48 0 1 0 96 0 a48 48 0 1 0 -96 0 Z"/>
+    <path data-r="6" d="M690 214 a34 34 0 1 0 68 0 a34 34 0 1 0 -68 0 Z"/>
+    <path data-r="7" d="M642 118 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0 Z"/>
+  </g>
+  <g fill="none" stroke="#2b2118" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+    <path stroke-width="9" d="M250 440 C230 480 230 560 250 600"/>
+    <path stroke-width="9" d="M552 548 C572 566 598 562 608 540"/>
+    <path stroke-width="7" d="M674 312 C682 306 692 306 700 310"/>
+  </g>
+  <g pointer-events="none">
+    <g class="eye" style="transform-origin:520px 470px"><ellipse cx="520" cy="470" rx="32" ry="40" fill="#2b2118"/><circle cx="532" cy="454" r="12" fill="#fff"/><circle cx="510" cy="485" r="6" fill="#fff"/></g>
+    <ellipse cx="548" cy="540" rx="22" ry="13" fill="#f6b3b3" opacity=".75"/>
+  </g>
+</svg>

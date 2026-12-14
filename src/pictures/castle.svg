@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" class="drawing" data-page="castle">
+  <g stroke="#2b2118" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" fill="#fff">
+    <path data-r="0" d="M260 454 L260 420 L300 420 L300 454 L340 454 L340 420 L380 420 L380 454 L420 454 L420 420 L460 420 L460 454 L500 454 L500 420 L540 420 L540 454 L540 880 L260 880 Z"/>
+    <path data-r="1" d="M140 430 L250 430 L250 880 L140 880 Z"/>
+    <path data-r="2" d="M120 440 L195 250 L270 440 Z"/>
+    <path data-r="3" d="M550 430 L660 430 L660 880 L550 880 Z"/>
+    <path data-r="4" d="M530 440 L605 250 L680 440 Z"/>
+    <path data-r="5" d="M195 250 L195 170 L260 190 L195 214"/>
+    <path data-r="6" d="M605 250 L605 170 L670 190 L605 214"/>
+    <path data-r="7" d="M340 880 L340 760 C340 712 370 690 400 690 C430 690 460 712 460 760 L460 880 Z"/>
+    <path data-r="8" d="M175 560 C175 532 215 532 215 560 L215 620 L175 620 Z"/>
+    <path data-r="9" d="M585 560 C585 532 625 532 625 560 L625 620 L585 620 Z"/>
+    <path data-r="10" d="M370 540 C370 504 430 504 430 540 L430 600 L370 600 Z"/>
+    <path data-r="11" d="M340 880 C324 910 296 930 266 944 L534 944 C504 930 476 910 460 880 Z"/>
+    <path data-r="12" d="M60 880 C40 840 70 800 110 812 C130 780 180 790 186 830 C210 840 210 880 190 880 Z"/>
+    <path data-r="13" d="M614 880 C594 840 624 800 664 812 C684 780 734 790 740 830 C764 840 764 880 744 880 Z"/>
+    <path data-r="14" d="M640 120 a50 50 0 1 0 100 0 a50 50 0 1 0 -100 0 Z"/>
+  </g>
+  <g fill="none" stroke="#2b2118" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+    <path d="M400 700 L400 880"/>
+    <path d="M60 880 L250 880 M550 880 L740 880"/>
+    <path d="M300 470 L330 470 M470 650 L500 650 M290 720 L320 720"/>
+    <path d="M758 120 L782 120 M738 168 L755 185 M690 188 L690 212 M642 168 L625 185 M622 120 L598 120 M642 72 L625 55 M690 52 L690 28 M738 72 L755 55"/>
+  </g>
+  <g pointer-events="none">
+    <circle cx="430" cy="800" r="7" fill="#2b2118"/>
+  </g>
+</svg>

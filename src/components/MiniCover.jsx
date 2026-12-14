@@ -8,7 +8,7 @@ export default function MiniCover({ bookId }) {
     <span className={`mini-cover ${book.cover}`}>
       <span className="mini-spiral" />
       <span className="mini-label">{book.title}</span>
-      <span className="mini-pal" dangerouslySetInnerHTML={{ __html: coverPal(book, book.coverPals[1]) }} />
+      <span className="mini-pal" dangerouslySetInnerHTML={{ __html: coverPal(book, (book.coverPictures ?? book.coverPals)[1]) }} />
     </span>
   );
 }

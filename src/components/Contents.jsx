@@ -9,7 +9,7 @@ import { PageCorners } from './PageFace.jsx';
  * scroll): the last row fades out under a bouncing arrow that scrolls on, an arrow up appears once scrolled, and
  * the first time the page opens the list peeks down a little and back, the way a hand would try it.
  */
-export default function Contents({ pages, book, doneIds, isOpen, isReduced, onOpenPage, onNext }) {
+export default function Contents({ title = 'My friends', pages, book, doneIds, isOpen, isReduced, onOpenPage, onNext }) {
   const listRef = useRef(null);
   const [edges, setEdges] = useState({ top: true, bottom: true });
   const hasPeeked = useRef(false);
@@ -50,7 +50,7 @@ export default function Contents({ pages, book, doneIds, isOpen, isReduced, onOp
 
   return (
     <div className="paper contents" data-face="contents">
-      <h2 className="page-name">My friends</h2>
+      <h2 className="page-name">{title}</h2>
       <div className={`thumbs-window ${edges.top ? '' : 'more-above'} ${edges.bottom ? '' : 'more-below'}`}>
         <ul className="thumbs" ref={listRef} onScroll={measure}>
           {pages.map((page, i) => (
