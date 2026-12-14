@@ -1,4 +1,5 @@
 import { cloneElement, useEffect, useReducer, useRef } from 'react';
+import { getReady, keepPicture, keptPicture } from '../keptPictures.js';
 
 /**
  * A painted SVG made into a plain picture once (owner: going Home took 3–4 seconds on an iPhone). The watercolor
@@ -18,6 +19,7 @@ export default function Frozen({ name, children }) {
   const key = `${name}|${lookOf()}`;
   const svgRef = useRef(null);
   const [, refresh] = useReducer((n) => n + 1, 0);
+  if (!pictures.get(key) && keptPicture(`frozen|${key}|${window.innerWidth}`)) pictures.set(key, keptPicture(`frozen|${key}|${window.innerWidth}`));
   const url = pictures.get(key);
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function Frozen({ name, children }) {
     const timer = setTimeout(() => {
       const svg = svgRef.current;
       if (!svg) return void pictures.delete(key);
-      picture(svg)
+      picture(svg, `frozen|${key}|${window.innerWidth}`)
         .then((made) => {
           pictures.set(key, made);
           if (!stopped) refresh();
@@ -59,7 +61,7 @@ export default function Frozen({ name, children }) {
 }
 
 /** The SVG as it looks now (CSS variables filled in), drawn into a PNG at its size on screen. */
-async function picture(svg) {
+async function picture(svg, keepAs) {
   const width = svg.clientWidth || svg.getBoundingClientRect().width;
   const height = svg.clientHeight || svg.getBoundingClientRect().height;
   if (!width || !height) throw new Error('not shown');
@@ -84,5 +86,9 @@ async function picture(svg) {
   const blob = await new Promise((done, fail) =>
     canvas.toBlob((b) => (b ? done(b) : fail(new Error('no picture'))), 'image/png'),
   );
-  return URL.createObjectURL(blob);
+  keepPicture(keepAs, blob);
+  const url = URL.createObjectURL(blob);
+  // Ready to draw before it takes the live painting's place, so the swap never shows an empty frame.
+  await getReady(url);
+  return url;
 }

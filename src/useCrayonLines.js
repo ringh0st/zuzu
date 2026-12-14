@@ -79,7 +79,10 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, brush =
         x += el.offsetLeft;
         y += el.offsetTop;
       }
-      const ratio = canvasRatio(area.offsetWidth, area.offsetHeight, zoomRef.current);
+      // The zoom in half steps, so a pinch makes a handful of sizes, not one per finger move.
+      const ratio = canvasRatio(area.offsetWidth, area.offsetHeight, Math.ceil(zoomRef.current * 2) / 2);
+      // How much sharper than usual, so the paper's grain is drawn the same size on the sheet (crayonTexture.js).
+      c.grainZoom = ratio / canvasRatio(area.offsetWidth, area.offsetHeight, 1);
       const width = Math.round(area.offsetWidth * ratio);
       const height = Math.round(area.offsetHeight * ratio);
       if (c.width !== width || c.height !== height) {

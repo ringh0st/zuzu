@@ -6,6 +6,8 @@
  * stylesheet only picks them by name (`background: var(--key) center / 100% 100% no-repeat`).
  */
 
+import { getReady, keepPicture, keptPicture } from './keptPictures.js';
+
 const INK = '#3b2d24';
 const svgUrl = (svg) => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
 
@@ -118,7 +120,10 @@ export function installPaint(root = document.documentElement) {
       ];
       for (const [piece, url] of pieces) {
         set(piece, url);
-        later.push({ theme, set: (value) => set(piece, value), url });
+        const name = `paint|${theme}|${piece}`;
+        const kept = keptPicture(name);
+        if (kept) set(piece, `url("${kept}")`);
+        else later.push({ theme, name, set: (value) => set(piece, value), url });
       }
     }
     set('paper', theme === 'day' ? paper('#f8f0e1', [0.86, 0.7, 0.48], [0.55, 0.42, 0.3]) : paper('#231f1a', [0.3, 0.24, 0.18], [0.5, 0.42, 0.33], 0.22));
@@ -131,7 +136,13 @@ export function installPaint(root = document.documentElement) {
   const next = () => {
     const job = later.shift();
     if (!job) return;
-    flatten(job.url)
+    // The other look (day or night) waits a while: it isn't on screen, and the first seconds are the opening's.
+    if (job.theme !== now && !next.waited) {
+      next.waited = true;
+      later.unshift(job);
+      return void setTimeout(next, 8000);
+    }
+    flatten(job.url, job.name)
       .then(job.set)
       .catch(() => {}) // the SVG stays
       .finally(() => setTimeout(next, 0));
@@ -140,7 +151,7 @@ export function installPaint(root = document.documentElement) {
 }
 
 /** A painting's SVG drawn into a PNG, sharp enough for the biggest it is shown: 3 times its size, at most 720 pixels. */
-async function flatten(url) {
+async function flatten(url, keepAs) {
   const source = decodeURIComponent(url.slice('url("data:image/svg+xml;charset=utf-8,'.length, -2));
   const view = source.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
   const w = Number(view[1]);
@@ -154,5 +165,8 @@ async function flatten(url) {
   canvas.height = Math.round(h * scale);
   canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error('no picture'))), 'image/png'));
-  return `url("${URL.createObjectURL(blob)}")`;
+  keepPicture(keepAs, blob);
+  const made = URL.createObjectURL(blob);
+  await getReady(made);
+  return `url("${made}")`;
 }

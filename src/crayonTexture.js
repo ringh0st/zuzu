@@ -148,8 +148,11 @@ function sizedTile(color, kind, size) {
 }
 
 export function crayonPaint(context, color, kind = 'crayon') {
-  // The grain is the paper's, so it keeps one size on the sheet: a little bigger on a bigger canvas.
-  const k = Math.max(0.7, Math.min(1.6, (context.canvas?.width ?? 1200) / 1200));
-  const size = Math.round((SIDE * k) / 8) * 8;
+  // The grain is the paper's, so it keeps one size on the sheet: a little bigger on a bigger canvas. A canvas made
+  // sharper for a closer look (`grainZoom`) gets the same grain drawn bigger, so zooming never changes the crayon's
+  // look (owner: zooming in and out, the color seemed to move).
+  const zoom = context.canvas?.grainZoom ?? 1;
+  const k = Math.max(0.7, Math.min(1.6, (context.canvas?.width ?? 1200) / zoom / 1200));
+  const size = Math.min(1536, Math.round((Math.round((SIDE * k) / 8) * 8) * zoom));
   return context.createPattern(sizedTile(color, kind, size), 'repeat');
 }

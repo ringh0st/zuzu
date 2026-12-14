@@ -5,10 +5,13 @@ import App from './App.jsx';
 import { applyTheme, currentTheme } from './theme.js';
 import { installPaint } from './paint.js';
 import { installPressFeel } from './pressFeel.js';
+import { loadKeptPictures } from './keptPictures.js';
 
 applyTheme(currentTheme());
-installPaint();
 installPressFeel();
+// The pictures kept from an earlier start first (a moment, while the launch picture still shows), so nothing has
+// to be painted again.
+const kept = loadKeptPictures();
 import { startAutoUpdate } from './lib/autoUpdate.js';
 import { isNativeApp } from './lib/platform.js';
 
@@ -16,8 +19,11 @@ import { isNativeApp } from './lib/platform.js';
 // (Not in the iPhone/iPad app: its pages come with the app, and App Store updates bring new ones.)
 if (import.meta.env.PROD && !isNativeApp) startAutoUpdate({ isBusy: () => false, reloadedKey: 'coloring.reloadedFor' });
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+kept.then(() => {
+  installPaint();
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});
