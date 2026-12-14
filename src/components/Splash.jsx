@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import BrushIcon from "./BrushIcon.jsx";
 import Lumi from "./Lumi.jsx";
 import { stickerUrl } from "../stamps.js";
@@ -15,13 +15,28 @@ const PALS = ["mochi", "waffles", "maple"];
 /**
  * The opening screen (owner: an opening screen, then "more neat and creative", slower): a sheet of watercolor paper
  * where soft washes bloom like drops on wet paper, a crayon writes "Zuzu" in ink letter by letter and each letter
- * fills with its own paint, three Pals pop up under the name, and Lumi flies in. Then who made it and the version,
+ * fills with its own paint, three Pals pop up under the name, and Lumi (who waited, glowing, in the middle while the
+ * app got ready) flies up over the name. Then who made it and the version,
  * and it fades into the app. A tap skips it; still with Calm or reduced motion.
  */
 export default function Splash({ onDone }) {
   const [isLeaving, setIsLeaving] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const ref = useRef(null);
+  const lumi = useRef(null);
+
+  // While it waits, Lumi sits in the middle of the screen exactly where and as big as on the iPhone's launch picture
+  // (300 px of its 2732 px square, which fills the screen's longer side), glowing softly; then she flies up to her
+  // place over the name. Measured before the first paint, so she never jumps.
+  useLayoutEffect(() => {
+    const el = lumi.current;
+    if (!el) return;
+    const box = el.getBoundingClientRect();
+    const width = (300 / 2732) * Math.max(window.innerWidth, window.innerHeight);
+    el.style.setProperty("--wait-x", `${window.innerWidth / 2 - (box.left + box.width / 2)}px`);
+    el.style.setProperty("--wait-y", `${window.innerHeight / 2 - (box.top + box.height / 2)}px`);
+    el.style.setProperty("--wait-scale", String(width / box.width));
+  }, []);
 
   // Start only once the app has loaded and drawn what's under it (fonts, the Pals' pictures, Home), so nothing else
   // is busy while it plays: started with the page still loading, it stuttered on an iPhone. It waits 1.6 s at most,
@@ -108,7 +123,8 @@ export default function Splash({ onDone }) {
             <img key={id} src={stickerUrl(id)} alt="" style={{ "--i": i }} />
           ))}
         </div>
-        <span className="splash-lumi">
+        <span className="splash-lumi" ref={lumi}>
+          <span className="splash-halo" />
           <Lumi />
         </span>
       </div>

@@ -3847,7 +3847,7 @@ body,
   display: grid;
   place-content: center;
   justify-items: center;
-  background: #f8f0e1 var(--w-paper-day);
+  background: #f8f0e1;
   outline: none;
   cursor: pointer;
   transition: opacity 0.7s ease;
@@ -3855,6 +3855,19 @@ body,
 .splash.leaving {
   opacity: 0;
   pointer-events: none;
+}
+/* It waits on flat cream like the launch picture; the paper's grain and the version fade in as it starts. */
+.splash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--w-paper-day);
+  opacity: 0;
+  will-change: opacity;
+}
+.splash.playing::before {
+  animation: splashFade 0.8s ease forwards;
 }
 .splash-stage {
   position: relative;
@@ -3944,11 +3957,25 @@ body,
   left: 80cqw;
   top: -6cqw;
   width: 15cqw;
-  opacity: 0;
+  transform: translate(var(--wait-x, 0), var(--wait-y, 0)) scale(var(--wait-scale, 1));
 }
 .splash-lumi .lumi {
+  position: relative;
   display: block;
   width: 100%;
+}
+.splash-lumi .lumi-glow {
+  animation: none;
+}
+/* While the app gets ready, a soft warm light breathes round her (calm, no flashing). */
+.splash-halo {
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 216 110 / 0.75), rgb(255 216 110 / 0.25) 55%, rgb(255 216 110 / 0));
+  opacity: 0.35;
+  will-change: transform, opacity;
+  animation: splashBreathe 1.6s ease-in-out infinite alternate;
 }
 .splash-studio {
   margin: 3vh 0 0;
@@ -3966,6 +3993,10 @@ body,
   text-align: center;
   font: 500 13px 'Figtree', system-ui, sans-serif;
   color: rgb(138 90 51 / 0.6);
+  opacity: 0;
+}
+.splash.playing .splash-version {
+  animation: splashFade 0.8s ease 0.3s forwards;
 }
 
 .splash.playing .splash-wash {
@@ -3995,8 +4026,11 @@ body,
 }
 .splash.playing .splash-lumi {
   animation:
-    splashFly 1.7s linear 3.9s forwards,
-    splashHover 2.2s ease-in-out 5.6s infinite;
+    splashLumiUp 1.2s cubic-bezier(0.45, 0, 0.2, 1) forwards,
+    splashHover 2.2s ease-in-out 1.2s infinite;
+}
+.splash.playing .splash-halo {
+  animation: splashHaloOut 1s ease-out forwards;
 }
 .splash.playing .splash-studio {
   animation: splashFade 0.9s ease 4.7s forwards;
@@ -4269,39 +4303,36 @@ body,
     transform: translateY(-3%) rotate(-3deg);
   }
 }
-/* Lumi comes in from the far side in a swoop and settles over the name. */
-@keyframes splashFly {
-  0.0% { opacity: 0; transform: translate(-90cqw, 60cqw) rotate(-20deg) scale(0.7); }
-  1.7% { opacity: 0.22; transform: translate(-87.62cqw, 57.53cqw) rotate(-18.87deg) scale(0.71); }
-  3.4% { opacity: 0.44; transform: translate(-84.38cqw, 54.26cqw) rotate(-17.37deg) scale(0.73); }
-  5.1% { opacity: 0.67; transform: translate(-80.53cqw, 50.35cqw) rotate(-15.6deg) scale(0.75); }
-  6.9% { opacity: 0.89; transform: translate(-76.29cqw, 46.01cqw) rotate(-13.61deg) scale(0.77); }
-  8.7% { opacity: 1; transform: translate(-71.93cqw, 41.41cqw) rotate(-11.48deg) scale(0.79); }
-  10.6% { opacity: 1; transform: translate(-67.66cqw, 36.74cqw) rotate(-9.28deg) scale(0.82); }
-  12.4% { opacity: 1; transform: translate(-63.75cqw, 32.18cqw) rotate(-7.08deg) scale(0.84); }
-  14.4% { opacity: 1; transform: translate(-60.36cqw, 27.79cqw) rotate(-4.87deg) scale(0.86); }
-  16.3% { opacity: 1; transform: translate(-57.25cqw, 23.01cqw) rotate(-2.27deg) scale(0.88); }
-  18.4% { opacity: 1; transform: translate(-54.3cqw, 17.93cqw) rotate(0.59deg) scale(0.91); }
-  20.4% { opacity: 1; transform: translate(-51.45cqw, 12.77cqw) rotate(3.53deg) scale(0.93); }
-  22.5% { opacity: 1; transform: translate(-48.66cqw, 7.78cqw) rotate(6.34deg) scale(0.95); }
-  24.7% { opacity: 1; transform: translate(-45.85cqw, 3.16cqw) rotate(8.82deg) scale(0.97); }
-  27.0% { opacity: 1; transform: translate(-42.99cqw, -0.84cqw) rotate(10.77deg) scale(0.99); }
-  29.3% { opacity: 1; transform: translate(-40cqw, -4cqw) rotate(12deg) scale(1); }
-  31.7% { opacity: 1; transform: translate(-36.84cqw, -6.33cqw) rotate(12.4deg) scale(1.01); }
-  34.2% { opacity: 1; transform: translate(-33.53cqw, -8.02cqw) rotate(12.12deg) scale(1.01); }
-  36.8% { opacity: 1; transform: translate(-30.16cqw, -9.18cqw) rotate(11.33deg) scale(1.01); }
-  39.4% { opacity: 1; transform: translate(-26.79cqw, -9.89cqw) rotate(10.19deg) scale(1.01); }
-  42.3% { opacity: 1; transform: translate(-23.48cqw, -10.22cqw) rotate(8.89deg) scale(1.01); }
-  45.2% { opacity: 1; transform: translate(-20.32cqw, -10.27cqw) rotate(7.58deg) scale(1); }
-  48.4% { opacity: 1; transform: translate(-17.37cqw, -10.12cqw) rotate(6.45deg) scale(1); }
-  51.7% { opacity: 1; transform: translate(-14.67cqw, -9.78cqw) rotate(5.59deg) scale(1); }
-  55.3% { opacity: 1; transform: translate(-12.03cqw, -8.86cqw) rotate(4.7deg) scale(1); }
-  59.2% { opacity: 1; transform: translate(-9.48cqw, -7.48cqw) rotate(3.78deg) scale(1); }
-  63.5% { opacity: 1; transform: translate(-7.07cqw, -5.81cqw) rotate(2.85deg) scale(1); }
-  68.4% { opacity: 1; transform: translate(-4.86cqw, -4.05cqw) rotate(1.97deg) scale(1); }
-  74.2% { opacity: 1; transform: translate(-2.91cqw, -2.37cqw) rotate(1.17deg) scale(1); }
-  81.7% { opacity: 1; transform: translate(-1.27cqw, -0.96cqw) rotate(0.5deg) scale(1); }
-  100.0% { opacity: 1; transform: translate(0cqw, 0cqw) rotate(0deg) scale(1); }
+/* Once the app is ready, Lumi swoops up from the middle (where she waited) to her place over the name. */
+@keyframes splashLumiUp {
+  from {
+    transform: translate(var(--wait-x, 0), var(--wait-y, 0)) scale(var(--wait-scale, 1));
+  }
+  55% {
+    transform: translate(calc(var(--wait-x, 0) * 0.3 - 6cqw), calc(var(--wait-y, 0) * 0.3)) scale(calc(1 + (var(--wait-scale, 1) - 1) * 0.3)) rotate(-8deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes splashBreathe {
+  from {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1.1);
+  }
+}
+@keyframes splashHaloOut {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
 }
 @keyframes splashHover {
   0%,
@@ -4321,8 +4352,22 @@ body,
 }
 /* Still: the finished picture at once. */
 @media (prefers-reduced-motion: reduce) {
-  .splash.playing :is(.splash-wash, .splash-ink, .splash-paint, .splash-crayon, .splash-ground, .splash-pals img, .splash-lumi, .splash-studio) {
+  .splash.playing :is(.splash-wash, .splash-ink, .splash-paint, .splash-crayon, .splash-ground, .splash-pals img, .splash-lumi, .splash-halo, .splash-studio) {
     animation: none;
+  }
+  .splash.playing .splash-lumi {
+    transform: none;
+  }
+  .splash.playing .splash-halo {
+    opacity: 0;
+  }
+  .splash .splash-halo {
+    animation: none;
+  }
+  .splash.playing::before,
+  .splash.playing .splash-version {
+    animation: none;
+    opacity: 1;
   }
   .splash :is(.splash-paint, .splash-ground, .splash-pals img, .splash-lumi, .splash-studio) {
     opacity: 1;
@@ -4334,8 +4379,19 @@ body,
     stroke-dashoffset: 0;
   }
 }
-[data-calm='on'] .splash.playing :is(.splash-wash, .splash-ink, .splash-paint, .splash-crayon, .splash-ground, .splash-pals img, .splash-lumi, .splash-studio) {
+[data-calm='on'] .splash :is(.splash-wash, .splash-ink, .splash-paint, .splash-crayon, .splash-ground, .splash-pals img, .splash-lumi, .splash-halo, .splash-studio) {
   animation: none;
+}
+[data-calm='on'] .splash.playing .splash-lumi {
+  transform: none;
+}
+[data-calm='on'] .splash.playing .splash-halo {
+  opacity: 0;
+}
+[data-calm='on'] .splash.playing::before,
+[data-calm='on'] .splash.playing .splash-version {
+  animation: none;
+  opacity: 1;
 }
 [data-calm='on'] .splash :is(.splash-paint, .splash-ground, .splash-pals img, .splash-lumi, .splash-studio) {
   opacity: 1;
