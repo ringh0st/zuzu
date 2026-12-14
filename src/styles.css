@@ -3837,568 +3837,248 @@ body,
   color: inherit;
 }
 
-/* The opening screen: a sheet of watercolor paper (always the light one, like the paper at night) where washes bloom,
-   a crayon writes "Zuzu" in ink letter by letter, each letter fills with paint, the Pals pop up and Lumi flies in.
-   Sizes are in cqw of the stage, so it is the same picture on a phone and a tablet. Nothing plays until .playing. */
+/* The opening screen, laid out like the studio's other games: a picture, the name, a line, a loading bar, and who
+   made it at the bottom. Warm cream paper like the launch picture, so the start has no jump. */
 .splash {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  background: #f8f0e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(60% 40% at 12% 10%, rgb(247 196 186 / 0.55), transparent 70%),
+    radial-gradient(55% 40% at 90% 90%, rgb(199 230 208 / 0.6), transparent 70%),
+    radial-gradient(40% 30% at 94% 38%, rgb(251 225 166 / 0.55), transparent 70%),
+    #f8f0e1;
+  color: #3b2d24;
+  text-align: center;
   outline: none;
   cursor: pointer;
-  transition: opacity 0.7s ease;
+  transition: opacity 0.42s ease;
 }
 .splash.leaving {
   opacity: 0;
   pointer-events: none;
 }
-/* It waits on flat cream like the launch picture; the paper's grain and the version fade in as it starts. */
-.splash::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--w-paper-day);
-  opacity: 0;
-  will-change: opacity;
-}
-.splash.playing::before {
-  animation: splashFade 0.8s ease forwards;
-}
-.splash-stage {
+/* A sheet of paper taped down, a little tilted. */
+.splash-sheet {
   position: relative;
-  width: min(88vw, 56vh, 480px);
-  aspect-ratio: 1;
-  container-type: inline-size;
+  flex: none;
+  width: 170px;
+  height: 176px;
+  border-radius: 10px;
+  background: #fffdf8;
+  rotate: -3deg;
+  box-shadow:
+    inset 0 0 0 2px rgb(160 120 80 / 0.18),
+    0 14px 30px rgb(120 80 40 / 0.18);
 }
-.splash-stage > * {
+.splash-sheet > * {
   position: absolute;
+  display: block;
 }
-/* A soft drop of paint behind each letter, blooming just before the crayon writes it. */
-.splash-wash {
-  left: calc(var(--x) * 1cqw - 3cqw);
-  top: calc(12cqw + var(--i) * 0cqw);
-  width: 27cqw;
-  aspect-ratio: 1;
+.splash-tape {
+  top: -10px;
+  left: 50%;
+  width: 64px;
+  height: 22px;
+  margin-left: -32px;
+  rotate: 4deg;
+  background: rgb(240 194 120 / 0.75);
+  border-radius: 3px;
+}
+.splash-drop {
+  width: 58px;
+  height: 58px;
+  bottom: 22px;
   background: center / 100% 100% no-repeat;
-  opacity: 0;
+  animation: splash-fall 1.5s cubic-bezier(0.5, 0, 0.8, 0.6) both;
 }
-.splash-wash:nth-child(even) {
-  top: 17cqw;
+.splash-drop.d0 {
+  left: 12px;
 }
-.splash-ground {
-  left: 4cqw;
-  top: 82cqw;
-  width: 92cqw;
-  height: 15cqw;
-  overflow: visible;
+.splash-drop.d1 {
+  left: 56px;
+  bottom: 40px;
+  animation-delay: 0.16s;
+}
+.splash-drop.d2 {
+  right: 12px;
+  animation-delay: 0.32s;
+}
+.splash-pal {
+  left: 22px;
+  bottom: 6px;
+  width: 126px;
+  transform-origin: 50% 90%;
+  animation:
+    splash-merge 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 1.6s both,
+    splash-bob 2.2s ease-in-out 2.3s infinite;
+}
+.splash-ring {
+  left: 50%;
+  bottom: 44px;
+  width: 70px;
+  height: 70px;
+  margin-left: -35px;
+  border-radius: 50%;
+  border: 3px solid #f0a23c;
   opacity: 0;
+  animation: splash-ring 0.7s ease-out 1.6s forwards;
+}
+@keyframes splash-fall {
+  0% {
+    transform: translateY(-230px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(0) scale(1.18, 0.82);
+  }
+  64% {
+    transform: translateY(-6px) scale(0.96, 1.05);
+  }
+  76%,
+  84% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes splash-merge {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes splash-bob {
+  50% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+}
+@keyframes splash-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
 }
 .splash-title {
-  left: 0;
-  top: 10cqw;
-  width: 100cqw;
-  overflow: visible;
+  margin: 18px 0 0;
+  font: 700 clamp(52px, 15vw, 68px) / 1.05 'Fredoka', system-ui, sans-serif;
+  letter-spacing: 0.01em;
 }
-.splash-ink {
-  fill: none;
-  stroke: #3b2d24;
-  stroke-width: 3.4;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  stroke-dasharray: calc(var(--len) * 1px) 9999px;
-  stroke-dashoffset: calc(var(--len) * 1px);
+.splash-title span {
+  display: inline-block;
+  text-shadow: 0 3px 0 rgb(255 255 255 / 0.9);
+  animation: splash-letter 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(0.5s + var(--i) * 0.07s);
 }
-.splash-paint {
-  opacity: 0;
+@keyframes splash-letter {
+  0% {
+    transform: translateY(14px) scale(0.7);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
 }
-/* Everything that moves is its own layer, moved and faded only (no repaints while it plays). */
-.splash :is(.splash-wash, .splash-paint, .splash-crayon, .splash-ground, .splash-pals img, .splash-lumi, .splash-studio) {
-  will-change: transform, opacity;
-}
-.splash-crayon {
-  left: 0;
-  top: 0;
-  width: 10cqw;
-  opacity: 0;
-}
-.splash-crayon-tilt {
-  display: block;
-  transform-origin: 50% 0;
-  transform: rotate(150deg);
-}
-.splash-crayon .brush-icon {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.splash-pals {
-  left: 0;
-  right: 0;
-  top: 56cqw;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 1cqw;
-}
-.splash-pals img {
-  width: 27cqw;
-  opacity: 0;
-  transform-origin: 50% 100%;
-}
-.splash-pals img:nth-child(2) {
-  width: 31cqw;
-}
-.splash-lumi {
-  left: 80cqw;
-  top: -6cqw;
-  width: 15cqw;
-  transform: translate(var(--wait-x, 0), var(--wait-y, 0)) scale(var(--wait-scale, 1));
-}
-.splash-lumi .lumi {
-  position: relative;
-  display: block;
-  width: 100%;
-}
-.splash-lumi .lumi-glow {
-  animation: none;
-}
-/* While the app gets ready, a soft warm light breathes round her (calm, no flashing). */
-.splash-halo {
-  position: absolute;
-  inset: -45%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 216 110 / 0.75), rgb(255 216 110 / 0.25) 55%, rgb(255 216 110 / 0));
-  opacity: 0.35;
-  will-change: transform, opacity;
-  animation: splashBreathe 1.6s ease-in-out infinite alternate;
-}
-.splash-studio {
-  margin: 3vh 0 0;
-  font: 600 17px 'Fredoka', system-ui, sans-serif;
-  letter-spacing: 0.03em;
-  color: #8a5a33;
-  opacity: 0;
-}
-.splash-version {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: max(18px, env(safe-area-inset-bottom));
+.splash-tag {
   margin: 0;
-  text-align: center;
-  font: 500 13px 'Figtree', system-ui, sans-serif;
-  color: rgb(138 90 51 / 0.6);
-  opacity: 0;
+  color: #8a6a50;
+  font: 600 18.5px 'Fredoka', system-ui, sans-serif;
 }
-.splash.playing .splash-version {
-  animation: splashFade 0.8s ease 0.3s forwards;
+.splash-loading {
+  width: min(240px, 70%);
+  margin-top: 26px;
 }
-
-.splash.playing .splash-wash {
-  animation: splashBloom 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) calc(0.35s + var(--i) * 0.75s) forwards;
+.splash-bar {
+  height: 10px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 0 0 1.5px rgb(160 120 80 / 0.25);
+  overflow: hidden;
 }
-.splash.playing .splash-ink {
-  animation: splashInk 0.7s linear calc(0.7s + var(--i) * 0.75s) forwards;
+.splash-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f2a67e, #f0c14e);
+  transform-origin: 0 50%;
+  animation: splash-fill linear both;
 }
-.splash.playing .splash-paint {
-  animation: splashFill 0.7s ease-out calc(1.3s + var(--i) * 0.75s) forwards;
-}
-.splash.playing .splash-crayon.c1 { animation-name: splashTrace1, splashCrayon; }
-.splash.playing .splash-crayon.c2 { animation-name: splashTrace2, splashCrayon; }
-.splash.playing .splash-crayon.c3 { animation-name: splashTrace3, splashCrayon; }
-.splash.playing .splash-crayon {
-  animation:
-    splashTrace0 0.7s linear calc(0.7s + var(--i) * 0.75s) both,
-    splashCrayon 0.9s linear calc(0.6s + var(--i) * 0.75s) both;
-}
-.splash.playing .splash-ground {
-  animation: splashGround 1s ease-out 3.3s forwards;
-}
-.splash.playing .splash-pals img {
-  animation:
-    splashPop 0.7s cubic-bezier(0.3, 1.45, 0.5, 1) calc(3.6s + var(--i) * 0.2s) both,
-    splashSway 3s ease-in-out calc(4.4s + var(--i) * 0.4s) infinite;
-}
-.splash.playing .splash-lumi {
-  animation:
-    splashLumiUp 1.2s cubic-bezier(0.45, 0, 0.2, 1) forwards,
-    splashHover 2.2s ease-in-out 1.2s infinite;
-}
-.splash.playing .splash-halo {
-  animation: splashHaloOut 1s ease-out forwards;
-}
-.splash.playing .splash-studio {
-  animation: splashFade 0.9s ease 4.7s forwards;
-}
-
-@keyframes splashBloom {
-  from {
-    opacity: 0;
-    transform: scale(0.35);
+@keyframes splash-fill {
+  0% {
+    transform: scaleX(0.03);
   }
-  to {
-    opacity: 0.38;
-    transform: scale(1);
+  100% {
+    transform: scaleX(1);
   }
 }
-@keyframes splashGround {
-  from {
-    opacity: 0;
-    transform: scaleX(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.splash-loading p {
+  margin: 10px 0 0;
+  color: #8a6a50;
+  font: 500 18px 'Figtree', system-ui, sans-serif;
+  animation: splash-line 0.4s ease both;
 }
-@keyframes splashInk {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes splashFill {
-  from {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-/* The crayon's tip follows each letter's ink as it is drawn (points along the outline, at an even pace). */
-@keyframes splashTrace0 {
-  0.00% { transform: translate(5.8cqw, 45.1cqw); }
-  2.08% { transform: translate(3.45cqw, 44.24cqw); }
-  4.17% { transform: translate(2.27cqw, 42.04cqw); }
-  6.25% { transform: translate(2.77cqw, 39.61cqw); }
-  8.33% { transform: translate(4.27cqw, 37.54cqw); }
-  10.42% { transform: translate(5.77cqw, 35.47cqw); }
-  12.50% { transform: translate(7.26cqw, 33.4cqw); }
-  14.58% { transform: translate(8.76cqw, 31.33cqw); }
-  16.67% { transform: translate(10.25cqw, 29.26cqw); }
-  18.75% { transform: translate(11.75cqw, 27.19cqw); }
-  20.83% { transform: translate(13.25cqw, 25.12cqw); }
-  22.92% { transform: translate(11.83cqw, 24.53cqw); }
-  25.00% { transform: translate(9.28cqw, 24.53cqw); }
-  27.08% { transform: translate(6.72cqw, 24.53cqw); }
-  29.17% { transform: translate(4.18cqw, 24.39cqw); }
-  31.25% { transform: translate(2.42cqw, 22.73cqw); }
-  33.33% { transform: translate(2.27cqw, 20.19cqw); }
-  35.42% { transform: translate(3.29cqw, 17.95cqw); }
-  37.50% { transform: translate(5.75cqw, 17.43cqw); }
-  39.58% { transform: translate(8.31cqw, 17.43cqw); }
-  41.67% { transform: translate(10.86cqw, 17.43cqw); }
-  43.75% { transform: translate(13.42cqw, 17.43cqw); }
-  45.83% { transform: translate(15.97cqw, 17.43cqw); }
-  47.92% { transform: translate(18.53cqw, 17.43cqw); }
-  50.00% { transform: translate(21.08cqw, 17.47cqw); }
-  52.08% { transform: translate(23.26cqw, 18.68cqw); }
-  54.17% { transform: translate(24.13cqw, 21.03cqw); }
-  56.25% { transform: translate(23.27cqw, 23.35cqw); }
-  58.33% { transform: translate(21.78cqw, 25.43cqw); }
-  60.42% { transform: translate(20.29cqw, 27.5cqw); }
-  62.50% { transform: translate(18.79cqw, 29.57cqw); }
-  64.58% { transform: translate(17.3cqw, 31.64cqw); }
-  66.67% { transform: translate(15.8cqw, 33.71cqw); }
-  68.75% { transform: translate(14.31cqw, 35.79cqw); }
-  70.83% { transform: translate(12.82cqw, 37.86cqw); }
-  72.92% { transform: translate(14.97cqw, 38.07cqw); }
-  75.00% { transform: translate(17.52cqw, 38.07cqw); }
-  77.08% { transform: translate(20.07cqw, 38.07cqw); }
-  79.17% { transform: translate(22.62cqw, 38.18cqw); }
-  81.25% { transform: translate(24.42cqw, 39.78cqw); }
-  83.33% { transform: translate(24.6cqw, 42.32cqw); }
-  85.42% { transform: translate(23.59cqw, 44.57cqw); }
-  87.50% { transform: translate(21.13cqw, 45.1cqw); }
-  89.58% { transform: translate(18.57cqw, 45.1cqw); }
-  91.67% { transform: translate(16.02cqw, 45.1cqw); }
-  93.75% { transform: translate(13.46cqw, 45.1cqw); }
-  95.83% { transform: translate(10.91cqw, 45.1cqw); }
-  97.92% { transform: translate(8.35cqw, 45.1cqw); }
-  100.00% { transform: translate(5.8cqw, 45.1cqw); }
-}
-@keyframes splashTrace1 {
-  0.00% { transform: translate(34.43cqw, 44.93cqw); }
-  2.08% { transform: translate(32.42cqw, 44.71cqw); }
-  4.17% { transform: translate(30.53cqw, 44cqw); }
-  6.25% { transform: translate(28.86cqw, 42.86cqw); }
-  8.33% { transform: translate(27.49cqw, 41.38cqw); }
-  10.42% { transform: translate(26.46cqw, 39.63cqw); }
-  12.50% { transform: translate(25.8cqw, 37.72cqw); }
-  14.58% { transform: translate(25.52cqw, 35.71cqw); }
-  16.67% { transform: translate(25.5cqw, 33.69cqw); }
-  18.75% { transform: translate(25.5cqw, 31.66cqw); }
-  20.83% { transform: translate(25.5cqw, 29.63cqw); }
-  22.92% { transform: translate(25.55cqw, 27.61cqw); }
-  25.00% { transform: translate(26.28cqw, 25.77cqw); }
-  27.08% { transform: translate(28.13cqw, 25.05cqw); }
-  29.17% { transform: translate(30.15cqw, 25.06cqw); }
-  31.25% { transform: translate(31.98cqw, 25.83cqw); }
-  33.33% { transform: translate(32.62cqw, 27.71cqw); }
-  35.42% { transform: translate(32.67cqw, 29.73cqw); }
-  37.50% { transform: translate(32.67cqw, 31.76cqw); }
-  39.58% { transform: translate(32.67cqw, 33.79cqw); }
-  41.67% { transform: translate(32.74cqw, 35.81cqw); }
-  43.75% { transform: translate(33.86cqw, 37.43cqw); }
-  45.83% { transform: translate(35.82cqw, 37.82cqw); }
-  47.92% { transform: translate(37.61cqw, 36.99cqw); }
-  50.00% { transform: translate(38.33cqw, 35.14cqw); }
-  52.08% { transform: translate(38.33cqw, 33.11cqw); }
-  54.17% { transform: translate(38.33cqw, 31.09cqw); }
-  56.25% { transform: translate(38.33cqw, 29.06cqw); }
-  58.33% { transform: translate(38.46cqw, 27.04cqw); }
-  60.42% { transform: translate(39.54cqw, 25.41cqw); }
-  62.50% { transform: translate(41.51cqw, 25.01cqw); }
-  64.58% { transform: translate(43.53cqw, 25.15cqw); }
-  66.67% { transform: translate(45.12cqw, 26.29cqw); }
-  68.75% { transform: translate(45.49cqw, 28.27cqw); }
-  70.83% { transform: translate(45.5cqw, 30.29cqw); }
-  72.92% { transform: translate(45.5cqw, 32.32cqw); }
-  75.00% { transform: translate(45.5cqw, 34.35cqw); }
-  77.08% { transform: translate(45.5cqw, 36.37cqw); }
-  79.17% { transform: translate(45.5cqw, 38.4cqw); }
-  81.25% { transform: translate(45.5cqw, 40.43cqw); }
-  83.33% { transform: translate(45.45cqw, 42.45cqw); }
-  85.42% { transform: translate(44.69cqw, 44.27cqw); }
-  87.50% { transform: translate(42.81cqw, 44.93cqw); }
-  89.58% { transform: translate(40.79cqw, 44.9cqw); }
-  91.67% { transform: translate(38.97cqw, 44.1cqw); }
-  93.75% { transform: translate(38.46cqw, 42.28cqw); }
-  95.83% { transform: translate(38.11cqw, 43.47cqw); }
-  97.92% { transform: translate(36.41cqw, 44.56cqw); }
-  100.00% { transform: translate(34.43cqw, 44.93cqw); }
-}
-@keyframes splashTrace2 {
-  0.00% { transform: translate(51.43cqw, 45.03cqw); }
-  2.08% { transform: translate(49.55cqw, 44.48cqw); }
-  4.17% { transform: translate(48.25cqw, 43.01cqw); }
-  6.25% { transform: translate(47.92cqw, 41.07cqw); }
-  8.33% { transform: translate(48.64cqw, 39.25cqw); }
-  10.42% { transform: translate(50.09cqw, 37.9cqw); }
-  12.50% { transform: translate(51.58cqw, 36.57cqw); }
-  14.58% { transform: translate(53.06cqw, 35.24cqw); }
-  16.67% { transform: translate(54.54cqw, 33.92cqw); }
-  18.75% { transform: translate(56.03cqw, 32.59cqw); }
-  20.83% { transform: translate(55.15cqw, 32.17cqw); }
-  22.92% { transform: translate(53.16cqw, 32.17cqw); }
-  25.00% { transform: translate(51.17cqw, 32.09cqw); }
-  27.08% { transform: translate(49.4cqw, 31.31cqw); }
-  29.17% { transform: translate(48.71cqw, 29.48cqw); }
-  31.25% { transform: translate(48.73cqw, 27.49cqw); }
-  33.33% { transform: translate(49.54cqw, 25.73cqw); }
-  35.42% { transform: translate(51.39cqw, 25.08cqw); }
-  37.50% { transform: translate(53.37cqw, 25.03cqw); }
-  39.58% { transform: translate(55.36cqw, 25.03cqw); }
-  41.67% { transform: translate(57.35cqw, 25.03cqw); }
-  43.75% { transform: translate(59.34cqw, 25.03cqw); }
-  45.83% { transform: translate(61.33cqw, 25.03cqw); }
-  47.92% { transform: translate(63.32cqw, 25.03cqw); }
-  50.00% { transform: translate(65.3cqw, 25.2cqw); }
-  52.08% { transform: translate(66.92cqw, 26.3cqw); }
-  54.17% { transform: translate(67.71cqw, 28.1cqw); }
-  56.25% { transform: translate(67.44cqw, 30.05cqw); }
-  58.33% { transform: translate(66.21cqw, 31.58cqw); }
-  60.42% { transform: translate(64.74cqw, 32.93cqw); }
-  62.50% { transform: translate(63.28cqw, 34.27cqw); }
-  64.58% { transform: translate(61.81cqw, 35.62cqw); }
-  66.67% { transform: translate(60.35cqw, 36.97cqw); }
-  68.75% { transform: translate(60.02cqw, 37.87cqw); }
-  70.83% { transform: translate(62.01cqw, 37.87cqw); }
-  72.92% { transform: translate(64cqw, 37.87cqw); }
-  75.00% { transform: translate(65.99cqw, 37.96cqw); }
-  77.08% { transform: translate(67.67cqw, 38.89cqw); }
-  79.17% { transform: translate(68.21cqw, 40.77cqw); }
-  81.25% { transform: translate(68.14cqw, 42.76cqw); }
-  83.33% { transform: translate(67.25cqw, 44.48cqw); }
-  85.42% { transform: translate(65.36cqw, 45.01cqw); }
-  87.50% { transform: translate(63.37cqw, 45.03cqw); }
-  89.58% { transform: translate(61.38cqw, 45.03cqw); }
-  91.67% { transform: translate(59.39cqw, 45.03cqw); }
-  93.75% { transform: translate(57.4cqw, 45.03cqw); }
-  95.83% { transform: translate(55.41cqw, 45.03cqw); }
-  97.92% { transform: translate(53.42cqw, 45.03cqw); }
-  100.00% { transform: translate(51.43cqw, 45.03cqw); }
-}
-@keyframes splashTrace3 {
-  0.00% { transform: translate(77.77cqw, 44.93cqw); }
-  2.08% { transform: translate(75.76cqw, 44.71cqw); }
-  4.17% { transform: translate(73.86cqw, 44cqw); }
-  6.25% { transform: translate(72.19cqw, 42.86cqw); }
-  8.33% { transform: translate(70.82cqw, 41.38cqw); }
-  10.42% { transform: translate(69.8cqw, 39.63cqw); }
-  12.50% { transform: translate(69.14cqw, 37.72cqw); }
-  14.58% { transform: translate(68.85cqw, 35.71cqw); }
-  16.67% { transform: translate(68.83cqw, 33.69cqw); }
-  18.75% { transform: translate(68.83cqw, 31.66cqw); }
-  20.83% { transform: translate(68.83cqw, 29.63cqw); }
-  22.92% { transform: translate(68.88cqw, 27.61cqw); }
-  25.00% { transform: translate(69.61cqw, 25.77cqw); }
-  27.08% { transform: translate(71.46cqw, 25.05cqw); }
-  29.17% { transform: translate(73.49cqw, 25.06cqw); }
-  31.25% { transform: translate(75.31cqw, 25.83cqw); }
-  33.33% { transform: translate(75.96cqw, 27.71cqw); }
-  35.42% { transform: translate(76cqw, 29.73cqw); }
-  37.50% { transform: translate(76cqw, 31.76cqw); }
-  39.58% { transform: translate(76cqw, 33.79cqw); }
-  41.67% { transform: translate(76.08cqw, 35.81cqw); }
-  43.75% { transform: translate(77.19cqw, 37.43cqw); }
-  45.83% { transform: translate(79.15cqw, 37.82cqw); }
-  47.92% { transform: translate(80.95cqw, 36.99cqw); }
-  50.00% { transform: translate(81.66cqw, 35.14cqw); }
-  52.08% { transform: translate(81.67cqw, 33.11cqw); }
-  54.17% { transform: translate(81.67cqw, 31.09cqw); }
-  56.25% { transform: translate(81.67cqw, 29.06cqw); }
-  58.33% { transform: translate(81.79cqw, 27.04cqw); }
-  60.42% { transform: translate(82.88cqw, 25.41cqw); }
-  62.50% { transform: translate(84.85cqw, 25.01cqw); }
-  64.58% { transform: translate(86.86cqw, 25.15cqw); }
-  66.67% { transform: translate(88.45cqw, 26.29cqw); }
-  68.75% { transform: translate(88.83cqw, 28.27cqw); }
-  70.83% { transform: translate(88.83cqw, 30.29cqw); }
-  72.92% { transform: translate(88.83cqw, 32.32cqw); }
-  75.00% { transform: translate(88.83cqw, 34.35cqw); }
-  77.08% { transform: translate(88.83cqw, 36.37cqw); }
-  79.17% { transform: translate(88.83cqw, 38.4cqw); }
-  81.25% { transform: translate(88.83cqw, 40.43cqw); }
-  83.33% { transform: translate(88.78cqw, 42.45cqw); }
-  85.42% { transform: translate(88.02cqw, 44.27cqw); }
-  87.50% { transform: translate(86.14cqw, 44.93cqw); }
-  89.58% { transform: translate(84.12cqw, 44.9cqw); }
-  91.67% { transform: translate(82.3cqw, 44.1cqw); }
-  93.75% { transform: translate(81.79cqw, 42.28cqw); }
-  95.83% { transform: translate(81.44cqw, 43.47cqw); }
-  97.92% { transform: translate(79.74cqw, 44.56cqw); }
-  100.00% { transform: translate(77.77cqw, 44.93cqw); }
-}
-@keyframes splashCrayon {
+@keyframes splash-line {
   0% {
     opacity: 0;
-  }
-  11%,
-  86% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
+    transform: translateY(4px);
   }
 }
-@keyframes splashPop {
-  from {
-    opacity: 0;
-    transform: translateY(40%) scale(0.5);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+.splash-foot {
+  position: absolute;
+  inset: auto 0 calc(22px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: 3px;
+  color: #3b2d24;
+}
+.splash-foot p {
+  margin: 0;
+  font: 500 17.5px 'Fredoka', system-ui, sans-serif;
+}
+.splash-foot small {
+  color: #8a6a50;
+  font: 16px 'Figtree', system-ui, sans-serif;
+}
+@media (max-height: 560px) {
+  .splash-sheet {
+    display: none;
   }
 }
-@keyframes splashSway {
-  50% {
-    transform: translateY(-3%) rotate(-3deg);
-  }
-}
-/* Once the app is ready, Lumi swoops up from the middle (where she waited) to her place over the name. */
-@keyframes splashLumiUp {
-  from {
-    transform: translate(var(--wait-x, 0), var(--wait-y, 0)) scale(var(--wait-scale, 1));
-  }
-  55% {
-    transform: translate(calc(var(--wait-x, 0) * 0.3 - 6cqw), calc(var(--wait-y, 0) * 0.3)) scale(calc(1 + (var(--wait-scale, 1) - 1) * 0.3)) rotate(-8deg);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes splashBreathe {
-  from {
-    opacity: 0.25;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 0.9;
-    transform: scale(1.1);
-  }
-}
-@keyframes splashHaloOut {
-  from {
-    opacity: 0.6;
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-@keyframes splashHover {
-  0%,
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-2cqw) rotate(-4deg);
-  }
-}
-@keyframes splashFade {
-  to {
-    opacity: 1;
-  }
-}
-/* Still: the finished picture at once. */
 @media (prefers-reduced-motion: reduce) {
-  .splash.playing :is(.splash-wash, .splash-ink, .splash-paint, .splash-crayon, .splash-ground, .splash-pals img, .splash-lumi, .splash-halo, .splash-studio) {
+  .splash-drop,
+  .splash-ring {
+    display: none !important;
+  }
+  .splash-pal,
+  .splash-title span,
+  .splash-loading p {
     animation: none;
-  }
-  .splash.playing .splash-lumi {
-    transform: none;
-  }
-  .splash.playing .splash-halo {
-    opacity: 0;
-  }
-  .splash .splash-halo {
-    animation: none;
-  }
-  .splash.playing::before,
-  .splash.playing .splash-version {
-    animation: none;
-    opacity: 1;
-  }
-  .splash :is(.splash-paint, .splash-ground, .splash-pals img, .splash-lumi, .splash-studio) {
-    opacity: 1;
-  }
-  .splash .splash-wash {
-    opacity: 0.38;
-  }
-  .splash .splash-ink {
-    stroke-dashoffset: 0;
   }
 }
-[data-calm='on'] .splash :is(.splash-wash, .splash-ink, .splash-paint, .splash-crayon, .splash-ground, .splash-pals img, .splash-lumi, .splash-halo, .splash-studio) {
+[data-calm='on'] .splash-drop,
+[data-calm='on'] .splash-ring {
+  display: none !important;
+}
+[data-calm='on'] :is(.splash-pal, .splash-title span, .splash-loading p) {
   animation: none;
-}
-[data-calm='on'] .splash.playing .splash-lumi {
-  transform: none;
-}
-[data-calm='on'] .splash.playing .splash-halo {
-  opacity: 0;
-}
-[data-calm='on'] .splash.playing::before,
-[data-calm='on'] .splash.playing .splash-version {
-  animation: none;
-  opacity: 1;
-}
-[data-calm='on'] .splash :is(.splash-paint, .splash-ground, .splash-pals img, .splash-lumi, .splash-studio) {
-  opacity: 1;
-}
-[data-calm='on'] .splash .splash-wash {
-  opacity: 0.38;
-}
-[data-calm='on'] .splash .splash-ink {
-  stroke-dashoffset: 0;
 }
