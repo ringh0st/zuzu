@@ -15,6 +15,7 @@
  * - stars: a magic wand: a trail of little stars in the color, lighter shades and gold, each turned its own way
  * - eraser: takes everything off down to the paper (or the background picture under it)
  */
+import { drawWet } from './wetPaint.js';
 export const BRUSHES = ['pen', 'pencil', 'marker', 'crayon', 'paint', 'rainbow', 'glitter', 'glow', 'stars', 'eraser'];
 
 /** The brushes as the tray groups them: everyday ones, magic ones, then the eraser (the bucket joins it there). */
@@ -143,7 +144,9 @@ function starTrail(context, p, scale, c, w) {
  * Draws one brush line (not the crayon or pencil with pressure: sketches.js draws those). `from` is the point
  * index to start at for brushes drawn bit by bit; layered brushes always draw the whole line.
  */
-export function drawBrush(context, { b, c, w, p }, scale, from = 0, paint = (_, color) => color) {
+export function drawBrush(context, { b, c, w, p, v, k }, scale, from = 0, paint = (_, color) => color) {
+  // Wet paint (lines painted since 1.7) is drawn from the colors mixed while it was painted.
+  if (b === 'paint' && v) return drawWet(context, { c, w, p }, k, scale, paint);
   context.save();
   context.lineCap = 'round';
   context.lineJoin = 'round';

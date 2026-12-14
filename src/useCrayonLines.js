@@ -3,6 +3,7 @@ import { SIZES, SKETCH_W, drawStroke, pressureOf } from './sketches.js';
 import { crayonRub } from './audio.js';
 import { crayonPaint } from './crayonTexture.js';
 import { brushWidth, isLayered } from './brushes.js';
+import { bakeWet, paintNewDabs, startWet } from './wetPaint.js';
 
 /**
  * Drawing waxy crayon lines on a canvas that covers a sheet (the blank sheet, or the paint layer over a big-book
@@ -121,13 +122,16 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, brush =
     if (isMirrored) stroke.m = 1;
     // A brush drawn in layers is redrawn whole on each move, over a copy of the sheet as it was before the line.
     let before = null;
-    if (isLayered(brush)) {
+    if (isLayered(brush) && brush !== 'paint') {
       before = document.createElement('canvas');
       before.width = canvas.current.width;
       before.height = canvas.current.height;
       before.getContext('2d').drawImage(canvas.current, 0, 0);
     }
-    line.current = { id: event.pointerId, stroke, before, at: performance.now() };
+    // Wet paint picks up the colors already on the sheet, so it starts from a small copy of it, and then only its
+    // new dabs are drawn as the finger moves.
+    const wet = brush === 'paint' ? startWet(stroke, canvas.current, geometry.current) : null;
+    line.current = { id: event.pointerId, stroke, before, wet, at: performance.now() };
     crayonRub.start();
     crayonRub.speed(0.3);
     if (before) drawWhole(line.current);
@@ -149,6 +153,10 @@ export function useCrayonLines({ holder, surface = holder, canvas, size, brush =
     const now = performance.now();
     crayonRub.speed(far / Math.max(8, now - d.at));
     d.at = now;
+    if (d.wet) {
+      bakeWet(d.stroke, d.wet);
+      return paintNewDabs(canvas.current.getContext('2d'), d.stroke, geometry.current.width / SKETCH_W, crayonPaint, d.wet);
+    }
     if (d.before) drawWhole(d);
     else drawStroke(canvas.current.getContext('2d'), d.stroke, geometry.current.width / SKETCH_W, p.length - 2, crayonPaint);
   };

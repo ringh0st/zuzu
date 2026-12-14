@@ -82,9 +82,9 @@ export const pressureOf = (event) => (event.pointerType === 'pen' && event.press
  */
 export function drawStroke(context, mark, scale, from = 0, paint = (_, color) => color) {
   const { b, c, w, p, q, m } = mark;
-  if (m) drawStroke(context, { b, c, w, q, p: p.map((v, i) => (i % 2 ? v : SKETCH_W - v)) }, scale, from, paint);
+  if (m) drawStroke(context, { b, c, w, q, v: mark.v, k: mark.k2, p: p.map((v, i) => (i % 2 ? v : SKETCH_W - v)) }, scale, from, paint);
   // The crayon and the pencil are drawn here (with an Apple Pencil's pressure); every other brush in brushes.js.
-  if (b && b !== 'pencil') return drawBrush(context, { b, c, w, p }, scale, from, paint);
+  if (b && b !== 'pencil') return drawBrush(context, { b, c, w, p, v: mark.v, k: mark.k }, scale, from, paint);
   context.lineCap = 'round';
   context.lineJoin = 'round';
   if (b) return pass(context, mark, scale, from, paint(context, c, b), 1);
