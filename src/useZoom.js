@@ -1,11 +1,9 @@
 import { useRef, useState } from 'react';
 
 export const MAX_ZOOM = 4;
-const STEP = 1.6;
 
 /**
- * Looking closer at a big-book page. Two fingers pinch to zoom and slide to move around; the + and − buttons zoom
- * around the middle. One finger always keeps coloring, so a second finger landing takes over and `onTakeOver`
+ * Looking closer at a big-book page. Two fingers pinch to zoom and slide to move around; a small button goes back to the whole page. One finger always keeps coloring, so a second finger landing takes over and `onTakeOver`
  * drops what the first one started (a part it already colored stays colored). The view never leaves the sheet: at 1 it is the whole page, and zoomed in, the
  * page always fills the frame. Returns the frame's handlers, the stage's style and the zoom.
  */
@@ -23,18 +21,6 @@ export function useZoom({ onTakeOver }) {
     if (!box || zoom === 1) return { z: 1, x: 0, y: 0 };
     return { z: zoom, x: Math.min(0, Math.max(box.width * (1 - zoom), x)), y: Math.min(0, Math.max(box.height * (1 - zoom), y)) };
   };
-  /** Zoom to `z`, keeping the point (fx, fy) of the frame where it is. */
-  const zoomAround = (z, fx, fy, from = viewRef.current) => {
-    const zoom = Math.min(MAX_ZOOM, Math.max(1, z));
-    const px = (fx - from.x) / from.z;
-    const py = (fy - from.y) / from.z;
-    setView(fitted({ z: zoom, x: fx - px * zoom, y: fy - py * zoom }));
-  };
-  const zoomBy = (factor) => {
-    const box = frame.current.getBoundingClientRect();
-    zoomAround(viewRef.current.z * factor, box.width / 2, box.height / 2);
-  };
-
   const local = (event) => {
     const box = frame.current.getBoundingClientRect();
     return [event.clientX - box.left, event.clientY - box.top];
@@ -76,8 +62,7 @@ export function useZoom({ onTakeOver }) {
     frame,
     zoom: view.z,
     zoomOf: () => viewRef.current.z,
-    zoomIn: () => zoomBy(STEP),
-    zoomOut: () => zoomBy(1 / STEP),
+    reset: () => setView({ z: 1, x: 0, y: 0 }),
     frameHandlers: {
       onPointerDownCapture,
       onPointerMoveCapture,

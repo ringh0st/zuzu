@@ -45,6 +45,19 @@ const assert = (ok, what) => {
     await p.mouse.click(bb.x + bb.width * fx, bb.y + bb.height * fy);
   };
 
+  // Two fingers pinching apart in the middle of the sheet (real touch events).
+  const pinch = async () => {
+    const box = await p.locator('.zoom-frame').first().boundingBox();
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const cdp = await p.context().newCDPSession(p);
+    const at = (d) => [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(20) });
+    for (let d = 30; d <= 120; d += 15) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(d) });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await p.waitForTimeout(400);
+  };
+
   // 0. Home: four big places
   for (const name of [/^Draw/, /^Color/, /^Create/, /^My Gallery/]) assert(await p.getByRole('button', { name }).first().isVisible(), `home shows ${name}`);
 
@@ -137,10 +150,9 @@ const assert = (ok, what) => {
   assert((await paintPixels()) > 1000, 'big page: the paint survives the screen changing size');
   await p.setViewportSize({ width: 390, height: 664 });
   await p.waitForTimeout(300);
-  // Looking closer: zoom in and out with the magnifiers.
-  await p.getByRole('button', { name: 'Look closer' }).tap();
-  await p.waitForTimeout(400);
-  assert((await p.locator('.zoom-frame.zoomed').count()) === 1, 'big page: the magnifier zooms in');
+  // Looking closer: two fingers pinch apart to zoom in, the small button goes back to the whole page.
+  await pinch();
+  assert((await p.locator('.zoom-frame.zoomed').count()) === 1, 'big page: a pinch zooms in');
   await p.getByRole('button', { name: 'See the whole page' }).tap();
   await p.waitForTimeout(400);
   assert((await p.locator('.zoom-frame.zoomed').count()) === 0, 'big page: ...and back out');

@@ -1004,6 +1004,16 @@ button {
 .zoom-btn:disabled {
   opacity: 0.4;
 }
+/* Zoomed in by pinching: one small button back to the whole page. */
+.zoom-btn.zoom-reset {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  padding: 7px;
+}
 .zoom-btn svg {
   display: block;
   width: 100%;
@@ -2292,7 +2302,7 @@ button {
   }
 }
 
-/* Little hands' tray: five big tools and eight big colors, spread out so a stray finger finds the right one. */
+/* Little hands' tray: six big tools and eight big colors, spread out so a stray finger finds the right one. */
 .studio-tray.little {
   --swatch: 42px;
   gap: var(--space-3);
@@ -2302,6 +2312,7 @@ button {
   gap: var(--space-2);
 }
 .studio-tray.little .tool-btn {
+  flex: 0 1 66px;
   width: 66px;
   --tool-h: 104px;
 }
@@ -2315,6 +2326,10 @@ button {
 @media (max-width: 440px) {
   .studio-tray.little {
     --swatch: min(42px, (100vw - 72px) / 8);
+  }
+  /* Six tools on a phone: no gaps between them, so each stays at least 56px wide (the pictures leave room). */
+  .studio-tray.little .tool-row {
+    gap: 0;
   }
 }
 .studio-tray.little .tray-tab {
