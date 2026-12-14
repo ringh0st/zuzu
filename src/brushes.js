@@ -29,7 +29,7 @@ export const BRUSH_GROUPS = [
  * Little hands (2 to 4, the default until a grown-up turns on more tools): only the brushes that show something
  * big and happy at once, always thick. The bucket joins them in the tray.
  */
-export const LITTLE_BRUSHES = ['crayon', 'rainbow', 'stars', 'eraser'];
+export const LITTLE_BRUSHES = ['crayon', 'paint', 'rainbow', 'stars', 'eraser'];
 export const LITTLE_SIZE = 2;
 
 /**

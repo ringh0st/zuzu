@@ -118,7 +118,9 @@ export default function App() {
   const [isCleaning, setIsCleaning] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false); // the wall's pictures show a ✗ to take one off
   const [toRemove, setToRemove] = useState(null); // the picture asked about
-  const [gate, setGate] = useState(null); // what the grown-ups question is for: 'share' | 'settings'
+  // The grown-ups question before a picture leaves the app (Apple's rule for kids' apps); Settings opens without it
+  // (owner: not needed there).
+  const [gate, setGate] = useState(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
   // Lumi on the sheet: an idea ({ kind: 'idea', index }) or a lesson ({ kind: 'lesson', id, step }), for one drawing,
@@ -468,10 +470,8 @@ export default function App() {
   const hasMarks = page ? Boolean(Object.keys(book.colors[page.id] ?? {}).length || pagePaint.length) : Boolean(sketch?.strokes.length);
   const share = () => (page ? savePicture(svgRef.current, page.name, pagePaint) : savePicture(canvasRef.current, '', null, sketch?.scene));
   const passGate = () => {
-    const what = gate;
     setGate(null);
-    if (what === 'share') share();
-    else setIsSettingsOpen(true);
+    share();
   };
   const changeSetting = (key, on) => {
     sfx.pick(on ? 6 : 2);
@@ -550,7 +550,7 @@ export default function App() {
           {view.name !== 'home' && <BackButton to={backTo} isBeckoning={Boolean(page && celebrate)} onClick={goBack} />}</div>
         <div className="bar-side">
           {view.name === 'home' && (
-            <button className="icon-btn" onClick={() => setGate('settings')} aria-label="Settings, for grown-ups" title="Settings">
+            <button className="icon-btn" onClick={() => setIsSettingsOpen(true)} aria-label="Settings, for grown-ups" title="Settings">
               <Glyph d={ICONS.gear} />
             </button>
           )}
