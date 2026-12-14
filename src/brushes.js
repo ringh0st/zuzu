@@ -34,9 +34,9 @@ export const LITTLE_SIZE = 2;
 
 /**
  * How wide each brush is for a chosen crayon width: each its own, like the real things (owner: "all the tools
- * have almost the same thickness"), from the pen's hairline to the fat paintbrush.
+ * have almost the same thickness"), from the pen's hairline to the fat magic stars and eraser.
  */
-const WIDTH = { pen: 0.14, pencil: 0.3, marker: 0.72, crayon: 1, paint: 1.4, rainbow: 1.25, glitter: 0.85, glow: 0.6, stars: 1.5, eraser: 1.5 };
+const WIDTH = { pen: 0.14, pencil: 0.3, marker: 0.72, crayon: 1, paint: 0.85, rainbow: 1.25, glitter: 0.85, glow: 0.6, stars: 1.5, eraser: 1.5 };
 export const brushWidth = (brush, w) => Math.max(2, Math.round(w * (WIDTH[brush] ?? 1)));
 
 /** Brushes drawn in layers (a halo under a core, streaks over paint): a line being drawn is redrawn whole each time. */
