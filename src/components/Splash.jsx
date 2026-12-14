@@ -4,16 +4,12 @@ import Lumi from "./Lumi.jsx";
 import { stickerUrl } from "../stamps.js";
 import { paintBlob } from "../paint.js";
 import { APP_VERSION } from "../appInfo.js";
+import { SPLASH_LETTERS } from "../splashLetters.js";
 
-const SPLASH_MS = 6000;
+const SPLASH_MS = 6800;
 const FADE_MS = 700;
-/** Each letter of the name: its paint, and where it stands in the title (a 300 × 130 box). */
-const LETTERS = [
-  { letter: "Z", color: "#ef7a6a", x: 20 },
-  { letter: "u", color: "#f3b04a", x: 88 },
-  { letter: "z", color: "#6fbf95", x: 157 },
-  { letter: "u", color: "#ee8fb6", x: 218 },
-];
+/** Where each letter starts in the title (a 300 × 130 box), for the paint drop behind it. */
+const LETTER_X = [20, 88, 157, 218];
 const PALS = ["mochi", "waffles", "maple"];
 
 /**
@@ -36,7 +32,7 @@ export default function Splash({ onDone }) {
     const fallback = setTimeout(start, 1600);
     const loaded = new Promise((done) => (document.readyState === "complete" ? done() : window.addEventListener("load", done, { once: true })));
     const pictures = [...(ref.current?.querySelectorAll("img") ?? [])].map((img) => img.decode().catch(() => {}));
-    const fonts = document.fonts?.load("700 100px Fredoka").catch(() => {});
+    const fonts = document.fonts?.load("600 17px Fredoka").catch(() => {});
     Promise.all([loaded, fonts, ...pictures])
       .then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 150)))))
       .then(start);
@@ -75,34 +71,28 @@ export default function Splash({ onDone }) {
       aria-label={`Zuzu, a Rinimini Games production. Version ${APP_VERSION}. Tap to skip.`}
     >
       <div className="splash-stage" aria-hidden="true">
-        {LETTERS.map(({ color, x }, i) => (
+        {SPLASH_LETTERS.map(({ color }, i) => (
           <span
             key={i}
             className="splash-wash"
-            style={{ backgroundImage: paintBlob(color), "--i": i, "--x": x / 3 }}
+            style={{ backgroundImage: paintBlob(color), "--i": i, "--x": LETTER_X[i] / 3 }}
           />
         ))}
         {/* Each letter's paint is its own layer, so fading it in never repaints it (smooth on an iPhone); the ink
-            is a plain line drawn by its dash. No live filters on anything that moves. */}
-        {LETTERS.map(({ letter, color, x }, i) => (
+            is a plain line drawn by its dash, and the crayon's tip follows it. No live filters on anything that moves. */}
+        {SPLASH_LETTERS.map(({ color, d }, i) => (
           <svg key={i} className="splash-title splash-paint" viewBox="0 0 300 130" style={{ "--i": i }}>
-            <text x={x + 3} y="108" fill={color} stroke={color} strokeWidth="5" strokeLinejoin="round" opacity=".35">
-              {letter}
-            </text>
-            <text x={x + 3} y="107" fill={color}>
-              {letter}
-            </text>
+            <path d={d} transform="translate(3 4)" fill={color} stroke={color} strokeWidth="5" strokeLinejoin="round" opacity=".35" />
+            <path d={d} transform="translate(3 3)" fill={color} />
           </svg>
         ))}
         <svg className="splash-title" viewBox="0 0 300 130">
-          {LETTERS.map(({ letter, x }, i) => (
-            <text key={i} className="splash-ink" x={x} y="104" style={{ "--i": i }}>
-              {letter}
-            </text>
+          {SPLASH_LETTERS.map(({ d, length }, i) => (
+            <path key={i} className="splash-ink" d={d} style={{ "--i": i, "--len": length }} />
           ))}
         </svg>
-        {LETTERS.map(({ color }, i) => (
-          <span key={i} className="splash-crayon" style={{ "--i": i, "--x": LETTERS[i].x / 3 }}>
+        {SPLASH_LETTERS.map(({ color }, i) => (
+          <span key={i} className={`splash-crayon c${i}`} style={{ "--i": i }}>
             <span className="splash-crayon-tilt">
               <BrushIcon brush="crayon" color={color} />
             </span>
