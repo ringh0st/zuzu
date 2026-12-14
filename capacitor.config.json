@@ -4,7 +4,7 @@
   "webDir": "dist",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#D9A66B",
+    "backgroundColor": "#F8F0E1",
     "scheme": "MyPals"
   }
 }
