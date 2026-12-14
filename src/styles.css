@@ -3872,7 +3872,6 @@ body,
   width: 27cqw;
   aspect-ratio: 1;
   background: center / 100% 100% no-repeat;
-  mix-blend-mode: multiply;
   opacity: 0;
 }
 .splash-wash:nth-child(even) {
@@ -3907,13 +3906,20 @@ body,
 .splash-paint {
   opacity: 0;
 }
+/* Everything that moves is its own layer, moved and faded only (no repaints while it plays). */
+.splash :is(.splash-wash, .splash-paint, .splash-crayon, .splash-ground, .splash-pals img, .splash-lumi, .splash-studio) {
+  will-change: transform, opacity;
+}
 .splash-crayon {
   left: calc(var(--x) * 1cqw - 3cqw);
   top: 17cqw;
   width: 10cqw;
   opacity: 0;
+}
+.splash-crayon-tilt {
+  display: block;
   transform-origin: 50% 0;
-  rotate: 150deg;
+  transform: rotate(150deg);
 }
 .splash-crayon .brush-icon {
   display: block;
@@ -4033,28 +4039,28 @@ body,
 @keyframes splashWrite {
   0% {
     opacity: 0;
-    translate: 4cqw -6cqw;
+    transform: translate(4cqw, -6cqw);
   }
   12% {
     opacity: 1;
-    translate: 0 0;
+    transform: translate(0, 0);
   }
   32% {
-    translate: 15cqw 6cqw;
+    transform: translate(15cqw, 6cqw);
   }
   52% {
-    translate: 3cqw 14cqw;
+    transform: translate(3cqw, 14cqw);
   }
   72% {
-    translate: 16cqw 21cqw;
+    transform: translate(16cqw, 21cqw);
   }
   86% {
     opacity: 1;
-    translate: 6cqw 27cqw;
+    transform: translate(6cqw, 27cqw);
   }
   100% {
     opacity: 0;
-    translate: 14cqw 18cqw;
+    transform: translate(14cqw, 18cqw);
   }
 }
 @keyframes splashPop {

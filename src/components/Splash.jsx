@@ -27,12 +27,19 @@ export default function Splash({ onDone }) {
   const [isReady, setIsReady] = useState(false);
   const ref = useRef(null);
 
-  // The title is drawn in Fredoka: wait for it (a moment at most), so the letters aren't drawn in another font first.
+  // Start only once the app has loaded and drawn what's under it (fonts, the Pals' pictures, Home), so nothing else
+  // is busy while it plays: started with the page still loading, it stuttered on an iPhone. It waits 1.6 s at most,
+  // on plain paper like the launch picture.
   useEffect(() => {
     let isOn = true;
     const start = () => isOn && setIsReady(true);
-    const fallback = setTimeout(start, 700);
-    document.fonts?.load("700 100px Fredoka").then(start, start);
+    const fallback = setTimeout(start, 1600);
+    const loaded = new Promise((done) => (document.readyState === "complete" ? done() : window.addEventListener("load", done, { once: true })));
+    const pictures = [...(ref.current?.querySelectorAll("img") ?? [])].map((img) => img.decode().catch(() => {}));
+    const fonts = document.fonts?.load("700 100px Fredoka").catch(() => {});
+    Promise.all([loaded, fonts, ...pictures])
+      .then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 150)))))
+      .then(start);
     ref.current?.focus({ preventScroll: true });
     return () => {
       isOn = false;
@@ -75,42 +82,35 @@ export default function Splash({ onDone }) {
             style={{ backgroundImage: paintBlob(color), "--i": i, "--x": x / 3 }}
           />
         ))}
+        {/* Each letter's paint is its own layer, so fading it in never repaints it (smooth on an iPhone); the ink
+            is a plain line drawn by its dash. No live filters on anything that moves. */}
+        {LETTERS.map(({ letter, color, x }, i) => (
+          <svg key={i} className="splash-title splash-paint" viewBox="0 0 300 130" style={{ "--i": i }}>
+            <text x={x + 3} y="108" fill={color} stroke={color} strokeWidth="5" strokeLinejoin="round" opacity=".35">
+              {letter}
+            </text>
+            <text x={x + 3} y="107" fill={color}>
+              {letter}
+            </text>
+          </svg>
+        ))}
         <svg className="splash-title" viewBox="0 0 300 130">
-          <defs>
-            <filter id="splash-wet" x="-10%" y="-10%" width="120%" height="120%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="7" result="noise" />
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" result="wobbly" />
-              <feMorphology in="wobbly" operator="erode" radius="2" result="inner" />
-              <feComposite in="wobbly" in2="inner" operator="out" result="rim" />
-              <feColorMatrix in="rim" type="matrix" values=".78 0 0 0 0  0 .78 0 0 0  0 0 .78 0 0  0 0 0 .8 0" result="pooled" />
-              <feMerge>
-                <feMergeNode in="wobbly" />
-                <feMergeNode in="pooled" />
-              </feMerge>
-            </filter>
-            <filter id="splash-hand" x="-5%" y="-5%" width="110%" height="110%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="noise" />
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-          </defs>
-          {LETTERS.map(({ letter, color, x }, i) => (
-            <g key={i} style={{ "--i": i }}>
-              <text className="splash-paint" x={x + 3} y="108" fill={color} filter="url(#splash-wet)">
-                {letter}
-              </text>
-              <text className="splash-ink" x={x} y="104" filter="url(#splash-hand)">
-                {letter}
-              </text>
-            </g>
+          {LETTERS.map(({ letter, x }, i) => (
+            <text key={i} className="splash-ink" x={x} y="104" style={{ "--i": i }}>
+              {letter}
+            </text>
           ))}
         </svg>
         {LETTERS.map(({ color }, i) => (
           <span key={i} className="splash-crayon" style={{ "--i": i, "--x": LETTERS[i].x / 3 }}>
-            <BrushIcon brush="crayon" color={color} />
+            <span className="splash-crayon-tilt">
+              <BrushIcon brush="crayon" color={color} />
+            </span>
           </span>
         ))}
         <svg className="splash-ground" viewBox="0 0 300 50" preserveAspectRatio="none">
-          <path d="M8 42C40 14 100 8 150 10S262 16 292 42Z" fill="#cfe3b4" filter="url(#splash-wet)" />
+          <path d="M8 42C40 14 100 8 150 10S262 16 292 42Z" fill="#cfe3b4" />
+          <path d="M8 42C40 14 100 8 150 10S262 16 292 42" fill="none" stroke="#b5d39a" strokeWidth="3" strokeLinecap="round" />
           <path d="M60 30c4-8 6-8 8 0M120 22c3-7 5-7 7 0M200 24c3-7 5-7 7 0M240 32c4-8 6-8 8 0" fill="none" stroke="#7fae6a" strokeWidth="2" strokeLinecap="round" />
         </svg>
         <div className="splash-pals">
