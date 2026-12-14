@@ -2327,6 +2327,10 @@ button {
   .studio-tray.little {
     --swatch: min(42px, (100vw - 72px) / 8);
   }
+  /* With the paintbrush's size button beside them, the eight colors make room for it. */
+  .studio-tray.little .color-row:has(.size-btn) {
+    --swatch: min(40px, (100vw - 130px) / 8);
+  }
   /* Six tools on a phone: no gaps between them, so each stays at least 56px wide (the pictures leave room). */
   .studio-tray.little .tool-row {
     gap: 0;

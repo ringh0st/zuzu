@@ -228,13 +228,14 @@ export default function DrawTray({
       )}
       {showsColors && (
         <div className="color-row">
-          {isBrush && tool.kind === "draw" && !isLittle && (
-            // One button for the size: each tap makes the line thicker, then thin again (the dot shows it).
+          {isBrush && tool.kind === "draw" && (!isLittle || tool.brush === "paint") && (
+            // One button for the size: each tap makes the line thicker, then thin again (the dot shows it). Little
+            // hands have it only for the paintbrush.
             <button
               className="size-btn"
               aria-label={`Brush size: ${SIZE_NAMES[tool.size]}`}
               onClick={() =>
-                onTool({ ...tool, size: (tool.size + 1) % SIZES.length })
+                onTool({ ...tool, size: (tool.size + 1) % SIZES.length, paintSize: (tool.size + 1) % SIZES.length })
               }
             >
               <span

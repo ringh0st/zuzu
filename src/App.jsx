@@ -70,10 +70,13 @@ const ICONS = {
   keep: 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM12 15.5s-4-2.4-4-5a2 2 0 0 1 4-.8 2 2 0 0 1 4 .8c0 2.6-4 5-4 5z',
 };
 const LITTLE_TABS = ['brushes', 'pals', 'stickers', 'scenes', 'ideas'];
-/** The tool as little hands have it: one of their brushes, thick, on one of their tabs, no mirror. */
+/**
+ * The tool as little hands have it: one of their brushes, thick (only the paintbrush's thickness can be changed,
+ * owner's ask), on one of their tabs, no mirror.
+ */
 const littleTool = (tool) => ({
   ...tool,
-  size: LITTLE_SIZE,
+  size: tool.brush === 'paint' && tool.kind === 'draw' ? (tool.paintSize ?? 1) : LITTLE_SIZE,
   mirror: false,
   brush: LITTLE_BRUSHES.includes(tool.brush) ? tool.brush : 'crayon',
   ...(LITTLE_TABS.includes(tool.tab) ? {} : { tab: 'brushes', kind: tool.kind === 'bucket' ? 'bucket' : 'draw' }),
