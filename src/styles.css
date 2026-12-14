@@ -3182,6 +3182,15 @@ body,
   transform: scale(1.12);
   box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--ink);
 }
+/* The row scrolls sideways, which also clips it above and below: give the chosen color's ring room so it shows whole
+   (it was cut off at the top and bottom), without making the tray taller. */
+.swatches {
+  padding: 10px 10px;
+  margin-block: -5px;
+}
+.swatch.on {
+  margin-inline: 4px;
+}
 
 /* Segmented tabs (Create's tabs, the Gallery's walls): painted keys in a row, the chosen one washed green. */
 :is(.tray-tabs, .wall-tabs) {
