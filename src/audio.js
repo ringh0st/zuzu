@@ -136,6 +136,11 @@ export const sfx = {
     hiss({ length: seconds * 0.8, from: 5200, q: 3, gain: 0.025, attack: 0.05, tremolo: 23 });
     tone({ freq: noteOf(index), length: 1.1, gain: 0.07 });
   },
+  /** Pressing any button: a soft wooden click, like a toy's key. */
+  press() {
+    hiss({ length: 0.035, from: 2400, q: 2, gain: 0.05, attack: 0.002 });
+    tone({ freq: 1046, length: 0.09, gain: 0.035, bright: 0.5 });
+  },
   /** A tap that found nothing to color (outside the drawing): a tiny soft tap on paper. */
   tap() {
     hiss({ length: 0.06, from: 900, q: 1.5, gain: 0.06, attack: 0.005 });

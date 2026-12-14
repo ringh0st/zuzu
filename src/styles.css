@@ -3655,6 +3655,9 @@ body,
   --b-main: #58ac82;
   --b-main-edge: #3b8a62;
   --b-radius: 8px;
+  /* A soft lift under every button that goes when it's pressed (a soft blur, not a solid edge: owner). */
+  --b-lift: 0 3px 8px rgb(90 60 30 / 0.18), 0 1px 2px rgb(90 60 30 / 0.12);
+  --b-lift-pressed: 0 1px 2px rgb(90 60 30 / 0.16);
 }
 /* At night the buttons stay light, like in the day (owner), so they stand out on the dark desk. */
 [data-theme='night'] {
@@ -3687,7 +3690,7 @@ body,
   border: 2px solid var(--b-edge);
   border-radius: var(--b-radius);
   background: var(--b-face);
-  box-shadow: none;
+  box-shadow: var(--b-lift);
   color: var(--b-ink);
   -webkit-text-fill-color: currentColor;
   filter: none;
@@ -3710,7 +3713,7 @@ body,
 .scene-btn.on {
   border: 2px solid var(--b-on-edge);
   background: var(--b-on);
-  box-shadow: none;
+  box-shadow: var(--b-lift);
   color: var(--b-on-ink);
 }
 .stamp.on,
@@ -3721,13 +3724,13 @@ body,
 :is(.icon-btn.keep, .round.yes, .scroll-arrow.down, .studio-tray .idea-row .tool-btn.keep) {
   border-color: var(--b-main-edge);
   background: var(--b-main);
-  box-shadow: none;
+  box-shadow: var(--b-lift);
   color: #fff;
 }
 .studio-tray .idea-row .idea-btn {
   background: var(--b-on);
   border-color: var(--b-on-edge);
-  box-shadow: none;
+  box-shadow: var(--b-lift);
 }
 @media (hover: hover) {
   :is(
@@ -3766,8 +3769,8 @@ body,
     .wall-tab,
     .tool-rack button,
     .studio-tray .idea-row .tool-btn
-  ):active:not(:disabled) {
-  transform: scale(0.94);
+  ):is(:active, .pressed):not(:disabled) {
+  box-shadow: var(--b-lift-pressed);
 }
 :is(.icon-btn, .back-btn, .round, .undo, .size-btn, .more-btn, .zoom-btn, .tool-rack button, .studio-tray .idea-row .tool-btn):disabled,
 :is(.icon-btn.keep, .studio-tray .idea-row .tool-btn.keep):disabled {
@@ -4081,4 +4084,42 @@ body,
 }
 [data-calm='on'] :is(.splash-pal, .splash-title span, .splash-loading p) {
   animation: none;
+}
+
+/* A drawing's small picture is painted just after its screen shows, and fades in. */
+.sketch-thumb {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.sketch-thumb.ready {
+  opacity: 1;
+}
+
+/* Pressing (pressFeel.js): every button sinks in the moment a finger lands on it and springs back with a little
+   bounce when it lets go (owner: "it should feel like I'm clicking on a button"). `scale` is its own property, so it
+   adds to a button's own movement (a chosen tool rising, a chosen color growing) instead of replacing it. */
+:is(button, [role='button'], [role='radio'], [role='tab'], [role='switch']).pressed:not(:disabled) {
+  scale: 0.9;
+}
+:is(button, [role='button'], [role='radio'], [role='tab'], [role='switch']).released {
+  animation: button-pop 0.34s cubic-bezier(0.3, 0, 0.3, 1);
+}
+@keyframes button-pop {
+  0% {
+    scale: 0.9;
+  }
+  45% {
+    scale: 1.06;
+  }
+  75% {
+    scale: 0.98;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(button, [role='button'], [role='radio'], [role='tab'], [role='switch']).released {
+    animation: none;
+  }
 }

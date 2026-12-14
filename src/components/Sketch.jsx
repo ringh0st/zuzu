@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { rememberPicture } from '../sketchPictures.js';
 import { drawStrokes, stepsOf } from '../sketches.js';
 import { PAL_SIZE, STAMP_SIZE, drawStamp, loadStickerImages, palAt, shapeOf } from '../stamps.js';
 import { drawFill } from '../fillMarks.js';
@@ -28,6 +29,16 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
   const carried = useRef(null); // { index (-1 for a new one), mark }
   const strokesRef = useRef(sketch.strokes);
   strokesRef.current = sketch.strokes;
+  const sketchRef = useRef(sketch);
+  sketchRef.current = sketch;
+  // Leaving the sheet: its finished picture becomes the drawing's small picture for Home and the walls (a layout
+  // cleanup, so the canvases are still there; not during a replay, when it isn't all drawn yet).
+  useLayoutEffect(
+    () => () => {
+      if (!replay.current) rememberPicture(sketchRef.current, sceneCanvas.current, canvasRef.current);
+    },
+    [], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   const endReplay = () => {
     if (!replay.current) return;

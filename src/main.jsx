@@ -4,9 +4,11 @@ import './styles.css';
 import App from './App.jsx';
 import { applyTheme, currentTheme } from './theme.js';
 import { installPaint } from './paint.js';
+import { installPressFeel } from './pressFeel.js';
 
 applyTheme(currentTheme());
 installPaint();
+installPressFeel();
 import { startAutoUpdate } from './lib/autoUpdate.js';
 import { isNativeApp } from './lib/platform.js';
 
