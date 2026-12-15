@@ -29,6 +29,9 @@ export function installPressFeel() {
     (e) => {
       const button = e.target instanceof Element ? e.target.closest(PRESSABLE) : null;
       if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
+      // A picture's parts are buttons for screen readers, but they must stay put under the finger: shrinking one
+      // before the tap is read made the tap find a neighbor near the edges of a page.
+      if (button instanceof SVGElement) return;
       held = button;
       button.classList.add('pressed');
       sfx.press();

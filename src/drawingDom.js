@@ -32,7 +32,15 @@ function glitterIn(svg) {
   return 'url(#glitter-fill)';
 }
 const shown = (svg, color) => (color === GLITTER ? glitterIn(svg) : color);
-const paintColor = (el, color) => el.setAttribute(el.dataset.kind === 'stroke' ? 'stroke' : 'fill', shown(el.ownerSVGElement, color));
+/** Sets a part's color; a Picture Book part's soft shadow (`data-s`) shows only once it's colored. */
+const paintColor = (el, color) => {
+  const svg = el.ownerSVGElement;
+  el.setAttribute(el.dataset.kind === 'stroke' ? 'stroke' : 'fill', shown(svg, color));
+  for (const shade of svg.querySelectorAll(`[data-s="${el.dataset.r}"]`)) {
+    if (color === UNPAINTED) shade.setAttribute('visibility', 'hidden');
+    else shade.removeAttribute('visibility');
+  }
+};
 
 /** Shows the page's colors (white where nothing is painted yet). */
 export function applyColors(svg, colors = {}) {

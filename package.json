@@ -11,6 +11,8 @@
     "lint": "oxlint src scripts",
     "check": "node scripts/check.cjs",
     "pages": "node scripts/make-pages.mjs",
+    "pictures": "node scripts/pictures/trace.mjs",
+    "pictures:preview": "node scripts/pictures/preview.mjs",
     "ios": "vite build && cap sync ios"
   },
   "dependencies": {
@@ -27,6 +29,8 @@
     "@capacitor/cli": "^8.6.2",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.93.0",
+    "potrace": "^2.1.8",
+    "sharp": "^0.35.6",
     "vite": "^8.3.8"
   }
 }

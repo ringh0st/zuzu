@@ -18,5 +18,7 @@ export const PICTURE_PAGES = list.map((page) => ({
 /** A page's drawing in its own colors (for a book's cover). */
 export function coloredPicture(id) {
   const page = PICTURE_PAGES.find((p) => p.id === id);
-  return page.svg.replace(/data-r="(\d+)"/g, (all, n) => `${all} fill="${page.colors[Number(n)]}"`);
+  return page.svg
+    .replace(/data-r="(\d+)"/g, (all, n) => `${all} fill="${page.colors[Number(n)]}"`)
+    .replace(/(data-s="\d+") visibility="hidden"/g, '$1');
 }
