@@ -1,10 +1,11 @@
 /**
  * Makes new coloring pages with OpenAI's image model, one picture per request (owner: ChatGPT put four pages into
- * one picture when asked for four). Each page gets its own animal and one fantasy touch, in the chibi kawaii style,
- * written to art/pictures/<id>.png with its <id>.json, ready for `npm run pictures`. The ids made are listed in
- * art/generated.txt. Needs OPENAI_API_KEY (run by the "Make pages" workflow, where it is a repository secret).
+ * one picture when asked for four). Wide scenes (to color with the phone sideways) in five themes, each with two or
+ * three creatures in the chibi kawaii style, written to art/pictures/<id>.png with its <id>.json ("wide": true),
+ * ready for `npm run pictures`. The ids made are listed in art/generated.txt. Needs OPENAI_API_KEY (run by the
+ * "Make pages" workflow, where it is a repository secret).
  *
- *   node scripts/pictures/generate.mjs --count 6 --age 3 --quality medium --model gpt-image-1
+ *   node scripts/pictures/generate.mjs --theme winter --count 10 --age 5 --quality medium --model gpt-image-1
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -13,82 +14,117 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const ART = join(root, 'art/pictures');
 
-const ANIMALS = [
-  'bunny', 'kitten', 'puppy', 'bear cub', 'fox', 'duckling', 'panda', 'piglet', 'frog', 'baby elephant', 'owl', 'penguin',
-  'hedgehog', 'lamb', 'baby dinosaur', 'baby unicorn', 'koala', 'turtle', 'hamster', 'baby whale', 'chick', 'otter',
-  'squirrel', 'mouse', 'lion cub', 'baby giraffe', 'seal pup', 'raccoon', 'baby dragon', 'snail',
-];
-const TOUCHES = [
-  'tiny fairy wings', 'a little crown', 'a star wand', 'sitting on a fluffy cloud', 'holding a big balloon',
-  'a rainbow behind it', 'riding a giant flower', 'sleeping on a crescent moon', 'next to a magic mushroom house',
-  'wearing a wizard hat', 'holding a big lollipop', 'floating in a bubble', 'wearing a superhero cape',
-  'with a shooting star', 'hugging a big heart', 'sitting in a teacup',
-];
+// Ten scenes for each theme, each with two or three creatures (owner: "10 winter, 10 summer, 10 home, 10 garden",
+// then "10 for the forest", "more than one creature in an image").
+const THEMES = {
+  winter: [
+    'a bunny and a penguin building a snowman with a carrot nose and a scarf',
+    'two bear cubs sledding down a snowy hill, with pine trees and snowflakes',
+    'a fox and a kitten ice skating on a frozen pond, with a little wooden cabin',
+    'a polar bear cub and a seal pup having a snowball fight next to an igloo',
+    'three mice drinking hot cocoa by a cozy fireplace, with a window showing falling snow',
+    'a reindeer calf and a bunny decorating a pine tree with stars and garlands in the snow',
+    'an owl and a squirrel in knitted hats making snow angels under the moon',
+    'a puppy and a panda pulling a sled loaded with presents through a snowy village',
+    'two penguins and a baby walrus fishing through a hole in the ice, with icebergs behind',
+    'a hedgehog and a mouse in a mitten-shaped house in the snow, with icicles and a lantern',
+  ],
+  summer: [
+    'a bunny, a kitten and a bear cub building a big sandcastle on the beach, with a parasol and the sea',
+    'a turtle and a crab splashing in the waves, with a palm tree and a smiling sun',
+    'a puppy and a piglet eating ice cream cones at a beach stand',
+    'two otters floating on a swim ring in a lake, with water lilies and a dragonfly',
+    'a fox and a duckling having a picnic with watermelon on a blanket, with trees and clouds',
+    'a lion cub and a baby giraffe flying a big kite on a sunny hill',
+    'a baby whale and a little fish playing in the sea, with a sailboat and seagulls',
+    'a hamster and a frog camping in a little tent by a campfire under the stars',
+    'a koala and a monkey on a big flower-shaped pool float, with sunglasses',
+    'a seal pup, a penguin and a crab at a sunny beach party with a ball and a bucket',
+  ],
+  home: [
+    'a kitten and a puppy baking cookies in a cozy kitchen with an oven and a rolling pin',
+    'two bunnies having a tea party at a little table, with a teapot and cupcakes',
+    'a bear cub and a mouse reading a big picture book on a soft armchair',
+    'a panda and a hamster in a bubble bath with a rubber duck and a towel',
+    'a fox and an owl building a blanket fort with pillows and fairy lights',
+    'three kittens playing with a ball of yarn on a rug, with a cat bed and a window',
+    'a piglet and a lamb painting pictures on easels in a playroom',
+    'a puppy and a bunny sleeping in a bunk bed, with a moon in the window and a teddy bear',
+    'a hedgehog and a squirrel watering houseplants on a windowsill, with a cat watching',
+    'a raccoon and a koala having a pancake breakfast at the kitchen table',
+  ],
+  garden: [
+    'a bunny and a hedgehog planting carrots in a vegetable garden, with a watering can',
+    'a ladybug, a snail and a bee having a party on a big sunflower',
+    'a kitten and a puppy chasing butterflies among tulips and a picket fence',
+    'two mice living in a teapot house in the garden, with flowers and a little door',
+    'a frog and a duckling at a little garden pond with lily pads and cattails',
+    'a squirrel and a bird at a bird house in an apple tree, with apples',
+    'a piglet and a lamb pushing a wheelbarrow full of pumpkins and flowers',
+    'a bear cub and a bunny on a swing hanging from a tree, with a garden behind',
+    'a hamster and a mouse picking strawberries, with big strawberry plants and a basket',
+    'a turtle and a snail racing on a garden path, with mushrooms and flowers cheering',
+  ],
+  forest: [
+    'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
+    'an owl and a squirrel in a cozy tree house with a round door and a ladder',
+    'a deer fawn and a bunny crossing a little bridge over a forest stream',
+    'a bear cub and a raccoon picking berries in the forest, with a basket',
+    'two mice living in a mushroom house in the forest, with a lantern and a path of stones',
+    'a badger and a mole digging in the forest ground, with roots, flowers and a little tunnel',
+    'a beaver and an otter building a dam in a forest river with logs',
+    'fireflies lighting up a night forest, with an owl and a fox looking up at the moon',
+    'a baby dragon and a unicorn foal in a magical forest with glowing flowers',
+    'a squirrel, a bird and a hedgehog sharing acorns around a big old oak tree',
+  ],
+};
 
-// The scenery and detail asked for, by the child's age.
+// How much detail, by the child's age.
 const AGES = {
-  3: {
-    who: 'a 3-year-old',
-    parts: `Made for tiny hands:
-- Only 4 to 8 big shapes in the whole picture.
-- Very thick, smooth black outlines, all the same thickness.
-- The animal is big and fills most of the page, in the center.
-Background: pure white, nothing behind the animal.`,
-  },
-  5: {
-    who: 'a 5-year-old',
-    parts: `Made for small hands:
-- 10 to 20 shapes in the whole picture.
-- Thick, smooth black outlines, all the same thickness.
-- The animal is big, in the center, with a small simple scene around it (a few flowers, clouds, a ground line).
-Background: pure white behind the scene.`,
-  },
-  7: {
-    who: 'a 7-year-old',
-    parts: `A full little scene:
-- 25 to 45 shapes in the whole picture, filling the page edge to edge.
-- Thick, smooth black outlines, all the same thickness.
-- The animal is big in the front and center; behind it a simple fantasy landscape (hills, trees, clouds, a little house).
-- The sky and ground are split into a few big shapes, never one huge empty area.`,
-  },
+  3: { who: 'a 3-year-old', shapes: '10 to 18 big shapes in the whole picture, the creatures big and in front' },
+  5: { who: 'a 5-year-old', shapes: '18 to 30 shapes in the whole picture' },
+  7: { who: 'a 7-year-old', shapes: '30 to 50 shapes in the whole picture' },
 };
 
 const option = (name, fallback) => {
   const at = process.argv.indexOf(`--${name}`);
   return at > 0 && process.argv[at + 1] ? process.argv[at + 1] : fallback;
 };
-const count = Math.min(20, Math.max(1, Number(option('count', 4)) || 4));
-const age = AGES[option('age', '3')] ?? AGES[3];
+const theme = option('theme', 'all');
+const themes = theme === 'all' ? Object.keys(THEMES) : [theme];
+if (!themes.every((t) => THEMES[t])) {
+  console.error(`theme must be one of: all, ${Object.keys(THEMES).join(', ')}`);
+  process.exit(1);
+}
+const perTheme = Math.min(10, Math.max(1, Number(option('count', 10)) || 10));
+const age = AGES[option('age', '5')] ?? AGES[5];
 const quality = option('quality', 'medium');
 const model = option('model', 'gpt-image-1');
 
-const pick = (list, used) => {
-  const fresh = list.filter((x) => !used.has(x));
-  const choice = (fresh.length ? fresh : list)[Math.floor(Math.random() * (fresh.length || list.length))];
-  used.add(choice);
-  return choice;
-};
+const promptFor = (scene) => `Create one children's coloring page for ${age.who}. Black and white line art only.
 
-const promptFor = (animal, touch) => `Create one children's coloring page for ${age.who}. Black and white line art only.
+Scene: ${scene}.
 
-Subject: a cute baby ${animal}, ${touch}.
+Style: chibi kawaii, extremely cute, happy and a little magical, like a fantasy picture book. Every creature has a huge round head (bigger than its body), big shiny eyes with one white sparkle, a small smile and rosy cheek circles drawn as outlines, and a tiny chubby body. Everything is round, soft and friendly: puffy clouds, round trees, chubby flowers. Things in the scene may have tiny happy faces.
 
-Style: chibi kawaii, extremely cute and happy, a little magical. A huge round head (bigger than the body), big shiny eyes with one white sparkle, a small smile, rosy cheek circles drawn as outlines. A tiny chubby body. Everything is round, soft and simple, like a sticker.
+Composition: a WIDE landscape picture that fills the whole page edge to edge. The creatures are big, in front, in the middle. Behind them a simple, clear background. The sky and ground are split into a few big shapes, never one huge empty area.
 
-${age.parts}
+Made for small hands:
+- ${age.shapes}.
+- Thick, smooth black outlines, all the same thickness.
 - Every shape is fully closed, with no gaps in the lines.
 - Every shape is big enough to color with a fingertip.
 
-Do NOT include: gray, shading, hatching, texture, fur strokes, patterns inside shapes, tiny details, small dots, text, letters, signature, watermark, border or frame.
+Do NOT include: gray, shading, hatching, texture, fur strokes, grass made of tiny lines, patterns inside shapes, tiny details, small dots, text, letters, signature, watermark, border or frame.
 
-One single page in the picture, portrait, centered.`;
+One single page in the picture.`;
 
 async function draw(prompt) {
   for (let attempt = 1; ; attempt++) {
     const answer = await fetch('https://api.openai.com/v1/images/generations', {
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, prompt, size: '1024x1536', quality, n: 1 }),
+      body: JSON.stringify({ model, prompt, size: '1536x1024', quality, n: 1 }),
     });
     const body = await answer.json().catch(() => ({}));
     if (answer.ok && body.data?.[0]?.b64_json) return Buffer.from(body.data[0].b64_json, 'base64');
@@ -105,23 +141,20 @@ if (!process.env.OPENAI_API_KEY) {
 }
 mkdirSync(ART, { recursive: true });
 const stamp = new Date().toISOString().slice(0, 16).replace(/\D/g, '');
-const animals = new Set();
-const touches = new Set();
+const jobs = themes.flatMap((t) => THEMES[t].slice(0, perTheme).map((scene, n) => ({ theme: t, scene, n: n + 1 })));
 const made = [];
-for (let n = 1; n <= count; n++) {
-  const animal = pick(ANIMALS, animals);
-  const touch = pick(TOUCHES, touches);
-  const id = `ai${stamp}-${n}-${animal.replace(/\W+/g, '')}`;
-  console.log(`${n}/${count}: a baby ${animal}, ${touch}`);
+for (const [i, job] of jobs.entries()) {
+  const id = `ai${stamp}-${job.theme}-${job.n}`;
+  console.log(`${i + 1}/${jobs.length} (${job.theme}): ${job.scene}`);
   try {
-    writeFileSync(join(ART, `${id}.png`), await draw(promptFor(animal, touch)));
-    const name = animal.replace(/^baby /, '').replace(/^\w/, (c) => c.toUpperCase());
-    writeFileSync(join(ART, `${id}.json`), `${JSON.stringify({ name, category: 'animals', idea: `${animal}, ${touch}` })}\n`);
+    writeFileSync(join(ART, `${id}.png`), await draw(promptFor(job.scene)));
+    const name = `${job.theme[0].toUpperCase()}${job.theme.slice(1)} ${job.n}`;
+    writeFileSync(join(ART, `${id}.json`), `${JSON.stringify({ name, category: job.theme, wide: true, idea: job.scene })}\n`);
     made.push(id);
   } catch (error) {
     console.error(`  couldn't make it: ${error.message}`);
   }
 }
 writeFileSync(join(root, 'art/generated.txt'), made.join(' '));
-console.log(`made ${made.length} of ${count} pages`);
+console.log(`made ${made.length} of ${jobs.length} pages`);
 if (!made.length) process.exit(1);

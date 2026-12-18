@@ -21,11 +21,13 @@ const tab = await browser.newPage({ viewport: { width: 1720, height: 560 }, devi
 for (const id of process.argv.slice(2)) {
   const page = pages.find((p) => p.id === id);
   const svg = readFileSync(join(root, 'src/pictures', `${id}.svg`), 'utf8');
-  const panel = `<div style="width:400px;height:500px;background:#fff;border-radius:14px;overflow:hidden;position:relative">${svg}</div>`;
+  const [w, h] = page.wide ? [500, 400] : [400, 500];
+  await tab.setViewportSize({ width: 4 * w + 120, height: h + 60 });
+  const panel = `<div style="width:${w}px;height:${h}px;background:#fff;border-radius:14px;overflow:hidden;position:relative">${svg}</div>`;
   await tab.setContent(`<body style="margin:0;background:#f8f0e1;display:flex;gap:20px;padding:20px;font-family:sans-serif">${panel.repeat(4)}</body>`);
-  await tab.evaluate((colors) => {
+  await tab.evaluate(({ colors, w, h }) => {
     const [, partly, finished, map] = [...document.querySelectorAll('svg')];
-    document.querySelectorAll('svg').forEach((s) => s.setAttribute('width', 400) || s.setAttribute('height', 500));
+    document.querySelectorAll('svg').forEach((s) => s.setAttribute('width', w) || s.setAttribute('height', h));
     const paint = (svg, which) => {
       svg.querySelectorAll('[data-r]').forEach((el) => which(+el.dataset.r) && el.setAttribute('fill', colors[+el.dataset.r]));
       svg.querySelectorAll('[data-s]').forEach((el) => which(+el.dataset.s) && el.removeAttribute('visibility'));
@@ -37,7 +39,7 @@ for (const id of process.argv.slice(2)) {
     // a number on each part, where it has the most room
     const box = map.getBoundingClientRect();
     const spots = {};
-    for (let y = 2; y < 500; y += 4) for (let x = 2; x < 400; x += 4) {
+    for (let y = 2; y < h; y += 4) for (let x = 2; x < w; x += 4) {
       const el = document.elementFromPoint(box.left + x, box.top + y)?.closest?.('[data-r]');
       if (el && map.contains(el)) (spots[el.dataset.r] ??= []).push([x, y]);
     }
@@ -55,7 +57,7 @@ for (const id of process.argv.slice(2)) {
       tag.style.cssText = `position:absolute;left:${best[0] - 9}px;top:${best[1] - 8}px;font-size:12px;color:#2b2118;background:#fff;border-radius:6px;padding:0 3px`;
       map.parentNode.append(tag);
     }
-  }, page.colors);
+  }, { colors: page.colors, w, h });
   await tab.screenshot({ path: join(out, `${id}.png`) });
   console.log(`art/previews/${id}.png`);
 }

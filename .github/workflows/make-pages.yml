@@ -1,6 +1,7 @@
 name: Make pages
 
-# New coloring pages from OpenAI's image model, one picture at a time (scripts/pictures/generate.mjs), each turned into
+# New wide coloring pages (winter, summer, home, garden, forest; ten scenes each, two or three creatures) from
+# OpenAI's image model, one picture at a time (scripts/pictures/generate.mjs), each turned into
 # a Zuzu page by the line art tool, with a preview (blank, colored, parts). Nothing is committed: download the
 # "pages" file at the bottom of the run, look at the previews, and keep the ones you like.
 # Needs the repository secret OPENAI_API_KEY (platform.openai.com → API keys). Each page costs about
@@ -8,14 +9,19 @@ name: Make pages
 on:
   workflow_dispatch:
     inputs:
+      theme:
+        description: 'Which pages (all = 10 of each, 50 pages)'
+        type: choice
+        options: [all, winter, summer, home, garden, forest]
+        default: all
       count:
-        description: 'How many pages (1–20)'
-        default: '6'
+        description: 'How many of each theme (1–10)'
+        default: '10'
       age:
-        description: 'For which age'
+        description: 'For which age (more shapes for older kids)'
         type: choice
         options: ['3', '5', '7']
-        default: '3'
+        default: '5'
       quality:
         description: 'Picture quality (higher costs more)'
         type: choice
@@ -28,7 +34,7 @@ on:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,7 +47,7 @@ jobs:
       - name: Draw the pages
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: node scripts/pictures/generate.mjs --count "${{ inputs.count }}" --age "${{ inputs.age }}" --quality "${{ inputs.quality }}" --model "${{ inputs.model }}"
+        run: node scripts/pictures/generate.mjs --theme "${{ inputs.theme }}" --count "${{ inputs.count }}" --age "${{ inputs.age }}" --quality "${{ inputs.quality }}" --model "${{ inputs.model }}"
       - name: Turn them into Zuzu pages
         run: |
           ids=$(cat art/generated.txt)

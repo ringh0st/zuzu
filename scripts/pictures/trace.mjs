@@ -20,8 +20,10 @@ const ART = join(root, 'art/pictures');
 const OUT = join(root, 'src/pictures');
 const LIST = join(root, 'src/pictures.json');
 
-const W = 1600; // the drawing is worked on at twice the page's 800 × 1000
-const H = 2000;
+// The drawing is worked on at twice the page's size: 800 × 1000, or 1000 × 800 for a wide page ("wide": true in its
+// json; owner: pages to color with the phone turned sideways). Set for each page by makePage.
+let W = 1600;
+let H = 2000;
 const INK_LEVEL = 150; // darker than this is line
 const GAP = 4; // lines are thickened this much (px) while finding areas, so gaps up to ~8px don't leak
 const SPECK = 0.0005; // areas smaller than this share of the page aren't parts (an eye's shine, a dot)
@@ -136,6 +138,7 @@ async function colorsFrom(file, parts) {
 
 async function makePage(id, file) {
   const about = existsSync(join(ART, `${id}.json`)) ? JSON.parse(readFileSync(join(ART, `${id}.json`), 'utf8')) : {};
+  [W, H] = about.wide ? [2000, 1600] : [1600, 2000];
   const g = await grey(file);
   const ink = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) ink[i] = g[i] < INK_LEVEL ? 1 : 0;
@@ -193,12 +196,12 @@ async function makePage(id, file) {
     const mask = `${id}-s${r}`;
     return (
       `${shape}<g data-s="${r}" visibility="hidden" pointer-events="none">` +
-      `<mask id="${mask}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1800" height="2200"><path d="${shapes[r]}" fill="#fff"/><path d="${shapes[r]}" fill="#000" transform="translate(${-off} ${-off * 0.8})"/></mask>` +
-      `<rect x="-100" y="-100" width="1800" height="2200" fill="#3a2410" fill-opacity=".13" mask="url(#${mask})"/></g>`
+      `<mask id="${mask}" maskUnits="userSpaceOnUse" x="-100" y="-100" width="${W + 200}" height="${H + 200}"><path d="${shapes[r]}" fill="#fff"/><path d="${shapes[r]}" fill="#000" transform="translate(${-off} ${-off * 0.8})"/></mask>` +
+      `<rect x="-100" y="-100" width="${W + 200}" height="${H + 200}" fill="#3a2410" fill-opacity=".13" mask="url(#${mask})"/></g>`
     );
   });
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" class="drawing" data-page="${id}">\n` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W / 2} ${H / 2}" class="drawing" data-page="${id}">\n` +
     `  <g transform="scale(.5)">\n    <g fill="#fff" stroke="none" fill-rule="evenodd">\n      ${body.join('\n      ')}\n    </g>\n` +
     `    <path class="lines" d="${lines}" fill="${INK}" fill-rule="evenodd" pointer-events="none"/>\n  </g>\n</svg>\n`;
   writeFileSync(join(OUT, `${id}.svg`), svg);
@@ -206,7 +209,7 @@ async function makePage(id, file) {
   const small = parts.filter((p) => p.area < page * SMALL).length;
   const level = parts.length <= 8 ? 'little' : parts.length <= 20 ? 'growing' : 'big';
   console.log(`${id}: ${parts.length} parts (${level})${small ? `, ${small} small for little fingers` : ''}${gaps.length ? `\n  gaps closed in the lines near: ${gaps.join('; ')}` : ''}`);
-  return { id, name: about.name ?? id[0].toUpperCase() + id.slice(1), category: about.category ?? 'pictures', level, colors };
+  return { id, name: about.name ?? id[0].toUpperCase() + id.slice(1), category: about.category ?? 'pictures', level, ...(about.wide && { wide: true }), colors };
 }
 
 const only = process.argv.slice(2);
