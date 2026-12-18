@@ -29,7 +29,7 @@ on:
         default: medium
       model:
         description: 'Image model'
-        default: gpt-image-1
+        default: gpt-image-2
 
 jobs:
   make:

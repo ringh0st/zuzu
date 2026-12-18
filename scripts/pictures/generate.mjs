@@ -5,7 +5,7 @@
  * ready for `npm run pictures`. The ids made are listed in art/generated.txt. Needs OPENAI_API_KEY (run by the
  * "Make pages" workflow, where it is a repository secret).
  *
- *   node scripts/pictures/generate.mjs --theme winter --count 10 --age 9 --quality medium --model gpt-image-1
+ *   node scripts/pictures/generate.mjs --theme winter --count 10 --age 9 --quality medium --model gpt-image-2
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -17,18 +17,20 @@ const ART = join(root, 'art/pictures');
 // Ten scenes for each theme, each with two or three creatures (owner: "10 winter, 10 summer, 10 home, 10 garden",
 // then "10 for the forest", "more than one creature in an image").
 const THEMES = {
+  // Owner: forest animals only, in the snowy forest, every scene completely different; no religious holidays.
   winter: [
-    'a bunny and a penguin building a snowman with a carrot nose and a scarf',
-    'two bear cubs sledding down a snowy hill, with pine trees and snowflakes',
-    'a fox and a kitten ice skating on a frozen pond, with a little wooden cabin',
-    'a polar bear cub and a seal pup having a snowball fight next to an igloo',
-    'three mice drinking hot cocoa by a cozy fireplace, with a window showing falling snow',
-    'a reindeer calf and a bunny decorating a pine tree with stars and garlands in the snow',
-    'an owl and a squirrel in knitted hats making snow angels under the moon',
-    'a puppy and a panda pulling a sled loaded with presents through a snowy village',
-    'two penguins and a baby walrus fishing through a hole in the ice, with icebergs behind',
-    'a hedgehog and a mouse in a mitten-shaped house in the snow, with icicles and a lantern',
+    'a fox, a bunny and a hedgehog snuggled in cozy knitted blankets inside a hollow tree trunk home, sipping hot cocoa by a little stone fireplace, with a round window showing snow outside',
+    'a bear cub, a raccoon and a squirrel sitting on logs around a crackling bonfire in a snowy forest clearing at night, toasting marshmallows on sticks, with tall pine trees and a big moon',
+    'a deer fawn, a bunny and a fox skiing across a frozen lake with tiny ski poles and goggles, snowy pine trees and round hills around the lake',
+    'a beaver and an otter ice skating together on a frozen river, holding paws and spinning, with a little wooden bridge and snowy rocks',
+    'two wolf pups and a badger riding a wooden toboggan down a steep snowy hill in the forest, ears flying, snow puffs behind them',
+    'an owl, a chipmunk and a mouse in a cozy treehouse library high in a snowy oak, reading big picture books under a warm lantern, snow on the roof',
+    'a moose calf and a bunny ice fishing through a round hole in a frozen pond, sitting on little stools, a bucket and a tiny tent beside them',
+    'a hedgehog, a squirrel and a fox building a big round snow fort with a snow tunnel and a little flag, having a snowball fight, pine trees behind',
+    'a bear family of three sleeping cozy in a cave den under a pile of quilts and pillows, snow falling at the cave mouth, a little fox peeking in',
+    'a raccoon, a bunny and a deer fawn baking cookies together in a cozy log cabin kitchen in the woods, a warm oven, a big mixing bowl, snow outside the window',
   ],
+
   summer: [
     'a bunny, a kitten and a bear cub building a big sandcastle on the beach, with a parasol and the sea',
     'a turtle and a crab splashing in the waves, with a palm tree and a smiling sun',
@@ -104,7 +106,7 @@ if (!themes.every((t) => THEMES[t])) {
 const perTheme = Math.min(10, Math.max(1, Number(option('count', 10)) || 10));
 const age = AGES[option('age', '9')] ?? AGES[9];
 const quality = option('quality', 'medium');
-const model = option('model', 'gpt-image-1');
+const model = option('model', 'gpt-image-2');
 
 const promptFor = (scene) => `Create one children's coloring page for ${age.who}. Black and white line art only.
 
@@ -120,7 +122,9 @@ Made for small hands:
 - Every shape is fully closed, with no gaps in the lines.
 - Every shape is big enough to color with a fingertip.
 
-Do NOT include: gray, shading, hatching, texture, fur strokes, grass made of tiny lines, patterns inside shapes, tiny details, small dots, text, letters, signature, watermark, border or frame.
+Everything in the picture belongs in this scene and this season (no flowers or summer things in winter).
+
+Do NOT include: religious or holiday things (no Christmas trees, presents, stockings, Santa, candles for a holiday, crosses or stars of any faith), gray, shading, hatching, texture, fur strokes, grass made of tiny lines, patterns inside shapes, tiny details, small dots, text, letters, signature, watermark, border or frame.
 
 One single page in the picture.`;
 
