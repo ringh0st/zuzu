@@ -15,8 +15,11 @@ on:
         options: [all, winter, summer, home, garden, forest]
         default: all
       count:
-        description: 'How many of each theme (1–10)'
+        description: 'How many of each theme'
         default: '10'
+      from:
+        description: 'Start at scene number'
+        default: '1'
       age:
         description: 'For which age (more shapes for older kids)'
         type: choice
@@ -47,7 +50,7 @@ jobs:
       - name: Draw the pages
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: node scripts/pictures/generate.mjs --theme "${{ inputs.theme }}" --count "${{ inputs.count }}" --age "${{ inputs.age }}" --quality "${{ inputs.quality }}" --model "${{ inputs.model }}"
+        run: node scripts/pictures/generate.mjs --theme "${{ inputs.theme }}" --count "${{ inputs.count }}" --from "${{ inputs.from }}" --age "${{ inputs.age }}" --quality "${{ inputs.quality }}" --model "${{ inputs.model }}"
       - name: Turn them into Zuzu pages
         run: |
           ids=$(cat art/generated.txt)

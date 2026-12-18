@@ -29,6 +29,27 @@ const THEMES = {
     'a hedgehog, a squirrel and a fox building a big round snow fort with a snow tunnel and a little flag, having a snowball fight, pine trees behind',
     'a bear family of three sleeping cozy in a cave den under a pile of quilts and pillows, snow falling at the cave mouth, a little fox peeking in',
     'a raccoon, a bunny and a deer fawn baking cookies together in a cozy log cabin kitchen in the woods, a warm oven, a big mixing bowl, snow outside the window',
+    // Owner: 30 winter scenes in all, with mythic creatures too.
+    'a baby unicorn and a bunny gliding on a frozen waterfall slide in the forest, icicles sparkling, snowy pines around',
+    'a little fluffy yeti cub and a fox cub building a huge snow bear sculpture in a snowy forest clearing, with buckets and shovels',
+    'a baby dragon warming a fox, a bunny and a squirrel with its cozy little breath by a frozen pond, everyone wrapped in scarves',
+    'a baby griffin and an owl flying over a snowy forest at night, carrying a lantern, a big moon and round snowy treetops below',
+    'a little forest fairy riding a snowy owl over a frozen lake, with a deer fawn and a bunny waving from the shore',
+    'a baby phoenix and a hedgehog sitting by a little campfire inside a snowy log shelter, roasting apples on sticks',
+    'a baby pegasus pulling a sleigh with a raccoon and a badger through the snowy forest, wings spread, snow puffs flying',
+    'a fluffy yeti cub teaching a bear cub and a wolf pup to snowshoe through deep snow among tall pines',
+    'a tiny forest gnome and a mouse sharing soup in a mushroom house covered in snow, with a smoking chimney and a round door',
+    'a baby kitsune with three fluffy tails playing in falling snow with two bunnies, catching snowflakes, a snowy stone lantern and pines behind',
+    'a baby dragon and a beaver building an ice castle with towers and a little bridge on a frozen lake',
+    'a unicorn foal, a moose calf and a squirrel having a picnic of warm pies on a blanket in the snowy forest under a big tree',
+    'a sleepy baby dragon curled up in a cave of glittering ice crystals, a fox and an owl tucking a blanket over it',
+    'forest animals (a bear cub, a fox, a deer fawn and a bunny) having a sledding race down a long snowy hill with a finish flag',
+    'a hedgehog, a mouse and a chipmunk knitting a giant scarf together in a cozy burrow under the snow, balls of yarn everywhere, a warm stove',
+    'a little snow sprite with an icicle crown and a bunny making ice sculptures of stars and hearts in a frozen forest glade',
+    'an otter and a raccoon sliding on their bellies down an icy river bank into a snow pile, laughing, snowy pines behind',
+    'a baby griffin and a fox cub watching the northern lights from a snowy hilltop, sitting on a log with a shared blanket',
+    'a moose calf carrying a bunny, a squirrel and a mouse on its back across a snowy meadow, with tall pines and a little stream',
+    'a baby unicorn, a baby dragon and a fluffy yeti cub having a cozy sleepover in a big tree hollow, with pillows, quilts, a lantern and mugs of cocoa',
   ],
 
   summer: [
@@ -103,12 +124,13 @@ if (!themes.every((t) => THEMES[t])) {
   console.error(`theme must be one of: all, ${Object.keys(THEMES).join(', ')}`);
   process.exit(1);
 }
-const perTheme = Math.min(10, Math.max(1, Number(option('count', 10)) || 10));
+const perTheme = Math.min(30, Math.max(1, Number(option('count', 10)) || 10));
+const from = Math.max(1, Number(option('from', 1)) || 1);
 const age = AGES[option('age', '9')] ?? AGES[9];
 const quality = option('quality', 'medium');
 const model = option('model', 'gpt-image-2');
 
-const promptFor = (scene) => `Create one children's coloring page for ${age.who}. Black and white line art only.
+const promptFor = (scene, theme) => `Create one children's coloring page for ${age.who}. Black and white line art only.
 
 Scene: ${scene}.
 
@@ -122,7 +144,7 @@ Made for small hands:
 - Every shape is fully closed, with no gaps in the lines.
 - Every shape is big enough to color with a fingertip.
 
-Everything in the picture belongs in this scene and this season (no flowers or summer things in winter).
+Everything in the picture belongs in this scene and this season (no flowers or summer things in winter).${theme === 'winter' ? ' All animals are forest animals or the magical creatures named; no penguins, seals, walruses or polar bears.' : ''}
 
 Do NOT include: religious or holiday things (no Christmas trees, presents, stockings, Santa, candles for a holiday, crosses or stars of any faith), gray, shading, hatching, texture, fur strokes, grass made of tiny lines, patterns inside shapes, tiny details, small dots, text, letters, signature, watermark, border or frame.
 
@@ -150,13 +172,13 @@ if (!process.env.OPENAI_API_KEY) {
 }
 mkdirSync(ART, { recursive: true });
 const stamp = new Date().toISOString().slice(0, 16).replace(/\D/g, '');
-const jobs = themes.flatMap((t) => THEMES[t].slice(0, perTheme).map((scene, n) => ({ theme: t, scene, n: n + 1 })));
+const jobs = themes.flatMap((t) => THEMES[t].slice(from - 1, from - 1 + perTheme).map((scene, n) => ({ theme: t, scene, n: from + n })));
 const made = [];
 for (const [i, job] of jobs.entries()) {
   const id = `ai${stamp}-${job.theme}-${job.n}`;
   console.log(`${i + 1}/${jobs.length} (${job.theme}): ${job.scene}`);
   try {
-    writeFileSync(join(ART, `${id}.png`), await draw(promptFor(job.scene)));
+    writeFileSync(join(ART, `${id}.png`), await draw(promptFor(job.scene, job.theme)));
     const name = `${job.theme[0].toUpperCase()}${job.theme.slice(1)} ${job.n}`;
     writeFileSync(join(ART, `${id}.json`), `${JSON.stringify({ name, category: job.theme, wide: true, idea: job.scene })}\n`);
     made.push(id);
