@@ -143,7 +143,7 @@ const THEMES = {
     'page 7 of 10: on the windy mountain top, Blaze the young phoenix gives Nilo one long golden feather; Tuft hides from the wind behind a rock, Puff\'s tail blows sideways; the Sky Island now much closer above',
     'page 8 of 10: Puff drinks the mist of a mountain waterfall and grows into a big cloud whale; Nilo, holding the feather, and Tuft ride on Puff\'s back as Puff swims up into the sky, the mountain below',
     'page 9 of 10: on the Sky Island, Puff\'s big mother cloud whale hugs Puff with her fins; Nilo and Tuft stand on the island\'s grass beside the little stone arch, cheering',
-    'page 10 of 10: evening, back at Nilo\'s round wooden door beside the waterfall; Nilo and Tuft sit on the doorstep and wave up at Puff and the mother cloud whale swimming across the sky over the tall pine tree; Moss, Star and Pebble wave too',
+    'page 10 of 10: evening, back at Nilo\'s round wooden door beside the waterfall; Nilo and Tuft sit on the doorstep and wave up at Puff and the mother cloud whale swimming across the sky over the tall pine tree; Moss, Coral, Star, Pebble and Blaze wave too',
   ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
@@ -222,14 +222,22 @@ const STORIES = {
       'The story happens in high summer, in daylight (page 10 at sunset), in one green valley: tall pine trees, round mossy boulders, ferns, a waterfall falling down a cliff into a river, a calm lake, a forest of giant mushrooms, and a rocky mountain with steep stone steps. The Sky Island floats high above the mountain: a round grassy island with a little stone arch and a single round tree on top, and roots hanging under it. Nilo\'s home is a round wooden door with a round window in the cliff beside the waterfall. The map is one rolled-up paper map tied with a ribbon. No snow anywhere.',
   },
 };
-const storyText = (theme) =>
-  STORIES[theme]
-    ? `\n\nThis page is part of a story. Draw everything exactly as described here, the same on every page (the reference picture shows how they look; make a completely new picture of this scene, not a copy of the reference):\n${STORIES[theme].cast.map((c) => `- ${c}`).join('\n')}\n- ${STORIES[theme].world}\nOnly the characters named in the scene appear; no others.`
-    : '';
+// Only the characters a page names are described and drawn (the reference shows the whole cast, which put everyone on every page).
+const storyText = (scene, theme) => {
+  const story = STORIES[theme];
+  if (!story) return '';
+  const cast = story.cast.filter((c) => scene.includes(c.split(':')[0]));
+  const names = cast.map((c) => c.split(':')[0]);
+  return `\n\nThis page is part of a story. The reference picture shows how the characters and things look; make a completely new picture of this scene, not a copy of the reference.
+Draw ONLY these ${names.length} characters: ${names.join(', ')}. None of the other characters in the reference picture appear on this page, and no other creatures at all. They look exactly like this, the same on every page:
+${cast.map((c) => `- ${c}`).join('\n')}
+- ${story.world}
+Show only the place this scene happens in.${scene.includes('door') ? '' : " Nilo's round wooden door is NOT in this picture."}`;
+};
 
 const promptFor = (scene, theme) => `Create one children's coloring page for ${age.who}. Black and white line art only.
 
-Scene: ${scene}.${storyText(theme)}
+Scene: ${scene}.${storyText(scene, theme)}
 
 ${theme === 'winter' ? KAWAII : STORYBOOK}Made for small hands:
 - ${age.shapes}.
