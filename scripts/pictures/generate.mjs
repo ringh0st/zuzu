@@ -110,6 +110,15 @@ const THEMES = {
     'a hamster and a mouse picking strawberries, with big strawberry plants and a basket',
     'a turtle and a snail racing on a garden path, with mushrooms and flowers cheering',
   ],
+  // Owner: magical ideas nobody made before; one example of each to choose from.
+  ideas: [
+    'secret night jobs of the forest: fireflies on little ladders polishing the stars with cloths, an owl on a cloud knitting a new cloud, a mouse in a baker hat pulling a round moon out of a big oven, the forest asleep below',
+    'a tiny village inside a giant teacup on a kitchen table: little houses, a bridge over the tea, a mouse family rowing a sugar-cube boat, a spoon used as a slide, a squirrel climbing the handle',
+    'a cozy little town built on the back of a giant sleepy turtle walking slowly through a meadow: houses with chimneys, a market, a windmill, tiny bunnies and hedgehogs waving from windows',
+    'the weather factory in the clouds: a beaver cutting snowflakes like cookies, two bunnies filling rain buckets, a bear painting a rainbow with a giant brush, a fox blowing wind out of a big bottle',
+    'page 1 of a story: a little fox named Pip waking up at night and seeing that the moon is missing from the sky, an empty hook where it hangs, Pip in pajamas at an open round window, the forest dark and starry',
+    'a hedgehog and a bunny having a picnic on a mossy hill, a basket, a blanket, berries and a kite, with lots of little things to discover around them. Hidden somewhere small in the picture: Lumi, a tiny round firefly with big eyes, two little wings, two antennae and a softly glowing round tail, peeking out, for kids to find.',
+  ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
     'an owl and a squirrel in a cozy tree house with a round door and a ladder',
