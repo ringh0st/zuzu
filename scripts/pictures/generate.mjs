@@ -145,6 +145,12 @@ const THEMES = {
     'page 9 of 10: they have landed ON the Sky Island: its grass is the ground under everyone, with the little stone arch and the single round tree beside them; around the island only open sky and clouds, the green valley tiny far below. Puff\'s big mother cloud whale hugs Puff with her fins; Nilo and Tuft stand on the grass, cheering. The Sky Island is not floating anywhere else in the picture, and there is no waterfall, mountain or mushroom up here',
     'page 10 of 10: evening, back at Nilo\'s round wooden door beside the waterfall; Nilo and Tuft sit on the doorstep and wave up at Puff and the mother cloud whale swimming across the sky over the tall pine tree; Moss, Coral, Star, Pebble and Blaze wave too',
   ],
+  // Owner: pages for 3 to 5 year olds, simpler: one big friend, one thing, almost nothing behind.
+  little: [
+    'a happy baby whale jumping out of one big wave, a big round sun and one cloud in the sky',
+    'a chubby bunny sitting and hugging one giant strawberry, two big flowers beside it',
+    'a baby dinosaur peeking out of its cracked egg, waving, one big leaf and one round stone beside it',
+  ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
     'an owl and a squirrel in a cozy tree house with a round door and a ladder',
@@ -161,7 +167,7 @@ const THEMES = {
 
 // How much detail, by the child's age.
 const AGES = {
-  3: { who: 'a 3-year-old', shapes: '10 to 18 big shapes in the whole picture, the creatures big and in front' },
+  3: { who: 'a 3 to 5 year old', shapes: '8 to 15 big shapes in the whole picture, the creature big and in front', simple: true },
   5: { who: 'a 5-year-old', shapes: '18 to 30 shapes in the whole picture' },
   7: { who: 'a 7-year-old', shapes: '30 to 50 shapes in the whole picture' },
   9: {
@@ -235,11 +241,16 @@ ${cast.map((c) => `- ${c}`).join('\n')}
 Show only the place this scene happens in.${scene.includes('door') ? '' : " Nilo's round wooden door is NOT in this picture."}`;
 };
 
+const SIMPLE = `Style: a simple, bold coloring page for little children, like the first pages of a toddler's coloring book. One big, cute, chubby creature in the middle, filling most of the page, with a big friendly smile and big round eyes. Very few things around it, each big and simple. Almost no background: plain white around, a simple ground line at most. Only the creature has a face.
+
+Lines: very thick, even, smooth black outlines, all the same thickness. Big simple round shapes; no small parts, no thin parts, no details inside the shapes.
+
+`;
 const promptFor = (scene, theme) => `Create one children's coloring page for ${age.who}. Black and white line art only.
 
 Scene: ${scene}.${storyText(scene, theme)}
 
-${theme === 'winter' ? KAWAII : STORYBOOK}Made for small hands:
+${age.simple ? SIMPLE : theme === 'winter' ? KAWAII : STORYBOOK}Made for small hands:
 - ${age.shapes}.
 - Bold black outlines, thick enough to color up to.
 - Every shape is fully closed, with no gaps in the lines.

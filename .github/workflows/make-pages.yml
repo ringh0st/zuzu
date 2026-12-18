@@ -12,7 +12,7 @@ on:
       theme:
         description: 'Which pages (all = 10 of each, 50 pages)'
         type: choice
-        options: [all, winter, summer, home, garden, forest, ideas, moon, myth]
+        options: [all, winter, summer, home, garden, forest, ideas, moon, myth, little]
         default: all
       count:
         description: 'How many of each theme'
