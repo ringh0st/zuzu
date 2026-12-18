@@ -1,0 +1,35 @@
+# Prints the pictures of a Make pages run into this run's log as text, so a Claude session (which can read logs but
+# not download run files) can look at them. Actions → Show pages → Run workflow, with the Make pages run's number.
+name: Show pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The Make pages run id (from its address)
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pages
+          path: pages
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Print the pictures
+        run: |
+          sudo apt-get install -y -qq webp > /dev/null
+          for f in $(find pages -name '*.png' ! -name '*-colors.png'); do
+            cwebp -quiet -q 80 -resize 1400 0 "$f" -o /tmp/p.webp
+            echo "=== BEGIN $(basename "$f" .png)"
+            base64 -w 0 /tmp/p.webp | fold -w 4000
+            echo
+            echo "=== END"
+          done
