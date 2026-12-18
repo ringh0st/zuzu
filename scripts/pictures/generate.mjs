@@ -160,7 +160,7 @@ Style: a hand-inked picture book illustration, as if a real children's book illu
 
 Only the creatures have faces: clouds, sun, moon, trees, food, houses and objects have NO faces. No cheek circles. No little stars, hearts or sparkles sprinkled around. No extra tiny animals added as filler.
 
-Composition: a WIDE landscape picture, edge to edge, with real depth: the main moment big in front, a middle ground, and a simple background. One clear story. Calm open areas between busy ones, not every corner stuffed. Specific details that tell the story (footprints, a dropped towel, a splash, a half-eaten slice) instead of generic decoration.
+Composition: a WIDE landscape picture, edge to edge, with real depth: the main moment big in front, a middle ground, and a simple background. One clear story. Calm open areas between busy ones, not every corner stuffed. Specific details that tell the story (chosen to fit this scene, different on every page) instead of generic decoration.
 
 Made for small hands:
 - ${age.shapes}.
