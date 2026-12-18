@@ -7,7 +7,7 @@
  *
  *   node scripts/pictures/generate.mjs --theme winter --count 10 --age 9 --quality medium --model gpt-image-2
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -132,6 +132,19 @@ const THEMES = {
     'page 9 of 10: a kind baby griffin flies Pip (a little fox cub in star-print pajamas) and the round moon up into the night sky, Pip hugging the moon on the griffin\'s back, Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail) flying beside them, the forest and the hill far below; there is no other moon in the sky, the only moon is the one Pip hugs',
     'page 10 of 10: the moon shines again on its little hook in the starry sky. Back in the cozy tree room Pip (a little fox cub in star-print pajamas) sleeps in bed with the teddy, Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail) resting on the windowsill, the round window open',
   ],
+  // Owner: a second story, more mythic; characters, season, places and props must stay the same on every page (see STORIES).
+  myth: [
+    'page 1 of 10: morning at Nilo\'s home, the round wooden door in the cliff beside the waterfall. Nilo and Tuft look up, surprised: Puff is tangled in the top of a tall pine tree, crying big raindrops',
+    'page 2 of 10: at the foot of the tall pine tree, Tuft flaps up and Nilo stretches up to unhook Puff from the branches; Puff floats free and points with a fin up to the Sky Island far away in the sky',
+    'page 3 of 10: on the mossy riverbank, Moss the old tortoise gives Nilo the rolled-up map; Nilo puts it in his satchel, Tuft and Puff watch; the waterfall far behind',
+    'page 4 of 10: Coral the friendly sea serpent carries Nilo, Tuft and Puff across the wide calm lake on her back, her coils making arches in the water, water lilies and reeds at the shore',
+    'page 5 of 10: in the forest of giant mushrooms, Star the unicorn foal leads the way along the stone path; Nilo holds the open map, Tuft and Puff follow, ferns around the mushroom stems',
+    'page 6 of 10: at the foot of the mountain, Pebble the kind stone giant lifts Nilo and Tuft in his big hands up the steep stone steps, Puff floating beside them, pine trees below',
+    'page 7 of 10: on the windy mountain top, Blaze the young phoenix gives Nilo one long golden feather; Tuft hides from the wind behind a rock, Puff\'s tail blows sideways; the Sky Island now much closer above',
+    'page 8 of 10: Puff drinks the mist of a mountain waterfall and grows into a big cloud whale; Nilo, holding the feather, and Tuft ride on Puff\'s back as Puff swims up into the sky, the mountain below',
+    'page 9 of 10: on the Sky Island, Puff\'s big mother cloud whale hugs Puff with her fins; Nilo and Tuft stand on the island\'s grass beside the little stone arch, cheering',
+    'page 10 of 10: evening, back at Nilo\'s round wooden door beside the waterfall; Nilo and Tuft sit on the doorstep and wave up at Puff and the mother cloud whale swimming across the sky over the tall pine tree; Moss, Star and Pebble wave too',
+  ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
     'an owl and a squirrel in a cozy tree house with a round door and a ladder',
@@ -190,9 +203,33 @@ Composition: a WIDE landscape picture, edge to edge, with real depth: the main m
 
 `;
 
+
+// A story's bible: the same characters, places and props on every page (owner: "make sure characters don't change… I see that you made different ladders or different window views").
+// Every page of a story is also drawn from one reference picture of the cast (art/stories/<theme>.png), made once and kept.
+const STORIES = {
+  myth: {
+    cast: [
+      'Nilo: a baby dragon, round and chubby, standing on two legs, with a round belly drawn with wide stripes across it, two short rounded horns, two small bat-like wings, a row of four soft round spikes down his back, a long tail ending in a heart-shaped tip, and a small satchel with one strap across his chest and one round button',
+      'Tuft: a baby griffin, an eagle head with a big round beak and a curly tuft of three feathers on top, a lion cub body with four paws, two feathered wings, and a lion tail ending in a fluffy tuft',
+      'Puff: a little cloud whale, a round puffy cloud-shaped body with a whale tail and two small fins, a small blow-hole puff on top (big and cloud-like only on pages 8 to 10)',
+      'Moss: an old wise tortoise with round glasses and a small round bush growing on top of his shell',
+      'Coral: a friendly sea serpent with a long smooth body, round scales drawn as outlines on her back only, a frilly fin on her head',
+      'Star: a unicorn foal with a short spiral horn, a short curly mane and a curly tail',
+      'Pebble: a big kind stone giant made of round smooth stones, a little round bush on his head',
+      'Blaze: a young phoenix with three long curled tail feathers and a crest of three feathers',
+    ],
+    world:
+      'The story happens in high summer, in daylight (page 10 at sunset), in one green valley: tall pine trees, round mossy boulders, ferns, a waterfall falling down a cliff into a river, a calm lake, a forest of giant mushrooms, and a rocky mountain with steep stone steps. The Sky Island floats high above the mountain: a round grassy island with a little stone arch and a single round tree on top, and roots hanging under it. Nilo\'s home is a round wooden door with a round window in the cliff beside the waterfall. The map is one rolled-up paper map tied with a ribbon. No snow anywhere.',
+  },
+};
+const storyText = (theme) =>
+  STORIES[theme]
+    ? `\n\nThis page is part of a story. Draw everything exactly as described here, the same on every page (the reference picture shows how they look; make a completely new picture of this scene, not a copy of the reference):\n${STORIES[theme].cast.map((c) => `- ${c}`).join('\n')}\n- ${STORIES[theme].world}\nOnly the characters named in the scene appear; no others.`
+    : '';
+
 const promptFor = (scene, theme) => `Create one children's coloring page for ${age.who}. Black and white line art only.
 
-Scene: ${scene}.
+Scene: ${scene}.${storyText(theme)}
 
 ${theme === 'winter' ? KAWAII : STORYBOOK}Made for small hands:
 - ${age.shapes}.
@@ -208,13 +245,25 @@ Do NOT include: religious or holiday things (no Christmas trees, presents, stock
 
 One single page in the picture.`;
 
-async function draw(prompt) {
-  for (let attempt = 1; ; attempt++) {
-    const answer = await fetch('https://api.openai.com/v1/images/generations', {
+// With a reference picture the page is drawn from it (the image edits endpoint), so a story's cast stays the same.
+const request = (prompt, reference) => {
+  const headers = { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` };
+  if (!reference) {
+    return fetch('https://api.openai.com/v1/images/generations', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      headers: { ...headers, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model, prompt, size: '1536x1024', quality, n: 1 }),
     });
+  }
+  const form = new FormData();
+  for (const [key, value] of Object.entries({ model, prompt, size: '1536x1024', quality, n: '1' })) form.append(key, value);
+  form.append('image[]', new Blob([reference], { type: 'image/png' }), 'reference.png');
+  return fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers, body: form });
+};
+
+async function draw(prompt, reference) {
+  for (let attempt = 1; ; attempt++) {
+    const answer = await request(prompt, reference);
     const body = await answer.json().catch(() => ({}));
     if (answer.ok && body.data?.[0]?.b64_json) return Buffer.from(body.data[0].b64_json, 'base64');
     const why = body.error?.message ?? `HTTP ${answer.status}`;
@@ -235,12 +284,34 @@ const jobs = themes.flatMap((t) =>
     ? only.filter((n) => THEMES[t][n - 1]).map((n) => ({ theme: t, scene: THEMES[t][n - 1], n }))
     : THEMES[t].slice(from - 1, from - 1 + perTheme).map((scene, n) => ({ theme: t, scene, n: from + n })),
 );
+// One reference picture per story: the whole cast side by side, made once and kept in art/stories/.
+const references = {};
+for (const t of new Set(jobs.map((job) => job.theme))) {
+  if (!STORIES[t]) continue;
+  const file = join(root, 'art/stories', `${t}.png`);
+  if (!existsSync(file)) {
+    console.log(`drawing the cast of "${t}" first…`);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(
+      file,
+      await draw(`Create a character reference sheet for a children's coloring book story. Black and white line art only, bold black outlines, no shading, no gray, no text or labels, white background.
+
+Draw every character once, standing side by side in a row, full body, facing forward, friendly, each clearly separate:
+${STORIES[t].cast.map((c) => `- ${c}`).join('\n')}
+
+Below them, small: the rolled-up map tied with a ribbon, and the Sky Island.
+
+${STORYBOOK}Every character has the right body for its kind, with all its legs, wings, ears and tails, nothing cut off. No area is filled black.`),
+    );
+  }
+  references[t] = readFileSync(file);
+}
 const made = [];
 for (const [i, job] of jobs.entries()) {
   const id = `ai${stamp}-${job.theme}-${job.n}`;
   console.log(`${i + 1}/${jobs.length} (${job.theme}): ${job.scene}`);
   try {
-    writeFileSync(join(ART, `${id}.png`), await draw(promptFor(job.scene, job.theme)));
+    writeFileSync(join(ART, `${id}.png`), await draw(promptFor(job.scene, job.theme), references[job.theme]));
     const name = `${job.theme[0].toUpperCase()}${job.theme.slice(1)} ${job.n}`;
     writeFileSync(join(ART, `${id}.json`), `${JSON.stringify({ name, category: job.theme, wide: true, idea: job.scene })}\n`);
     made.push(id);
