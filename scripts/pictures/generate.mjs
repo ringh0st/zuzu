@@ -52,18 +52,40 @@ const THEMES = {
     'a baby unicorn, a baby dragon and a fluffy yeti cub having a cozy sleepover in a big tree hollow, with pillows, quilts, a lantern and mugs of cocoa',
   ],
 
+  // Owner: 30 summer scenes, forest animals and mythic creatures, every one different.
   summer: [
-    'a bunny, a kitten and a bear cub building a big sandcastle on the beach, with a parasol and the sea',
-    'a turtle and a crab splashing in the waves, with a palm tree and a smiling sun',
-    'a puppy and a piglet eating ice cream cones at a beach stand',
-    'two otters floating on a swim ring in a lake, with water lilies and a dragonfly',
-    'a fox and a duckling having a picnic with watermelon on a blanket, with trees and clouds',
-    'a lion cub and a baby giraffe flying a big kite on a sunny hill',
-    'a baby whale and a little fish playing in the sea, with a sailboat and seagulls',
-    'a hamster and a frog camping in a little tent by a campfire under the stars',
-    'a koala and a monkey on a big flower-shaped pool float, with sunglasses',
-    'a seal pup, a penguin and a crab at a sunny beach party with a ball and a bucket',
+    'a fox, a bunny and a bear cub building a tall sandcastle with towers on a lake beach, one digging a moat, one carrying a bucket of water, a parasol and a rowing boat',
+    'an otter and a beaver jumping off a wooden dock into a forest lake, mid-air, a splash below, a towel and sandals left on the dock',
+    'a hedgehog and a mouse selling lemonade at a little wooden stand under a big oak, a squirrel buying a cup',
+    'a baby dragon cooling off in a paddling pool made from a big wooden tub, a bunny pouring a watering can over its head',
+    'a raccoon and a badger camping by a river, a small tent, a fishing rod, a pot on a campfire and fireflies at dusk',
+    'a baby unicorn and a deer fawn running through a meadow of tall daisies, chasing butterflies, hills behind',
+    'a family of ducks and a frog on lily pads, the frog jumping from pad to pad, cattails and a little wooden bridge',
+    'a bear cub and a squirrel in a hammock between two trees, reading a comic book, a basket of berries below',
+    'a little mermaid and an otter collecting shells in shallow water by rocks, a crab watching from a rock, a sailboat far away',
+    'a fox and a bunny in a little rowing boat on a lake, one rowing, one fishing, a heron standing in the reeds',
+    'a hedgehog, a mole and a mouse having a watermelon-eating contest on a picnic blanket, seeds flying, a picnic basket',
+    'a baby griffin giving a squirrel and a chipmunk a ride over a summer forest, a lake and a waterfall below',
+    'a beaver building a little raft with a raccoon, logs and rope, a small sail made from a leaf, on a calm river',
+    'a moose calf standing in a lake eating water plants, a duckling sitting on its head, mountains behind',
+    'a baby phoenix and a fox roasting sweetcorn on a campfire on a summer evening, a log bench and a lantern',
+    'a badger and a hedgehog on bicycles riding down a country lane, a picnic basket on the front, fields and a windmill behind',
+    'a baby kitsune and two bunnies playing under a garden sprinkler on a hot day, jumping through the water arcs',
+    'an owl teaching three baby owls to fly from a branch over a summer meadow, one wobbling, one flapping hard',
+    'a pegasus foal and a deer fawn drinking from a forest stream with stepping stones, a small waterfall and ferns',
+    'a bear cub high up in an apple tree tossing apples down to a fox and a bunny holding a basket',
+    'a forest gnome and a mouse sailing a walnut-shell boat across a puddle pond, a leaf as a sail, a frog watching',
+    'a squirrel and a chipmunk building a treehouse with a rope ladder and a pulley bucket, hammers and planks',
+    'a baby dragon and a raccoon making ice cream with a hand-crank machine on a porch, bowls and spoons ready',
+    'a fox and an otter surfing small waves on a lake on wooden boards, a beaver cheering from the shore',
+    'a rabbit family planting a vegetable garden, rows of carrots and lettuce, a wheelbarrow and a scarecrow',
+    'a baby unicorn and a hedgehog stargazing on a hill on a warm summer night, lying on a blanket, a telescope and a big moon',
+    'a raccoon, a badger and a skunk having a talent show on a tree-stump stage, one juggling pinecones, one playing a guitar',
+    'a little forest fairy and a bumblebee picking giant strawberries in a wild strawberry patch, a tiny basket',
+    'a turtle giving a mouse and a frog a ride across a pond, the mouse holding a leaf umbrella against the sun',
+    'a baby griffin, a fox and a bear cub flying a big kite shaped like a fish on a windy hill, a picnic blanket below',
   ],
+
   home: [
     'a kitten and a puppy baking cookies in a cozy kitchen with an oven and a rolling pin',
     'two bunnies having a tea party at a little table, with a teapot and cupcakes',
@@ -110,7 +132,7 @@ const AGES = {
   9: {
     who: 'a 9-year-old',
     shapes:
-      '40 to 70 shapes in the whole picture, a rich, detailed scene with more things to discover (little houses, plants, food, toys, decorations, small animals in the background); outlines medium thick, not thin; no shape smaller than a fingertip',
+      '40 to 70 shapes in the whole picture, a rich, detailed scene with more things to discover (plants, food, toys, tools, things the creatures use); outlines medium thick, not thin; no shape smaller than a fingertip',
   },
 };
 
@@ -134,13 +156,15 @@ const promptFor = (scene, theme) => `Create one children's coloring page for ${a
 
 Scene: ${scene}.
 
-Style: chibi kawaii, extremely cute, happy and a little magical, like a fantasy picture book. Every creature has a huge round head (bigger than its body), big shiny eyes with one white sparkle, a small smile and rosy cheek circles drawn as outlines, and a tiny chubby body. Everything is round, soft and friendly: puffy clouds, round trees, chubby flowers. Things in the scene may have tiny happy faces.
+Style: a hand-inked picture book illustration, as if a real children's book illustrator drew it with a brush pen: confident lines with a gentle natural wobble that swell and taper a little, nothing perfectly symmetrical or computer-smooth. The creatures are cute and chubby with big heads and big eyes, but each has its own character, its own pose and expression (never the same face copied), and they are really doing the action together, touching and reacting to each other.
 
-Composition: a WIDE landscape picture that fills the whole page edge to edge. The creatures are big, in front, in the middle. Behind them a simple, clear background. The sky and ground are split into a few big shapes, never one huge empty area.
+Only the creatures have faces: clouds, sun, moon, trees, food, houses and objects have NO faces. No cheek circles. No little stars, hearts or sparkles sprinkled around. No extra tiny animals added as filler.
+
+Composition: a WIDE landscape picture, edge to edge, with real depth: the main moment big in front, a middle ground, and a simple background. One clear story. Calm open areas between busy ones, not every corner stuffed. Specific details that tell the story (footprints, a dropped towel, a splash, a half-eaten slice) instead of generic decoration.
 
 Made for small hands:
 - ${age.shapes}.
-- Thick, smooth black outlines, all the same thickness.
+- Bold black outlines, thick enough to color up to.
 - Every shape is fully closed, with no gaps in the lines.
 - Every shape is big enough to color with a fingertip.
 
