@@ -1,0 +1,58 @@
+name: Make pages
+
+# New coloring pages from OpenAI's image model, one picture at a time (scripts/pictures/generate.mjs), each turned into
+# a Zuzu page by the line art tool, with a preview (blank, colored, parts). Nothing is committed: download the
+# "pages" file at the bottom of the run, look at the previews, and keep the ones you like.
+# Needs the repository secret OPENAI_API_KEY (platform.openai.com → API keys). Each page costs about
+# $0.02 (low), $0.06 (medium) or $0.25 (high).
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'How many pages (1–20)'
+        default: '6'
+      age:
+        description: 'For which age'
+        type: choice
+        options: ['3', '5', '7']
+        default: '3'
+      quality:
+        description: 'Picture quality (higher costs more)'
+        type: choice
+        options: [low, medium, high]
+        default: medium
+      model:
+        description: 'Image model'
+        default: gpt-image-1
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Browser for the previews
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Draw the pages
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node scripts/pictures/generate.mjs --count "${{ inputs.count }}" --age "${{ inputs.age }}" --quality "${{ inputs.quality }}" --model "${{ inputs.model }}"
+      - name: Turn them into Zuzu pages
+        run: |
+          ids=$(cat art/generated.txt)
+          npm run pictures -- $ids | tee art/parts.txt
+          npm run pictures:preview -- $ids
+          { echo '### Pages made'; echo '```'; grep -v '^>' art/parts.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages
+          path: |
+            art/pictures/ai*
+            art/previews/ai*
+            art/parts.txt
+          retention-days: 30

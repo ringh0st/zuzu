@@ -5,3 +5,7 @@ dist
 
 # Picture Book previews (npm run pictures:preview)
 art/previews/
+
+# Lists written by the Make pages job
+art/generated.txt
+art/parts.txt
