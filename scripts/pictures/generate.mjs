@@ -23,7 +23,7 @@ const THEMES = {
     'a bear cub, a raccoon and a squirrel sitting on logs around a crackling bonfire in a snowy forest clearing at night, toasting marshmallows on sticks, with tall pine trees and a big moon',
     'a deer fawn, a bunny and a fox skiing across a frozen lake with tiny ski poles and goggles, snowy pine trees and round hills around the lake',
     'a beaver and an otter ice skating together on a frozen river, holding paws and spinning, with a little wooden bridge and snowy rocks',
-    'two wolf pups and a badger riding a wooden toboggan down a steep snowy hill in the forest, ears flying, snow puffs behind them',
+    'two wolf pups and a badger sitting one behind the other on a long wooden toboggan sliding down a snowy hill in the forest, ears flying, snow puffs behind them',
     'an owl, a chipmunk and a mouse in a cozy treehouse library high in a snowy oak, reading big picture books under a warm lantern, snow on the roof',
     'a moose calf and a bunny ice fishing through a round hole in a frozen pond, sitting on little stools, a bucket and a tiny tent beside them',
     'a hedgehog, a squirrel and a fox building a big round snow fort with a snow tunnel and a little flag, having a snowball fight, pine trees behind',
@@ -39,16 +39,16 @@ const THEMES = {
     'a baby pegasus pulling a sleigh with a raccoon and a badger through the snowy forest, wings spread, snow puffs flying',
     'a fluffy yeti cub teaching a bear cub and a wolf pup to snowshoe through deep snow among tall pines',
     'a tiny forest gnome and a mouse sharing soup in a mushroom house covered in snow, with a smoking chimney and a round door',
-    'a baby kitsune with three fluffy tails playing in falling snow with two bunnies, catching snowflakes, a snowy stone lantern and pines behind',
+    'a baby kitsune (a fox cub with three big fluffy tails, all three clearly visible) playing in falling snow with two bunnies, catching snowflakes, a snowy stone lantern and pines behind',
     'a baby dragon and a beaver building an ice castle with towers and a little bridge on a frozen lake',
     'a unicorn foal, a moose calf and a squirrel having a picnic of warm pies on a blanket in the snowy forest under a big tree',
     'a sleepy baby dragon curled up in a cave of glittering ice crystals, a fox and an owl tucking a blanket over it',
     'forest animals (a bear cub, a fox, a deer fawn and a bunny) having a sledding race down a long snowy hill with a finish flag',
     'a hedgehog, a mouse and a chipmunk knitting a giant scarf together in a cozy burrow under the snow, balls of yarn everywhere, a warm stove',
     'a little snow sprite with an icicle crown and a bunny making ice sculptures of stars and hearts in a frozen forest glade',
-    'an otter and a raccoon sliding on their bellies down an icy river bank into a snow pile, laughing, snowy pines behind',
+    'an otter and a raccoon sliding on their tummies down a smooth icy slope, front paws stretched forward, whole bodies and tails visible, laughing, a soft snow pile at the bottom, snowy pines behind',
     'a baby griffin and a fox cub watching the northern lights from a snowy hilltop, sitting on a log with a shared blanket',
-    'a moose calf carrying a bunny, a squirrel and a mouse on its back across a snowy meadow, with tall pines and a little stream',
+    'a moose calf with two small antlers and four legs carrying a bunny, a squirrel and a mouse on its back across a snowy meadow, with tall pines and a little stream',
     'a baby unicorn, a baby dragon and a fluffy yeti cub having a cozy sleepover in a big tree hollow, with pillows, quilts, a lantern and mugs of cocoa',
   ],
 
@@ -64,7 +64,7 @@ const THEMES = {
     'a bear cub and a squirrel in a hammock between two trees, reading a comic book, a basket of berries below',
     'a little mermaid and an otter collecting shells in shallow water by rocks, a crab watching from a rock, a sailboat far away',
     'a fox and a bunny in a little rowing boat on a lake, one rowing, one fishing, a heron standing in the reeds',
-    'a hedgehog, a mole and a mouse having a watermelon-eating contest on a picnic blanket, seeds flying, a picnic basket',
+    'a hedgehog, a chipmunk and a mouse sitting on a picnic blanket having a watermelon-eating contest, each holding a slice with both paws, legs and feet visible, seeds flying, a picnic basket',
     'a baby griffin giving a squirrel and a chipmunk a ride over a summer forest, a lake and a waterfall below',
     'a beaver building a little raft with a raccoon, logs and rope, a small sail made from a leaf, on a calm river',
     'indoors: a bear cub and a raccoon building a blanket fort in a living room on a hot day, a fan blowing, pillows, a flashlight and a bowl of popsicles',
@@ -79,11 +79,11 @@ const THEMES = {
     'a baby dragon and a raccoon making ice cream with a hand-crank machine on a porch, bowls and spoons ready',
     'a fox and an otter surfing small waves on a lake on wooden boards, a beaver cheering from the shore',
     'indoors: a squirrel and a chipmunk running a little ice cream shop inside a hollow tree, a counter with tubs of ice cream, cones, a badger customer',
-    'a baby unicorn and a hedgehog stargazing on a hill on a warm summer night, lying on a blanket, a telescope and a big moon',
+    'a baby unicorn and a hedgehog sitting side by side on a blanket on a hill on a warm summer night, the hedgehog looking through a telescope on its little legs, stars and a big moon',
     'indoors: a raccoon, a badger and a skunk putting on a puppet show in a barn, a little curtain stage, sock puppets, hay bales as seats, a bunny audience',
     'a little forest fairy and a bumblebee picking giant strawberries in a wild strawberry patch, a tiny basket',
     'indoors: an otter, a beaver and a baby griffin packing a big suitcase for a beach trip in a bedroom, swim rings, flippers, a beach ball and a bucket spilling out',
-    'a baby griffin, a fox and a bear cub flying a big kite shaped like a fish on a windy hill, a picnic blanket below',
+    'a baby griffin holding the single string of a big fish-shaped kite on a windy hill, a fox and a bear cub running beside it and cheering, a picnic blanket below',
   ],
 
   home: [
@@ -148,27 +148,39 @@ if (!themes.every((t) => THEMES[t])) {
 }
 const perTheme = Math.min(30, Math.max(1, Number(option('count', 10)) || 10));
 const from = Math.max(1, Number(option('from', 1)) || 1);
+// Scene numbers to make again (owner: some pages didn't make sense), e.g. --only 3,8,30; overrides --from and --count.
+const only = String(option('only', '')).split(',').map(Number).filter((n) => n > 0);
 const age = AGES[option('age', '9')] ?? AGES[9];
 const quality = option('quality', 'medium');
 const model = option('model', 'gpt-image-2');
 
-const promptFor = (scene, theme) => `Create one children's coloring page for ${age.who}. Black and white line art only.
+// Winter was made in the kawaii look; the other themes in the hand-inked picture book look (owner: less of an AI look).
+const KAWAII = `Style: chibi kawaii, extremely cute, happy and a little magical, like a fantasy picture book. Every creature has a huge round head (bigger than its body), big shiny eyes with one white sparkle, a small smile and rosy cheek circles drawn as outlines, and a tiny chubby body. Everything is round, soft and friendly: puffy clouds, round trees, chubby flowers. Things in the scene may have tiny happy faces.
 
-Scene: ${scene}.
+Composition: a WIDE landscape picture that fills the whole page edge to edge. The creatures are big, in front, in the middle. Behind them a simple, clear background. The sky and ground are split into a few big shapes, never one huge empty area.
 
-Style: a hand-inked picture book illustration, as if a real children's book illustrator drew it with a brush pen: confident lines with a gentle natural wobble that swell and taper a little, nothing perfectly symmetrical or computer-smooth. The creatures are cute and chubby with big heads and big eyes, but each has its own character, its own pose and expression (never the same face copied), and they are really doing the action together, touching and reacting to each other.
+`;
+const STORYBOOK = `Style: a hand-inked picture book illustration, as if a real children's book illustrator drew it with a brush pen: confident lines with a gentle natural wobble that swell and taper a little, nothing perfectly symmetrical or computer-smooth. The creatures are cute and chubby with big heads and big eyes, but each has its own character, its own pose and expression (never the same face copied), and they are really doing the action together, touching and reacting to each other.
 
 Only the creatures have faces: clouds, sun, moon, trees, food, houses and objects have NO faces. No cheek circles. No little stars, hearts or sparkles sprinkled around. No extra tiny animals added as filler.
 
 Composition: a WIDE landscape picture, edge to edge, with real depth: the main moment big in front, a middle ground, and a simple background. One clear story. Calm open areas between busy ones, not every corner stuffed. Specific details that tell the story (chosen to fit this scene, different on every page) instead of generic decoration.
 
-Made for small hands:
+`;
+
+const promptFor = (scene, theme) => `Create one children's coloring page for ${age.who}. Black and white line art only.
+
+Scene: ${scene}.
+
+${theme === 'winter' ? KAWAII : STORYBOOK}Made for small hands:
 - ${age.shapes}.
 - Bold black outlines, thick enough to color up to.
 - Every shape is fully closed, with no gaps in the lines.
 - Every shape is big enough to color with a fingertip.
 
-Everything in the picture belongs in this scene and this season (no flowers or summer things in winter).${theme === 'winter' ? ' All animals are forest animals or the magical creatures named; no penguins, seals, walruses or polar bears.' : ''}
+Everything must make sense, like a real illustrator checked it: every creature has the right body for its kind, with all its legs, arms, ears and tails (the right number of each, attached and visible), nothing floating or cut off; things work the way they really do (one kite has one string held by one paw, a sled has runners under it, a rowing boat has two oars, a bicycle has two wheels); no creature has wings unless it is a winged creature. Fur markings, stripes and masks are drawn as outlines only, never filled in black or gray.
+
+Everything in the picture belongs in this scene and this season (no flowers or summer things in winter, no snow or winter things in summer).${theme === 'winter' ? ' All animals are forest animals or the magical creatures named; no penguins, seals, walruses or polar bears.' : ''}
 
 Do NOT include: religious or holiday things (no Christmas trees, presents, stockings, Santa, candles for a holiday, crosses or stars of any faith), gray, shading, hatching, texture, fur strokes, grass made of tiny lines, patterns inside shapes, tiny details, small dots, text, letters, signature, watermark, border or frame.
 
@@ -196,7 +208,11 @@ if (!process.env.OPENAI_API_KEY) {
 }
 mkdirSync(ART, { recursive: true });
 const stamp = new Date().toISOString().slice(0, 16).replace(/\D/g, '');
-const jobs = themes.flatMap((t) => THEMES[t].slice(from - 1, from - 1 + perTheme).map((scene, n) => ({ theme: t, scene, n: from + n })));
+const jobs = themes.flatMap((t) =>
+  only.length
+    ? only.filter((n) => THEMES[t][n - 1]).map((n) => ({ theme: t, scene: THEMES[t][n - 1], n }))
+    : THEMES[t].slice(from - 1, from - 1 + perTheme).map((scene, n) => ({ theme: t, scene, n: from + n })),
+);
 const made = [];
 for (const [i, job] of jobs.entries()) {
   const id = `ai${stamp}-${job.theme}-${job.n}`;
