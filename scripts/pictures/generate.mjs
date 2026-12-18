@@ -119,6 +119,19 @@ const THEMES = {
     'page 1 of a story: a little fox named Pip waking up at night and seeing that the moon is missing from the sky, an empty hook where it hangs, Pip in pajamas at an open round window, the forest dark and starry',
     'a hedgehog and a bunny having a picnic on a mossy hill, a basket, a blanket, berries and a kite, with lots of little things to discover around them. Hidden somewhere small in the picture: Lumi, a tiny round firefly with big eyes, two little wings, two antennae and a softly glowing round tail, peeking out, for kids to find.',
   ],
+  // Owner: "a story you color", ten pages in order: Pip and the missing moon, with Lumi the firefly.
+  moon: [
+    'page 1 of 10: night in a cozy room inside a tree. Pip (a little fox cub in star-print pajamas) stands at an open round window, surprised, pointing at the sky: the moon is missing, only an empty little hook hangs among the stars. A bed, a teddy, a lantern',
+    'page 2 of 10: Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail) flies in at the round window and says hello to Pip (a little fox cub in star-print pajamas), who is pulling on little boots. Outside, a trail of sparkly moon crumbs leads down into the forest',
+    'page 3 of 10: Pip (a little fox cub in star-print pajamas) and Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail) walk along a forest path following the trail of moon crumbs, carrying a lantern. A wise owl on a branch points the way with its wing. Tall trees and mushrooms',
+    'page 4 of 10: Pip (a little fox cub in star-print pajamas) and Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail) reach a river. Two beavers lay the last log of a little bridge for them, a frog watches from a lily pad, the moon crumbs continue on the other side',
+    'page 5 of 10: in a meadow, Pip (a little fox cub in star-print pajamas) and Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail) ask a hedgehog and two mice for help. The mice point up toward a tall hill where a soft glow shines between the branches of a giant oak',
+    'page 6 of 10: on top of the hill Pip (a little fox cub in star-print pajamas) and Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail) find the round moon stuck in the high branches of a giant old oak tree, tangled in twigs. Pip looks up with paws on cheeks',
+    'page 7 of 10: forest friends come to help Pip (a little fox cub in star-print pajamas) and Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail): a bear cub carries a long wooden ladder, the beavers bring rope, bunnies and the hedgehog cheer, they lean the ladder on the giant oak',
+    'page 8 of 10: Pip (a little fox cub in star-print pajamas) climbs the ladder high in the oak and gently frees the round moon from the twigs, Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail) lighting the branches, the friends holding the ladder steady below',
+    'page 9 of 10: a kind baby griffin flies Pip (a little fox cub in star-print pajamas) and the round moon up into the night sky, Pip hugging the moon on the griffin\'s back, Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail) flying beside them, the forest and the hill far below',
+    'page 10 of 10: the moon shines again on its little hook in the starry sky. Back in the cozy tree room Pip (a little fox cub in star-print pajamas) sleeps in bed with the teddy, Lumi (a small round firefly with big eyes, two little wings, two antennae and a glowing round tail) resting on the windowsill, the round window open',
+  ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
     'an owl and a squirrel in a cozy tree house with a round door and a ladder',
@@ -171,7 +184,7 @@ Composition: a WIDE landscape picture that fills the whole page edge to edge. Th
 `;
 const STORYBOOK = `Style: a hand-inked picture book illustration, as if a real children's book illustrator drew it with a brush pen: confident lines with a gentle natural wobble that swell and taper a little, nothing perfectly symmetrical or computer-smooth. The creatures are cute and chubby with big heads and big eyes, but each has its own character, its own pose and expression (never the same face copied), and they are really doing the action together, touching and reacting to each other.
 
-Only the creatures have faces: clouds, sun, moon, trees, food, houses and objects have NO faces. No cheek circles. No little stars, hearts or sparkles sprinkled around. No extra tiny animals added as filler.
+The same characters look exactly the same on every page of a story. Only the creatures have faces: clouds, sun, moon, trees, food, houses and objects have NO faces. No cheek circles. No little stars, hearts or sparkles sprinkled around. No extra tiny animals added as filler.
 
 Composition: a WIDE landscape picture, edge to edge, with real depth: the main moment big in front, a middle ground, and a simple background. One clear story. Calm open areas between busy ones, not every corner stuffed. Specific details that tell the story (chosen to fit this scene, different on every page) instead of generic decoration.
 
@@ -187,7 +200,7 @@ ${theme === 'winter' ? KAWAII : STORYBOOK}Made for small hands:
 - Every shape is fully closed, with no gaps in the lines.
 - Every shape is big enough to color with a fingertip.
 
-Everything must make sense, like a real illustrator checked it: every creature has the right body for its kind, with all its legs, arms, ears and tails (the right number of each, attached and visible), nothing floating or cut off; things work the way they really do (one kite has one string held by one paw, a sled has runners under it, a rowing boat has two oars, a bicycle has two wheels); no creature has wings unless it is a winged creature. Fur markings, stripes and masks are drawn as outlines only, never filled in black or gray.
+Everything must make sense, like a real illustrator checked it: every creature has the right body for its kind, with all its legs, arms, ears and tails (the right number of each, attached and visible), nothing floating or cut off; things work the way they really do (one kite has one string held by one paw, a sled has runners under it, a rowing boat has two oars, a bicycle has two wheels); no creature has wings unless it is a winged creature. Fur markings, stripes and masks are drawn as outlines only, never filled in black or gray. No area is ever filled black: a night sky stays white with outlined stars.
 
 Everything in the picture belongs in this scene and this season (no flowers or summer things in winter, no snow or winter things in summer).${theme === 'winter' ? ' All animals are forest animals or the magical creatures named; no penguins, seals, walruses or polar bears.' : ''}
 
