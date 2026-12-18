@@ -5,7 +5,7 @@
  * ready for `npm run pictures`. The ids made are listed in art/generated.txt. Needs OPENAI_API_KEY (run by the
  * "Make pages" workflow, where it is a repository secret).
  *
- *   node scripts/pictures/generate.mjs --theme winter --count 10 --age 5 --quality medium --model gpt-image-1
+ *   node scripts/pictures/generate.mjs --theme winter --count 10 --age 9 --quality medium --model gpt-image-1
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -84,6 +84,11 @@ const AGES = {
   3: { who: 'a 3-year-old', shapes: '10 to 18 big shapes in the whole picture, the creatures big and in front' },
   5: { who: 'a 5-year-old', shapes: '18 to 30 shapes in the whole picture' },
   7: { who: 'a 7-year-old', shapes: '30 to 50 shapes in the whole picture' },
+  9: {
+    who: 'a 9-year-old',
+    shapes:
+      '40 to 70 shapes in the whole picture, a rich, detailed scene with more things to discover (little houses, plants, food, toys, decorations, small animals in the background); outlines medium thick, not thin; no shape smaller than a fingertip',
+  },
 };
 
 const option = (name, fallback) => {
@@ -97,7 +102,7 @@ if (!themes.every((t) => THEMES[t])) {
   process.exit(1);
 }
 const perTheme = Math.min(10, Math.max(1, Number(option('count', 10)) || 10));
-const age = AGES[option('age', '5')] ?? AGES[5];
+const age = AGES[option('age', '9')] ?? AGES[9];
 const quality = option('quality', 'medium');
 const model = option('model', 'gpt-image-1');
 

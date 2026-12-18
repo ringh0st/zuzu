@@ -20,8 +20,8 @@ on:
       age:
         description: 'For which age (more shapes for older kids)'
         type: choice
-        options: ['3', '5', '7']
-        default: '5'
+        options: ['3', '5', '7', '9']
+        default: '9'
       quality:
         description: 'Picture quality (higher costs more)'
         type: choice
