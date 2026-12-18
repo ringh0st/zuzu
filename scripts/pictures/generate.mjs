@@ -135,14 +135,14 @@ const THEMES = {
   // Owner: a second story, more mythic; characters, season, places and props must stay the same on every page (see STORIES).
   myth: [
     'page 1 of 10: morning at Nilo\'s home, the round wooden door in the cliff beside the waterfall. Nilo and Tuft look up, surprised: Puff is tangled in the top of a tall pine tree, crying big raindrops',
-    'page 2 of 10: at the foot of the tall pine tree, Tuft flaps up and Nilo stretches up to unhook Puff from the branches; Puff floats free and points with a fin up to the Sky Island far away in the sky',
+    'page 2 of 10: at the foot of the tall pine tree, Tuft flaps up and Nilo stretches up to unhook Puff from the branches; Puff, now free, floats just beside the branches and points with a fin up to the Sky Island far away in the sky; Puff appears only once in the picture',
     'page 3 of 10: on the mossy riverbank, Moss the old tortoise gives Nilo the rolled-up map; Nilo puts it in his satchel, Tuft and Puff watch; the waterfall far behind',
     'page 4 of 10: Coral the friendly sea serpent carries Nilo, Tuft and Puff across the wide calm lake on her back, her coils making arches in the water, water lilies and reeds at the shore',
     'page 5 of 10: in the forest of giant mushrooms, Star the unicorn foal leads the way along the stone path; Nilo holds the open map, Tuft and Puff follow, ferns around the mushroom stems',
     'page 6 of 10: at the foot of the mountain, Pebble the kind stone giant lifts Nilo and Tuft in his big hands up the steep stone steps, Puff floating beside them, pine trees below',
     'page 7 of 10: on the windy mountain top, Blaze the young phoenix gives Nilo one long golden feather; Tuft hides from the wind behind a rock, Puff\'s tail blows sideways; the Sky Island now much closer above',
     'page 8 of 10: Puff drinks the mist of a mountain waterfall and grows into a big cloud whale; Nilo, holding the feather, and Tuft ride on Puff\'s back as Puff swims up into the sky, the mountain below',
-    'page 9 of 10: on the Sky Island, Puff\'s big mother cloud whale hugs Puff with her fins; Nilo and Tuft stand on the island\'s grass beside the little stone arch, cheering',
+    'page 9 of 10: they have landed ON the Sky Island: its grass is the ground under everyone, with the little stone arch and the single round tree beside them; around the island only open sky and clouds, the green valley tiny far below. Puff\'s big mother cloud whale hugs Puff with her fins; Nilo and Tuft stand on the grass, cheering. The Sky Island is not floating anywhere else in the picture, and there is no waterfall, mountain or mushroom up here',
     'page 10 of 10: evening, back at Nilo\'s round wooden door beside the waterfall; Nilo and Tuft sit on the doorstep and wave up at Puff and the mother cloud whale swimming across the sky over the tall pine tree; Moss, Coral, Star, Pebble and Blaze wave too',
   ],
   forest: [
