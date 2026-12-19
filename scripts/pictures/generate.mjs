@@ -157,6 +157,10 @@ const THEMES = {
     'a baby bear firefighter on a little red fire truck with a ladder, helping a kitten down from a round tree, a big water hose; the surprise: a bird nest with one egg in the tree',
     'a baby dinosaur pirate captain with a pirate hat steering a little wooden boat with one big sail, its parrot friend on its shoulder, a treasure chest in the boat and a small island with one palm tree ahead; the surprise: a friendly whale tail in the waves',
   ],
+  // Pages with a Pal from Lumipals (see STORIES.pals).
+  pals: [
+    'Mochi the kitten as a little submarine captain, waving from the big round window of a round submarine under the sea, a friendly octopus waving back, two big fish and a treasure chest on the sand; the surprise: a little crab peeking out of the treasure chest',
+  ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
     'an owl and a squirrel in a cozy tree house with a round door and a ladder',
@@ -232,6 +236,13 @@ const STORIES = {
     ],
     world:
       'The story happens in high summer, in daylight (page 10 at sunset), in one green valley: tall pine trees, round mossy boulders, ferns, a waterfall falling down a cliff into a river, a calm lake, a forest of giant mushrooms, and a rocky mountain with steep stone steps. The Sky Island floats high above the mountain: a round grassy island with a little stone arch and a single round tree on top, and roots hanging under it. Nilo\'s home is a round wooden door with a round window in the cliff beside the waterfall. The map is one rolled-up paper map tied with a ribbon. No snow anywhere.',
+    rules: (scene) => `Show only the place this scene happens in.${scene.includes('door') ? '' : " Nilo's round wooden door is NOT in this picture."}`,
+  },
+  // The Pals from Lumipals (owner: "one image with one of our Lumipals"); the reference is the Pal's own drawing.
+  pals: {
+    cast: [
+      'Mochi: the kitten in the reference picture, drawn exactly like it: a big round head wider than the body, two pointed ears, a small crescent moon mark on the forehead, big round eyes, a round white muzzle with a tiny heart nose, fluffy cheek tufts on both sides of the face, a small round chubby body, round paws and a short curled tail',
+    ],
   },
 };
 // Only the characters a page names are described and drawn (the reference shows the whole cast, which put everyone on every page).
@@ -243,8 +254,7 @@ const storyText = (scene, theme) => {
   return `\n\nThis page is part of a story. The reference picture shows how the characters and things look; make a completely new picture of this scene, not a copy of the reference.
 Draw ONLY these ${names.length} characters: ${names.join(', ')}. None of the other characters in the reference picture appear on this page, and no other creatures at all. They look exactly like this, the same on every page:
 ${cast.map((c) => `- ${c}`).join('\n')}
-- ${story.world}
-Show only the place this scene happens in.${scene.includes('door') ? '' : " Nilo's round wooden door is NOT in this picture."}`;
+${story.world ? `- ${story.world}\n` : ''}${story.rules?.(scene) ?? ''}`;
 };
 
 const SIMPLE = `Style: a "bold and easy" cozy coloring book page, the kind kids and parents love: chunky, rounded, hand-drawn lines with a little charm (not stiff clip art, not vector-perfect), a happy feeling. Kids today are smart and curious, so the page is not babyish: it has a fun, imaginative idea, a little story a child can tell about it, and one funny surprise to find (chosen to fit the scene). One or two adorable, chubby baby creatures with real personality, big and in front, really doing the action together: big happy faces, big round eyes (solid black with one white shine), small rosy cheeks drawn as outlined ovals. Only the creatures have faces.
