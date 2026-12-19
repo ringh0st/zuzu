@@ -116,8 +116,20 @@ async function trace(mask, box) {
   await new Promise((done, fail) => potrace.loadImage(png, (error) => (error ? fail(error) : done())));
   const d = potrace.getPathTag().match(/ d="([^"]*)"/)?.[1] ?? '';
   // move it back to its place on the page
-  return d.replace(/(-?\d+\.?\d*) (-?\d+\.?\d*)/g, (all, x, y) => `${round(Number(x) + x0)} ${round(Number(y) + y0)}`);
+  return compact(d.replace(/(-?\d+\.?\d*) (-?\d+\.?\d*)/g, (all, x, y) => `${round(Number(x) + x0)} ${round(Number(y) + y0)}`));
 }
+
+/**
+ * A path written small: whole numbers (the drawing is worked on at twice the page's size, so that is half a unit on
+ * the page), no commas, no spaces around the letters. Whole scenes have hundreds of parts, and this keeps a page a
+ * third smaller.
+ */
+export const compact = (d) =>
+  d
+    .replace(/-?\d+\.\d+/g, (n) => String(Math.round(Number(n))))
+    .replace(/,\s*/g, ' ')
+    .replace(/\s*([MLCZmlcz])\s*/g, '$1')
+    .trim();
 const round = (n) => Math.round(n * 10) / 10;
 
 async function colorsFrom(file, parts) {
@@ -209,7 +221,7 @@ async function makePage(id, file) {
   const small = parts.filter((p) => p.area < page * SMALL).length;
   const level = parts.length <= 8 ? 'little' : parts.length <= 20 ? 'growing' : 'big';
   console.log(`${id}: ${parts.length} parts (${level})${small ? `, ${small} small for little fingers` : ''}${gaps.length ? `\n  gaps closed in the lines near: ${gaps.join('; ')}` : ''}`);
-  return { id, name: about.name ?? id[0].toUpperCase() + id.slice(1), category: about.category ?? 'pictures', level, ...(about.wide && { wide: true }), colors };
+  return { id, name: about.name ?? id[0].toUpperCase() + id.slice(1), category: about.category ?? 'pictures', ...(about.book && about.book !== 'pictures' && { book: about.book }), level, ...(about.wide && { wide: true }), colors };
 }
 
 const only = process.argv.slice(2);

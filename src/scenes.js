@@ -22,7 +22,10 @@ export const SCENE_NAMES = {
 export const PATTERNS = ['dots', 'stripes', 'hearts', 'stars', 'checks', 'waves'];
 
 const W = 800;
-const H = 1000;
+/** The sheet's height: 1000 for a drawing from before 1.9, 640 for a wide one (set by `drawScene`). */
+let H = 1000;
+/** A height on the tall sheet, moved to the same place on this one (sizes stay the same). */
+const Y = (y) => (y * H) / 1000;
 
 /** A seeded random, so a background looks the same every time. */
 const seeded = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -165,44 +168,44 @@ const DRAW = {
     }
   },
   meadow(c) {
-    sky(c, '#cfeefa', '#fff4dc', 700);
-    sun(c, 650, 150, 60);
-    cloud(c, 190, 170, 1);
-    cloud(c, 470, 270, 0.7);
-    hill(c, '#a6dc8a', 690, 3, 90);
-    hill(c, '#7cc66d', 790, 4, 70);
+    sky(c, '#cfeefa', '#fff4dc', Y(700));
+    sun(c, 650, Y(150), 60);
+    cloud(c, 190, Y(170), 1);
+    cloud(c, 470, Y(270), 0.7);
+    hill(c, '#a6dc8a', Y(690), 3, 90);
+    hill(c, '#7cc66d', Y(790), 4, 70);
     const r = seeded(11);
-    for (let i = 0; i < 16; i++) flower(c, 40 + r() * 720, 800 + r() * 180, 9 + r() * 6, ['#f5a8c8', '#ffffff', '#f7cf3d', '#f2a67e'][i % 4]);
+    for (let i = 0; i < 16; i++) flower(c, 40 + r() * 720, Y(800 + r() * 180), 9 + r() * 6, ['#f5a8c8', '#ffffff', '#f7cf3d', '#f2a67e'][i % 4]);
   },
   beach(c) {
-    sky(c, '#bfe6f7', '#ffe9cf', 560);
-    sun(c, 160, 150, 55, '#ffc75e');
-    cloud(c, 560, 160, 0.8);
+    sky(c, '#bfe6f7', '#ffe9cf', Y(560));
+    sun(c, 160, Y(150), 55, '#ffc75e');
+    cloud(c, 560, Y(160), 0.8);
     c.fillStyle = '#6fc7d6';
-    c.fillRect(0, 520, W, 230);
+    c.fillRect(0, Y(520), W, Y(230));
     c.fillStyle = '#9ad9e2';
     for (let x = 0; x < W; x += 120) {
       c.beginPath();
-      c.ellipse(x + 60, 560, 40, 5, 0, 0, Math.PI * 2);
+      c.ellipse(x + 60, Y(560), 40, 5, 0, 0, Math.PI * 2);
       c.fill();
     }
     c.fillStyle = '#f6dca4';
     c.beginPath();
-    c.moveTo(0, 740);
-    c.quadraticCurveTo(400, 690, W, 740);
+    c.moveTo(0, Y(740));
+    c.quadraticCurveTo(400, Y(690), W, Y(740));
     c.lineTo(W, H);
     c.lineTo(0, H);
     c.fill();
     c.fillStyle = '#fff8ea';
     c.beginPath();
-    c.moveTo(0, 742);
-    c.quadraticCurveTo(400, 694, W, 742);
-    c.lineTo(W, 752);
-    c.quadraticCurveTo(400, 706, 0, 752);
+    c.moveTo(0, Y(742));
+    c.quadraticCurveTo(400, Y(694), W, Y(742));
+    c.lineTo(W, Y(742) + 10);
+    c.quadraticCurveTo(400, Y(694) + 12, 0, Y(742) + 10);
     c.fill();
     const r = seeded(5);
     c.fillStyle = '#e8c486';
-    for (let i = 0; i < 40; i++) c.fillRect(r() * W, 780 + r() * 210, 4, 4);
+    for (let i = 0; i < 40; i++) c.fillRect(r() * W, Y(780 + r() * 210), 4, 4);
   },
   sea(c) {
     sky(c, '#8fd6e0', '#2f8fa8');
@@ -215,15 +218,15 @@ const DRAW = {
       c.beginPath();
       c.moveTo(x, 0);
       c.lineTo(x + w, 0);
-      c.lineTo(x + w * 2.4, 700);
-      c.lineTo(x + w * 1.4, 700);
+      c.lineTo(x + w * 2.4, Y(700));
+      c.lineTo(x + w * 1.4, Y(700));
       c.fill();
     }
     c.fillStyle = '#f1d9a6';
     c.beginPath();
-    c.moveTo(0, 900);
-    c.quadraticCurveTo(250, 850, 500, 890);
-    c.quadraticCurveTo(680, 915, W, 870);
+    c.moveTo(0, Y(900));
+    c.quadraticCurveTo(250, Y(850), 500, Y(890));
+    c.quadraticCurveTo(680, Y(915), W, Y(870));
     c.lineTo(W, H);
     c.lineTo(0, H);
     c.fill();
@@ -232,14 +235,14 @@ const DRAW = {
     c.lineCap = 'round';
     for (const x of [70, 110, 690, 730]) {
       c.beginPath();
-      c.moveTo(x, 900);
-      c.bezierCurveTo(x - 30, 820, x + 30, 760, x - 10, 680 + (x % 3) * 30);
+      c.moveTo(x, Y(900));
+      c.bezierCurveTo(x - 30, Y(820), x + 30, Y(760), x - 10, Y(680 + (x % 3) * 30));
       c.stroke();
     }
     c.fillStyle = '#f5a8c8';
     for (const x of [300, 520]) {
       c.beginPath();
-      c.arc(x, 905, 22, Math.PI, 0);
+      c.arc(x, Y(905), 22, Math.PI, 0);
       c.fill();
     }
     const r = seeded(3);
@@ -247,40 +250,41 @@ const DRAW = {
     c.lineWidth = 3;
     for (let i = 0; i < 12; i++) {
       c.beginPath();
-      c.arc(150 + r() * 500, 120 + r() * 600, 5 + r() * 9, 0, Math.PI * 2);
+      c.arc(150 + r() * 500, Y(120 + r() * 600), 5 + r() * 9, 0, Math.PI * 2);
       c.stroke();
     }
   },
   night(c) {
-    sky(c, '#3a3357', '#7a5a7a', 800);
+    sky(c, '#3a3357', '#7a5a7a', Y(800));
     const r = seeded(9);
     c.fillStyle = '#fff3c4';
     for (let i = 0; i < 40; i++) {
       c.globalAlpha = 0.5 + r() * 0.5;
-      star(c, r() * W, r() * 620, 3 + r() * 7);
+      star(c, r() * W, Y(r() * 620), 3 + r() * 7);
     }
     c.globalAlpha = 1;
     c.fillStyle = '#fff1b8';
     c.beginPath();
-    c.arc(620, 170, 62, 0, Math.PI * 2);
+    c.arc(620, Y(170), 62, 0, Math.PI * 2);
     c.fill();
     c.fillStyle = '#5b4a6e';
     c.beginPath();
-    c.arc(650, 150, 54, 0, Math.PI * 2);
+    c.arc(650, Y(170) - 20, 54, 0, Math.PI * 2);
     c.fill();
-    hill(c, '#4f6b55', 770, 3, 80);
-    hill(c, '#3e5845', 860, 4, 50);
+    hill(c, '#4f6b55', Y(770), 3, 80);
+    hill(c, '#3e5845', Y(860), 4, 50);
   },
   snow(c) {
-    sky(c, '#d7ecf5', '#fbf3ea', 700);
-    hill(c, '#ffffff', 680, 2, 110);
-    hill(c, '#f1f5f7', 800, 3, 70);
+    sky(c, '#d7ecf5', '#fbf3ea', Y(700));
+    hill(c, '#ffffff', Y(680), 2, 110);
+    hill(c, '#f1f5f7', Y(800), 3, 70);
     c.fillStyle = '#3e8a64';
-    for (const [x, y, s] of [
+    for (let [x, y, s] of [
       [110, 700, 1],
       [690, 660, 1.2],
       [600, 740, 0.8],
     ]) {
+      y = Y(y);
       for (let i = 0; i < 3; i++) {
         c.beginPath();
         c.moveTo(x, y - 160 * s + i * 45 * s);
@@ -293,20 +297,20 @@ const DRAW = {
     c.fillStyle = '#ffffff';
     for (let i = 0; i < 70; i++) {
       c.beginPath();
-      c.arc(r() * W, r() * 700, 3 + r() * 6, 0, Math.PI * 2);
+      c.arc(r() * W, Y(r() * 700), 3 + r() * 6, 0, Math.PI * 2);
       c.fill();
     }
   },
   candy(c) {
-    sky(c, '#ffe1ec', '#fff3d6', 700);
-    sun(c, 640, 150, 55, '#ffd27a');
-    cloud(c, 200, 180, 0.9, '#fff8fb');
-    hill(c, '#f9bfd3', 700, 3, 90);
-    hill(c, '#f7a8c8', 820, 4, 60);
+    sky(c, '#ffe1ec', '#fff3d6', Y(700));
+    sun(c, 640, Y(150), 55, '#ffd27a');
+    cloud(c, 200, Y(180), 0.9, '#fff8fb');
+    hill(c, '#f9bfd3', Y(700), 3, 90);
+    hill(c, '#f7a8c8', Y(820), 4, 60);
     const r = seeded(7);
     for (let i = 0; i < 5; i++) {
       const x = 80 + i * 160 + r() * 30;
-      const y = 820 + r() * 120;
+      const y = Y(820 + r() * 120);
       c.fillStyle = '#ffffff';
       c.fillRect(x - 4, y, 8, 70);
       c.fillStyle = ['#f5923e', '#7cc66d', '#f7cf3d', '#ffffff', '#f2a67e'][i];
@@ -322,9 +326,10 @@ const DRAW = {
   },
 };
 
-/** Draws a background filling `width` pixels (the sheet's height follows). */
-export function drawScene(context, scene, width) {
+/** Draws a background filling `width` × `height` pixels (a tall sheet when no height is given). */
+export function drawScene(context, scene, width, height = width * 1.25) {
   if (!DRAW[scene]) return;
+  H = Math.round((height * W) / width);
   context.save();
   context.scale(width / W, width / W);
   DRAW[scene](context);

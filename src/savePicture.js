@@ -14,12 +14,13 @@ export async function savePicture(source, name, paint = null, scene = null) {
   const size = 1200;
   const canvas = document.createElement('canvas');
   canvas.width = size;
-  canvas.height = size * 1.25;
+  // A wide drawing makes a wide picture; a page or an older drawing is on the tall sheet.
+  canvas.height = source instanceof HTMLCanvasElement ? Math.round((size * source.height) / source.width) : size * 1.25;
   const c = canvas.getContext('2d');
   c.fillStyle = '#fffcf4';
   c.fillRect(0, 0, canvas.width, canvas.height);
   if (source instanceof HTMLCanvasElement) {
-    drawScene(c, scene, canvas.width);
+    drawScene(c, scene, canvas.width, canvas.height);
     c.drawImage(source, 0, 0, canvas.width, canvas.height);
   } else {
     const copy = source.cloneNode(true);
@@ -49,7 +50,7 @@ export async function savePicture(source, name, paint = null, scene = null) {
   if (name) c.fillText(name, size / 2, size * 0.13);
   c.font = '40px "Patrick Hand", cursive';
   c.globalAlpha = 0.55;
-  c.fillText('My Pals Coloring Book', size / 2, size * 1.21);
+  c.fillText('My Pals Coloring Book', size / 2, canvas.height - size * 0.04);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   // In the iPhone/iPad app: the picture goes to the share sheet as a file (Save Image puts it in Photos).
   if (isNativeApp) return shareInApp(canvas, name);

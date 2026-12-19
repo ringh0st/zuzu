@@ -17,6 +17,7 @@ import DrawTray from './components/DrawTray.jsx';
 import Sheet from './components/Sheet.jsx';
 import Sketch from './components/Sketch.jsx';
 import BackButton from './components/BackButton.jsx';
+import TurnPhone from './components/TurnPhone.jsx';
 import Splash from './components/Splash.jsx';
 import Settings from './components/Settings.jsx';
 import Confetti from './components/Confetti.jsx';
@@ -25,8 +26,8 @@ import IdeaBubble from './components/IdeaBubble.jsx';
 import { IDEAS, nextIdea } from './ideas.js';
 import { lessonOf } from './lessons.js';
 import { PAGES } from './pages.js';
-import { PICTURE_PAGES } from './picturePages.js';
-import { BOOKS } from './books.js';
+import { PICTURE_PAGES, loadPictureBooks, picturesOf } from './picturePages.js';
+import { BOOKS, BOOK_IDS } from './books.js';
 import { CRAYONS, GLITTER, canUndo, cleanPage, coloredPageIds, colorFor, isPageDone, paintPart, restoreBook, undoOnPage } from './book.js';
 import { DEFAULT_SIZE, addStroke, clearSketch, isBlank, moveStamp, newSketch, redoStroke, undoStroke } from './sketches.js';
 import { DEFAULT_COLOR } from './palette.js';
@@ -100,7 +101,10 @@ export default function App() {
   const [sketches, setSketches] = useState([]);
   const [paints, setPaints] = useState({}); // crayon painted by hand over big-book pages: { pageId: { strokes, updated } }
   const [bigPages, setBigPages] = useState(null);
-  const [indexes, setIndexes] = useState(() => ({ little: store.get('coloring.page', 0), big: store.get('coloring.page.big', 0), pictures: store.get('coloring.page.pictures', 0) }));
+  const [hasPictureBooks, setHasPictureBooks] = useState(false);
+  const [indexes, setIndexes] = useState(() =>
+    Object.fromEntries(BOOK_IDS.map((id) => [id, store.get(id === 'little' ? 'coloring.page' : `coloring.page.${id}`, 0)])),
+  );
   // home | shelf | gallery { kind } | book { bookId } | page { pageId, from } | sketch { id, from, replay }
   const [view, setView] = useState({ name: 'home' });
   const [wall, setWall] = useState(() => (store.get('coloring.roomWall', 'drawings') === 'pals' ? 'pals' : 'drawings'));
@@ -144,8 +148,8 @@ export default function App() {
   bookRef.current = book;
   const isReduced = useMemo(reducedMotion, []);
 
-  const allPages = useMemo(() => [...PICTURE_PAGES, ...PAGES, ...(bigPages ?? [])], [bigPages]);
-  const pagesOf = (bookId) => (bookId === 'big' ? (bigPages ?? []) : bookId === 'pictures' ? PICTURE_PAGES : PAGES);
+  const allPages = useMemo(() => [...PICTURE_PAGES.filter((p) => p.svg), ...PAGES, ...(bigPages ?? [])], [bigPages, hasPictureBooks]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pagesOf = (bookId) => (bookId === 'big' ? (bigPages ?? []) : bookId === 'little' ? PAGES : picturesOf(bookId));
   const page = view.name === 'page' ? allPages.find((p) => p.id === view.pageId) : null;
   const sketch = view.name === 'sketch' ? sketches.find((s) => s.id === view.id) : null;
   const mode = sketch?.mode === 'create' ? 'create' : 'draw';
@@ -191,12 +195,11 @@ export default function App() {
     });
     // The big book's pages are bigger, so they load on their own once home is up.
     import('./bigPages.js').then((module) => setBigPages(module.BIG_PAGES));
+    loadPictureBooks().then(() => setHasPictureBooks(true));
   }, []);
   useEffect(() => store.set('coloring.book', book), [book]);
   useEffect(() => {
-    store.set('coloring.page', indexes.little);
-    store.set('coloring.page.big', indexes.big);
-    store.set('coloring.page.pictures', indexes.pictures);
+    for (const id of BOOK_IDS) store.set(id === 'little' ? 'coloring.page' : `coloring.page.${id}`, indexes[id]);
   }, [indexes]);
   useEffect(() => store.set('coloring.crayon', crayonId), [crayonId]);
   useEffect(() => store.set('coloring.drawColor', drawColor), [drawColor]);
@@ -240,7 +243,7 @@ export default function App() {
     return go({ name: 'gallery' });
   };
   const openBook = (bookId) => {
-    if (bookId === 'big' && !bigPages) return;
+    if (bookId === 'big' ? !bigPages : bookId !== 'little' && !hasPictureBooks) return;
     start();
     sfx.openCover();
     setIsCoverOpen(isReduced);
@@ -549,6 +552,7 @@ export default function App() {
   return (
     <div className={`desk at-${view.name} ${sketch ? `studio-${mode}` : ''}`}>
       {isSplash && <Splash onDone={hideSplash} />}
+      <TurnPhone />
       <header className="bar">
         <div className="bar-side">
           {view.name === 'home' && (
@@ -614,7 +618,7 @@ export default function App() {
       </header>
       <main className="stage">
         {view.name === 'home' && <Home recent={recentItems} onOpen={openPlace} />}
-        {view.name === 'shelf' && <Shelf isReady={(id) => id !== 'big' || Boolean(bigPages)} onOpenBook={openBook} />}
+        {view.name === 'shelf' && <Shelf isReady={(id) => (id === 'big' ? Boolean(bigPages) : id === 'little' || picturesOf(id).every((p) => p.svg))} onOpenBook={openBook} />}
         {view.name === 'gallery' && (
           <Gallery
             kind={wall}
@@ -651,7 +655,7 @@ export default function App() {
           </div>
         )}
         {page && (
-          <div className="sheet-frame" key={page.id}>
+          <div className={`sheet-frame ${page.wide ? 'wide' : ''}`} key={page.id}>
             <Sheet
               page={page}
               colors={book.colors[page.id]}
@@ -671,7 +675,7 @@ export default function App() {
           </div>
         )}
         {sketch && (
-          <div className={`sheet-frame ${savedAt ? 'kept' : ''}`} key={sketch.id}>
+          <div className={`sheet-frame ${sketch.wide ? 'wide' : ''} ${savedAt ? 'kept' : ''}`} key={sketch.id}>
             <Sketch
               sketch={sketch}
               tool={studioTool}
@@ -687,6 +691,7 @@ export default function App() {
                 lesson={lesson}
                 step={lumiHere.step}
                 hasDrawn={marksNow() > lumiHere.marks}
+                isWide={Boolean(sketch.wide)}
                 onNext={nextStep}
                 onSay={() => say(lesson.steps[lumiHere.step].say)}
                 onStop={() => {

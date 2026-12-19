@@ -6,16 +6,19 @@ import Lumi from './Lumi.jsx';
  * the step again) and the big arrow to the next step, which beckons once something was drawn. The guide is not
  * part of the drawing: it's never saved.
  */
-export default function LessonGuide({ lesson, step, hasDrawn, onNext, onSay, onStop }) {
+export default function LessonGuide({ lesson, step, hasDrawn, isWide = false, onNext, onSay, onStop }) {
   const isLast = step === lesson.steps.length - 1;
   return (
     <>
-      <svg className="lesson-lines" viewBox="0 0 800 1000" preserveAspectRatio="none" aria-hidden="true">
-        {lesson.steps.slice(0, step).map((s, i) => (
-          <path key={i} d={s.d} className="lesson-done" />
-        ))}
-        <path key={`glow-${step}`} d={lesson.steps[step].d} className="lesson-glow" />
-        <path key={`now-${step}`} d={lesson.steps[step].d} className="lesson-now" />
+      {/* Lessons are drawn on the tall sheet; on a wide one the same shapes sit a little smaller in the middle. */}
+      <svg className="lesson-lines" viewBox={isWide ? '0 0 800 640' : '0 0 800 1000'} preserveAspectRatio="none" aria-hidden="true">
+        <g transform={isWide ? 'translate(144 0) scale(0.64)' : undefined}>
+          {lesson.steps.slice(0, step).map((s, i) => (
+            <path key={i} d={s.d} className="lesson-done" />
+          ))}
+          <path key={`glow-${step}`} d={lesson.steps[step].d} className="lesson-glow" />
+          <path key={`now-${step}`} d={lesson.steps[step].d} className="lesson-now" />
+        </g>
       </svg>
       <div className="lesson-bar" role="group" aria-label={`Draw a ${lesson.name}, step ${step + 1} of ${lesson.steps.length}`}>
         <button className="round lesson-stop" onClick={onStop} aria-label="Stop the lesson">

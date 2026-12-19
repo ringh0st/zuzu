@@ -2208,7 +2208,7 @@ button {
 }
 
 /* A tablet or computer held sideways: the dock stands along the right edge, so the sheet gets the full height. */
-@media (orientation: landscape) and (min-width: 900px) and (min-height: 560px) {
+@media (orientation: landscape) and (min-width: 640px) {
   .desk[class*='studio-'] {
     grid-template-columns: minmax(0, 1fr) clamp(280px, 27vw, 340px);
     grid-template-rows: auto minmax(0, 1fr);
@@ -4277,4 +4277,334 @@ body,
 .cover.pictures .pal svg {
   transform: scale(0.82);
   transform-origin: 50% 100%;
+}
+
+/* Wide sheets (owner: the app is held sideways): new drawings and the wide picture pages are 5:4. */
+.sheet-frame.wide {
+  aspect-ratio: 1.25;
+  height: min(100cqh - 16px, (100cqw - 28px) / 1.25);
+}
+.desk[class*='studio-'] .sheet-frame.wide {
+  height: min(100cqh - 4px, (100cqw - 4px) / 1.25);
+}
+.sketch-thumb {
+  object-fit: contain;
+}
+
+/* A phone held sideways: the way back and the sheet's buttons stand in a rail down the left edge, the sheet takes
+   the whole height in the middle and the crayons or tools stand along the right edge. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .desk:is(.at-shelf, .at-book, .at-page, .at-sketch),
+  .desk.at-sketch[class*='studio-'] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .desk:is(.at-shelf, .at-book, .at-page, .at-sketch) .bar {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom))
+      max(var(--space-3), env(safe-area-inset-left));
+  }
+  .desk:is(.at-shelf, .at-book, .at-page, .at-sketch) .bar-side {
+    flex-direction: column;
+  }
+  .desk:is(.at-shelf, .at-book, .at-page, .at-sketch) .stage {
+    grid-column: 2;
+    grid-row: 1;
+    padding: var(--space-2) var(--space-2);
+  }
+  .desk.at-page .tray,
+  .desk.at-sketch .studio-tray {
+    grid-column: 3;
+    grid-row: 1;
+    padding-right: max(var(--space-3), env(safe-area-inset-right));
+  }
+  .desk.at-page .tray {
+    justify-content: center;
+    gap: 6px;
+    padding: env(safe-area-inset-top) max(var(--space-3), env(safe-area-inset-right)) env(safe-area-inset-bottom) var(--space-2);
+  }
+  .desk.at-page .crayon-box {
+    width: 270px;
+    margin: 61px -61px;
+  }
+  .desk.at-sketch .studio-tray {
+    width: clamp(250px, 34vw, 310px);
+    gap: var(--space-2);
+    padding-top: calc(var(--space-2) + env(safe-area-inset-top));
+    --swatch: 34px;
+  }
+  .desk.at-sketch .studio-tray.little {
+    --swatch: 40px;
+  }
+  .desk.at-sketch .color-row {
+    padding-top: var(--space-2);
+  }
+  .desk.at-sketch .studio-tray .tool-btn,
+  .desk.at-sketch .studio-tray.little .tool-btn {
+    flex: none;
+    width: 40px;
+    --tool-h: 92px;
+  }
+  /* Little hands keep big tools: three to a row, two rows. */
+  .desk.at-sketch .studio-tray.little .tool-btn {
+    width: 60px;
+    --tool-h: 84px;
+  }
+  .desk.at-sketch .studio-tray.little > .tool-row:not(.idea-row) {
+    flex-wrap: wrap;
+    max-width: 200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .desk.at-sketch .studio-tray > .tool-row:not(.idea-row) {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 2px;
+    padding: 0;
+  }
+}
+
+/* The new picture books wear their own warm colors: Pal Adventures coral, Pip's Moon a dusky sage, Cloud Whale rose. */
+.cover.adventures .cover-face {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(90, 30, 10, 0.07) 0 1px, transparent 1px 3px), linear-gradient(160deg, #f6a37f, #ec8a63 50%, #dc7350);
+}
+.cover.moon .cover-face {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(20, 50, 30, 0.07) 0 1px, transparent 1px 3px), linear-gradient(160deg, #9cc79a, #7cad7f 50%, #648f6a);
+}
+.cover.nilo .cover-face {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(90, 30, 40, 0.07) 0 1px, transparent 1px 3px), linear-gradient(160deg, #f1b3b5, #e4979c 50%, #d17f86);
+}
+.cover.adventures .subtitle,
+.mini-cover.adventures .mini-label {
+  color: #b85a3a;
+}
+.cover.moon .subtitle,
+.mini-cover.moon .mini-label {
+  color: #4f7a55;
+}
+.cover.nilo .subtitle,
+.mini-cover.nilo .mini-label {
+  color: #ad5b64;
+}
+.mini-cover.adventures {
+  background: #e8835e;
+}
+.mini-cover.moon {
+  background: #78a97b;
+}
+.mini-cover.nilo {
+  background: #df9399;
+}
+/* Wide pictures on a cover sit a little bigger, so they read at a glance. */
+.mini-cover:is(.adventures, .moon, .nilo) .mini-pal {
+  width: 92%;
+}
+/* A wide picture page on its sheet: the picture fills the wide paper under a smaller name. */
+.sheet-frame.wide .sheet-paper:not(.blank) {
+  padding: 2.5% 2.5% 2%;
+}
+.sheet-frame.wide .page-name {
+  font-size: clamp(16px, 4.6cqw, 32px);
+}
+.sheet-frame.wide .art {
+  width: min(96cqw, 88cqh * 1.25);
+  aspect-ratio: 1.25;
+}
+/* Six books: two planks of three, sized by the height there is (the app is held sideways). */
+.shelf {
+  align-content: center;
+  gap: 34px;
+}
+.shelf .shelf-books {
+  gap: clamp(28px, 6vw, 80px);
+}
+@media (max-height: 600px) {
+  .shelf .shelf-book .mini-cover {
+    zoom: 0.84;
+  }
+  .shelf {
+    gap: 28px;
+  }
+}
+@media (max-height: 360px) {
+  .shelf .shelf-book .mini-cover {
+    zoom: 0.76;
+  }
+}
+@media (min-height: 601px) {
+  .shelf .shelf-book .mini-cover {
+    zoom: 1.3;
+  }
+  .shelf {
+    gap: 56px;
+  }
+}
+@media (min-height: 800px) and (min-width: 1000px) {
+  .shelf .shelf-book .mini-cover {
+    zoom: 1.6;
+  }
+}
+
+/* Held upright on the web: only a phone turning on its side (the app itself is for holding sideways). */
+.turn-phone {
+  display: none;
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  .turn-phone {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 28px;
+    background: var(--bg) var(--paper-tex);
+  }
+}
+.turn-device {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 200px;
+  border: 8px solid #5a4030;
+  border-radius: 24px;
+  background: #fffdf9;
+  animation: turn-device 2.6s var(--ease) infinite;
+}
+.turn-device img {
+  width: 80px;
+  rotate: 0deg;
+  animation: turn-pal 2.6s var(--ease) infinite;
+}
+.turn-arrow {
+  width: 64px;
+  height: 64px;
+  fill: none;
+  stroke: var(--orange, #f5923e);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes turn-device {
+  0%,
+  20% {
+    rotate: 0deg;
+  }
+  55%,
+  100% {
+    rotate: -90deg;
+  }
+}
+@keyframes turn-pal {
+  0%,
+  20% {
+    rotate: 0deg;
+  }
+  55%,
+  100% {
+    rotate: 90deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn-device,
+  .turn-device img {
+    animation: none;
+    rotate: -90deg;
+  }
+  .turn-device img {
+    rotate: 90deg;
+  }
+}
+
+/* Dialogs on a phone held sideways: less room above and below, so they spread out sideways and never run off. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .scrim {
+    padding: var(--space-3);
+  }
+  .dialog {
+    max-height: 100%;
+    overflow-y: auto;
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+  .dialog.settings {
+    width: min(620px, 100%);
+  }
+  .dialog.settings .settings-list {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dialog.settings .settings-list li + li {
+    border-top: 0;
+  }
+  .dialog.settings .settings-list li:nth-child(n + 3) {
+    border-top: var(--border);
+  }
+  .desk.at-sketch .studio-tray.little .swatches {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 250px;
+    margin: 0 auto;
+    gap: 4px;
+  }
+  .desk.at-sketch .studio-tray.little .tool-btn {
+    --tool-h: 94px;
+  }
+  .desk.at-sketch .studio-tray.little > .tool-row:not(.idea-row) {
+    row-gap: 4px;
+  }
+}
+/* On a phone held sideways the tray clips what sticks out of it, so the colors card floats over the sheet instead,
+   and a long row of tools slides sideways. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .desk.at-sketch .more-colors {
+    position: fixed;
+    top: 50%;
+    right: calc(clamp(250px, 34vw, 310px) + 12px);
+    bottom: auto;
+    z-index: 20;
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    padding: var(--space-3);
+    gap: var(--space-3);
+  }
+  .desk.at-sketch .studio-tray:not(.little) > .tool-row:not(.idea-row) {
+    overflow-x: auto;
+    justify-content: safe center;
+  }
+}
+/* More tools on a phone held sideways: tabs in one row, smaller colors in two rows, so the tools still show. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .desk.at-sketch .studio-tray:not(.little) {
+    --swatch: 27px;
+  }
+  .desk.at-sketch .studio-tray:not(.little) .tray-tabs {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .desk.at-sketch .studio-tray:not(.little) .tray-tab {
+    height: 38px;
+  }
+  .desk.at-sketch .studio-tray:not(.little) .swatches {
+    gap: 3px;
+  }
+  .desk.at-sketch .studio-tray:not(.little) :is(.size-btn, .more-btn) {
+    width: 40px;
+    height: 40px;
+  }
+  .desk.at-sketch .studio-tray:not(.little) .color-row {
+    padding-top: var(--space-1);
+    gap: var(--space-1);
+  }
+  .desk.at-sketch .studio-tray .swatch {
+    width: var(--swatch);
+    height: var(--swatch);
+  }
 }

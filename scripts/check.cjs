@@ -10,7 +10,7 @@ const assert = (ok, what) => {
 };
 (async () => {
   const b = await chromium.launch();
-  const c = await b.newContext({ ...devices['iPhone 13'] });
+  const c = await b.newContext({ ...devices['iPhone 13 landscape'] });
   const p = await c.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -145,10 +145,10 @@ const assert = (ok, what) => {
   assert(px > 2000, 'big page: painting by hand shows');
   await p.waitForTimeout(4000);
   assert((await paintPixels()) > px * 0.9, 'big page: the paint is still there seconds later');
-  await p.setViewportSize({ width: 390, height: 640 });
+  await p.setViewportSize({ width: 700, height: 360 });
   await p.waitForTimeout(500);
   assert((await paintPixels()) > 1000, 'big page: the paint survives the screen changing size');
-  await p.setViewportSize({ width: 390, height: 664 });
+  await p.setViewportSize({ width: 750, height: 342 });
   await p.waitForTimeout(300);
   // Looking closer: two fingers pinch apart to zoom in, the small button goes back to the whole page.
   await pinch();

@@ -12,12 +12,16 @@ import { drawBrush } from './brushes.js';
 
 export const SKETCH_W = 800;
 export const SKETCH_H = 1000;
+/** New drawings are wide (owner: the app is held sideways), 800×640; drawings from before 1.9 stay 800×1000. */
+export const WIDE_H = 640;
+/** How tall a drawing's sheet is, in the same units as its 800 width. */
+export const sheetHeight = (sketch) => (sketch?.wide ? WIDE_H : SKETCH_H);
 
 /** Crayon widths: thin for details (a 7-year-old's eyes and windows), medium, and a fat one for little hands. */
 export const SIZES = [12, 26, 48];
 export const DEFAULT_SIZE = 1;
 
-export const newSketch = (id = `s${Date.now().toString(36)}`) => ({ id, strokes: [], updated: Date.now(), created: Date.now() });
+export const newSketch = (id = `s${Date.now().toString(36)}`) => ({ id, wide: true, strokes: [], updated: Date.now(), created: Date.now() });
 
 export const addStroke = (sketch, stroke) => ({ ...sketch, strokes: [...sketch.strokes, stroke], updated: Date.now() });
 export const undoStroke = (sketch) => ({ ...sketch, strokes: sketch.strokes.slice(0, -1), updated: Date.now() });
@@ -53,7 +57,7 @@ export function drawStrokes(context, strokes, width, { paint = (_, color) => col
   }
   if (background) {
     context.fillStyle = paint(context, background.c, 'fill');
-    context.fillRect(0, 0, width, (width / SKETCH_W) * SKETCH_H);
+    context.fillRect(0, 0, width, context.canvas?.height ?? (width / SKETCH_W) * SKETCH_H);
   }
   let left = limit;
   for (const [i, mark] of strokes.entries()) {

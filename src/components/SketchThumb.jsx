@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { loadStickerImages } from '../stamps.js';
-import { PICTURE_H, PICTURE_W, later, made, paint } from '../sketchPictures.js';
+import { PICTURE_W, later, made, paint, pictureHeight } from '../sketchPictures.js';
 
 /** A free drawing as a small picture (on Home's gallery card and the walls). */
 export default function SketchThumb({ sketch }) {
@@ -10,6 +10,7 @@ export default function SketchThumb({ sketch }) {
     const show = (picture) => {
       const c = canvas.current;
       if (!isOn || !c) return;
+      if (c.height !== picture.height) c.height = picture.height;
       const context = c.getContext('2d');
       context.clearRect(0, 0, c.width, c.height);
       context.drawImage(picture, 0, 0);
@@ -30,5 +31,5 @@ export default function SketchThumb({ sketch }) {
       isOn = false;
     };
   }, [sketch]);
-  return <canvas ref={canvas} width={PICTURE_W} height={PICTURE_H} className="sketch-thumb" aria-hidden="true" />;
+  return <canvas ref={canvas} width={PICTURE_W} height={pictureHeight(sketch)} className="sketch-thumb" aria-hidden="true" />;
 }

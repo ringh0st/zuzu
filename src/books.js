@@ -11,8 +11,37 @@ export const BOOKS = {
     subtitle: 'Big shapes to color',
     cover: 'pictures',
     canPaint: false,
-    coverPictures: ['fish', 'kitten', 'rocket'],
+    coverPictures: ['tiny-01', 'tiny-02', 'tiny-03'],
     contents: 'My pictures',
+  },
+  // Owner: "kids today are smart": a Pal in a little story with a surprise hidden somewhere, on wide pages.
+  adventures: {
+    id: 'adventures',
+    title: 'Pal Adventures',
+    subtitle: 'Find the surprise',
+    cover: 'pictures adventures',
+    canPaint: false,
+    coverPictures: ['pals-06', 'pals-01', 'pals-21'],
+    contents: 'Adventures',
+  },
+  // Two stories, ten pages each, the same friends and places on every page.
+  moon: {
+    id: 'moon',
+    title: "Pip's Moon",
+    subtitle: 'A story to color',
+    cover: 'pictures moon',
+    canPaint: false,
+    coverPictures: ['moon-02', 'moon-01', 'moon-10'],
+    contents: 'The story',
+  },
+  nilo: {
+    id: 'nilo',
+    title: 'Cloud Whale',
+    subtitle: 'A story to color',
+    cover: 'pictures nilo',
+    canPaint: false,
+    coverPictures: ['nilo-03', 'nilo-08', 'nilo-10'],
+    contents: 'The story',
   },
   little: {
     id: 'little',

@@ -111,9 +111,10 @@ test('every Picture Book page matches its drawing', async () => {
       page.colors.map((_, i) => i),
       `${page.id}: one color per part, parts numbered 0…n`,
     );
-    assert.match(svg, /viewBox="0 0 800 1000"/, `${page.id} is on the 4:5 sheet`);
+    assert.match(svg, page.wide ? /viewBox="0 0 1000 800"/ : /viewBox="0 0 800 1000"/, `${page.id} is on its sheet (4:5, or 5:4 when wide)`);
     assert.ok(['little', 'growing', 'big'].includes(page.level), `${page.id} has a level`);
-    const [low, high] = { little: [3, 8], growing: [8, 20], big: [15, 80] }[page.level];
+    // Story and Pal pages are whole scenes, with more parts than a single picture.
+    const [low, high] = { little: [3, 8], growing: [8, 20], big: [15, 160] }[page.level];
     assert.ok(parts.length >= low && parts.length <= high, `${page.id}: ${parts.length} parts fits its level`);
   }
 });

@@ -146,7 +146,7 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
       const ratio = canvasRatio(box.offsetWidth, box.offsetHeight, lens.zoom);
       c.width = Math.round(box.offsetWidth * ratio);
       c.height = Math.round(box.offsetHeight * ratio);
-      drawScene(c.getContext('2d'), sketch.scene, c.width);
+      drawScene(c.getContext('2d'), sketch.scene, c.width, c.height);
     };
     draw();
     const observer = new ResizeObserver(draw);
@@ -181,7 +181,7 @@ export default function Sketch({ sketch, tool, pickColor, canvasRef, isReplaying
 
   return (
     <Zoomable lens={lens}>
-      <div ref={holder} className={`sheet-paper lifted blank ${tool.kind === 'draw' ? '' : 'stamping'} ${tool.brush === 'eraser' && tool.kind === 'draw' ? 'erasing' : ''}`} {...handlers}>
+      <div ref={holder} className={`sheet-paper lifted blank ${sketch.wide ? 'wide' : ''} ${tool.kind === 'draw' ? '' : 'stamping'} ${tool.brush === 'eraser' && tool.kind === 'draw' ? 'erasing' : ''}`} {...handlers}>
         {sketch.scene && <canvas ref={sceneCanvas} className="sketch-canvas scene-layer" aria-hidden="true" />}
         <canvas ref={canvasRef} className="sketch-canvas" aria-label="A sheet to draw on" />
         {/* With the mirror on, a dotted line down the middle shows where the drawing is mirrored. */}
