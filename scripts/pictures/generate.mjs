@@ -147,9 +147,9 @@ const THEMES = {
   ],
   // Owner: pages for 3 to 5 year olds, simpler: one big friend, one thing, almost nothing behind.
   little: [
-    'a happy baby whale jumping out of one big wave, a big round sun and one cloud in the sky',
-    'a chubby bunny sitting and hugging one giant strawberry, two big flowers beside it',
-    'a baby dinosaur peeking out of its cracked egg, waving, one big leaf and one round stone beside it',
+    'a happy baby whale leaping over one big smooth wave, its water spout one simple round puff, a big round sun and one big cloud',
+    'a chubby bunny sitting on a little round hill hugging one giant smooth strawberry (no seeds), one big flower on each side',
+    'a baby dinosaur sitting in its big cracked egg, waving, with its little tail curling over the egg\'s edge, one big leaf and one round stone beside it',
   ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
@@ -241,9 +241,13 @@ ${cast.map((c) => `- ${c}`).join('\n')}
 Show only the place this scene happens in.${scene.includes('door') ? '' : " Nilo's round wooden door is NOT in this picture."}`;
 };
 
-const SIMPLE = `Style: a simple, bold coloring page for little children, like the first pages of a toddler's coloring book. One big, cute, chubby creature in the middle, filling most of the page, with a big friendly smile and big round eyes. Very few things around it, each big and simple. Almost no background: plain white around, a simple ground line at most. Only the creature has a face.
+const SIMPLE = `Style: a bold, simple coloring page for little children (3 to 5), like the best toddler coloring books: one big, adorable, chubby baby creature in the middle in a sweet, lively pose, filling most of the page, with a big happy smile and big round eyes (solid black with one white shine). Only the creature has a face.
 
-Lines: very thick, even, smooth black outlines, all the same thickness. Big simple round shapes; no small parts, no thin parts, no details inside the shapes.
+Lines: very thick, smooth, even black outlines, like a fat marker, all the same thickness. Big, soft, round shapes.
+
+Every shape is big, at least as big as a child's fingertip on a phone: no dots, seeds, spots, stripes, droplets, little splashes, whiskers, eyelashes, tiny leaves, tiny toes or small details inside shapes. Put a line inside a shape only where it makes a big new area to color (a tummy, an ear inside, a wing).
+
+The page around the creature is split into 2 to 4 big simple areas to color (sky and a hill, sky and the sea, a ground and a big sun), so the whole page can be colored, never small leftover bits.
 
 `;
 const promptFor = (scene, theme) => `Create one children's coloring page for ${age.who}. Black and white line art only.
