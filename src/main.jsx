@@ -19,6 +19,10 @@ import { isNativeApp } from './lib/platform.js';
 // (Not in the iPhone/iPad app: its pages come with the app, and App Store updates bring new ones.)
 if (import.meta.env.PROD && !isNativeApp) startAutoUpdate({ isBusy: () => false, reloadedKey: 'coloring.reloadedFor' });
 
+// On the web, a guest's drawings live only in this browser: ask it to keep them (Safari may otherwise clear a site
+// left unvisited for a while). Best effort; the iPhone/iPad app keeps its storage anyway.
+if (!isNativeApp) navigator.storage?.persist?.().catch(() => {});
+
 kept.then(() => {
   installPaint();
   createRoot(document.getElementById('root')).render(
