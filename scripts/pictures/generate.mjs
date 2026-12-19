@@ -151,7 +151,7 @@ const THEMES = {
     'a chubby bunny sitting on a little round hill hugging one giant carrot with three big leaves on top, one big flower on each side',
     'a baby dinosaur sitting in its big cracked egg, waving with one hand, the other hand on the egg\'s edge, one big plain leaf (no veins) and one round stone beside it',
     'a baby bear in a round bathtub full of big round bubbles, holding a big rubber duck, a big towel hanging beside the tub, a tiled floor in big squares',
-    'a bunny in a big chef hat holding up a big round cake with a cherry on top, a big mixing bowl and a big spoon on the kitchen table, a round window behind',
+    'a bunny with BOTH long ears sticking up out of the top of its big chef hat, holding up a big round cake with a cherry on top, a big mixing bowl and a big spoon on the kitchen table, a round window behind',
     'a baby dinosaur holding the strings of three big balloons, standing on a round hill beside one big round tree, one big cloud in the sky',
   ],
   forest: [
