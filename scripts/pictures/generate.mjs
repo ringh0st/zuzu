@@ -153,6 +153,9 @@ const THEMES = {
     'a baby bear in a round bathtub full of big round bubbles, holding a big rubber duck, a big towel hanging beside the tub, a tiled floor in big squares',
     'a bunny with BOTH long ears sticking up out of the top of its big chef hat, holding up a big round cake with a cherry on top, a big mixing bowl and a big spoon on the kitchen table, a round window behind',
     'a baby dinosaur holding the strings of three big balloons, standing on a round hill beside one big round tree, one big cloud in the sky',
+    'a bunny astronaut in a round space helmet watering carrots growing in a little garden on the moon, a round rocket parked beside it, a big ringed planet and two big stars in the sky; the surprise: a smiling alien peeking out of a crater',
+    'a baby bear firefighter on a little red fire truck with a ladder, helping a kitten down from a round tree, a big water hose; the surprise: a bird nest with one egg in the tree',
+    'a baby dinosaur pirate captain with a pirate hat steering a little wooden boat with one big sail, its parrot friend on its shoulder, a treasure chest in the boat and a small island with one palm tree ahead; the surprise: a friendly whale tail in the waves',
   ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
@@ -170,7 +173,7 @@ const THEMES = {
 
 // How much detail, by the child's age.
 const AGES = {
-  3: { who: 'a 3 to 5 year old', shapes: '8 to 15 big shapes in the whole picture, the creature big and in front', simple: true },
+  3: { who: 'a smart, curious 3 to 5 year old', shapes: '20 to 30 big shapes in the whole picture, the creatures big and in front', simple: true },
   5: { who: 'a 5-year-old', shapes: '18 to 30 shapes in the whole picture' },
   7: { who: 'a 7-year-old', shapes: '30 to 50 shapes in the whole picture' },
   9: {
@@ -244,9 +247,9 @@ ${cast.map((c) => `- ${c}`).join('\n')}
 Show only the place this scene happens in.${scene.includes('door') ? '' : " Nilo's round wooden door is NOT in this picture."}`;
 };
 
-const SIMPLE = `Style: a "bold and easy" cozy coloring book page, the kind kids and parents love: chunky, rounded, hand-drawn lines with a little charm (not stiff clip art, not vector-perfect), a cozy happy feeling. One big, adorable, chubby baby creature with real personality, doing something fun and cozy, filling most of the page: a big happy face, big round eyes (solid black with one white shine), small rosy cheeks drawn as outlined ovals, a little blush of joy in the pose. Only the creature has a face.
+const SIMPLE = `Style: a "bold and easy" cozy coloring book page, the kind kids and parents love: chunky, rounded, hand-drawn lines with a little charm (not stiff clip art, not vector-perfect), a happy feeling. Kids today are smart and curious, so the page is not babyish: it has a fun, imaginative idea, a little story a child can tell about it, and one funny surprise to find (chosen to fit the scene). One or two adorable, chubby baby creatures with real personality, big and in front, really doing the action together: big happy faces, big round eyes (solid black with one white shine), small rosy cheeks drawn as outlined ovals. Only the creatures have faces.
 
-Around it 2 to 4 big cute props that belong to the activity (chunky and rounded: a big cup, a big bowl, big bubbles, a big rug, a big window), and a simple cozy setting split into a few big areas (a floor and a wall, a hill and the sky), so the whole page can be colored with no small leftover bits.
+Around them 4 to 6 big, cute things that belong to the idea (chunky and rounded), and a clear setting split into a few big areas (a floor and a wall, a hill and the sky), so the whole page can be colored with no small leftover bits.
 
 Lines: very thick, smooth and even, like a fat marker, rounded ends. Every shape is big, at least as big as a child's fingertip on a phone: no dots, seeds, spots, stripes, droplets, little splashes, whiskers, eyelashes, tiny leaves, tiny toes, sun rays, leaf veins or small details inside shapes. Put a line inside a shape only where it makes a big new area to color (a tummy, an ear inside, a frosting drip).
 
