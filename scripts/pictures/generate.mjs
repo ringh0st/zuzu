@@ -148,8 +148,8 @@ const THEMES = {
   // Owner: pages for 3 to 5 year olds, simpler: one big friend, one thing, almost nothing behind.
   little: [
     'a happy baby whale leaping over one big smooth wave, its water spout one simple round puff, a big round sun and one big cloud',
-    'a chubby bunny sitting on a little round hill hugging one giant smooth strawberry (no seeds), one big flower on each side',
-    'a baby dinosaur sitting in its big cracked egg, waving, with its little tail curling over the egg\'s edge, one big leaf and one round stone beside it',
+    'a chubby bunny sitting on a little round hill hugging one giant carrot with three big leaves on top, one big flower on each side',
+    'a baby dinosaur sitting in its big cracked egg, waving with one hand, the other hand on the egg\'s edge, one big plain leaf (no veins) and one round stone beside it',
   ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
@@ -247,7 +247,7 @@ Lines: very thick, smooth, even black outlines, like a fat marker, all the same 
 
 Every shape is big, at least as big as a child's fingertip on a phone: no dots, seeds, spots, stripes, droplets, little splashes, whiskers, eyelashes, tiny leaves, tiny toes or small details inside shapes. Put a line inside a shape only where it makes a big new area to color (a tummy, an ear inside, a wing).
 
-The page around the creature is split into 2 to 4 big simple areas to color (sky and a hill, sky and the sea, a ground and a big sun), so the whole page can be colored, never small leftover bits.
+The page around the creature is split into 2 to 4 big simple areas to color (sky and a hill, sky and the sea, a ground and a big sun; a sun is a plain circle without rays), so the whole page can be colored, never small leftover bits.
 
 `;
 const promptFor = (scene, theme) => `Create one children's coloring page for ${age.who}. Black and white line art only.
