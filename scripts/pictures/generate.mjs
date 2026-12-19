@@ -161,7 +161,7 @@ const THEMES = {
   pals: [
     'Mochi the kitten as a little submarine captain, waving from the big round window of a round submarine under the sea, a friendly octopus waving back, two big fish and a treasure chest on the sand; the surprise: a little crab peeking out of the treasure chest',
     'Bruno and Waffles running a little lemonade stand with a striped roof, a big jug and cups, a sign with a lemon picture; the surprise: a squirrel sneaking a lemon',
-    'Leo driving a little steam train with one round chimney, Peep riding in the wagon behind, tracks over a hill; the surprise: a cow waiting at the crossing',
+    'Leo driving a little steam train with one round chimney at the front, Peep riding in the open wagon pulled BEHIND the engine (the engine goes first), tracks over a hill; the surprise: a cow waiting at the crossing',
     'Bamboo and Squeak having a tea party in a treehouse with a round door, a teapot, two cups and a plate of round cookies; the surprise: a bird stealing a cookie',
     'Hoot reading a big storybook to Peep and Squeak at bedtime, all cozy on a big pillow under a lamp, a round window with a crescent moon and outlined stars',
     'Ribbit and Coral surfing together on one big surfboard on a big curling wave, the sun and one cloud above; the surprise: a seagull riding the wave too',
@@ -263,7 +263,7 @@ const STORIES = {
 // and each one's own Baby drawing (art/stories/pals/<id>.png, from prism's src/assets/pals/drawn/<id>-1.svg) goes with the request.
 const PALS = {
   Aurora: ['aurora', 'a little arctic fox kit with pointed ears, a small round dot mark on the forehead and a curled fluffy tail'],
-  Bamboo: ['bamboo', 'a giant panda cub with round ears, eye patches and arms drawn as outlines, holding a bamboo stalk'],
+  Bamboo: ['bamboo', 'a giant panda cub (clearly a panda, never a plain bear): big oval patches around both eyes, round ears, and arms and legs, each drawn as its own big outlined shape (not filled), holding a bamboo stalk'],
   Bruno: ['bruno', 'a chubby bear cub with round ears and a round light muzzle'],
   Buzz: ['buzz', 'a round egg-shaped bee with two antennae with round tips, two small wings and one stripe at the bottom'],
   Coral: ['coral', 'an axolotl with a wide round head, three frilly gills on each side of the head, a small body and a tail'],
