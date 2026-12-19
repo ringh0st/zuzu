@@ -160,6 +160,26 @@ const THEMES = {
   // Pages with a Pal from Lumipals (see STORIES.pals).
   pals: [
     'Mochi the kitten as a little submarine captain, waving from the big round window of a round submarine under the sea, a friendly octopus waving back, two big fish and a treasure chest on the sand; the surprise: a little crab peeking out of the treasure chest',
+    'Bruno and Waffles running a little lemonade stand with a striped roof, a big jug and cups, a sign with a lemon picture; the surprise: a squirrel sneaking a lemon',
+    'Leo driving a little steam train with one round chimney, Peep riding in the wagon behind, tracks over a hill; the surprise: a cow waiting at the crossing',
+    'Bamboo and Squeak having a tea party in a treehouse with a round door, a teapot, two cups and a plate of round cookies; the surprise: a bird stealing a cookie',
+    'Hoot reading a big storybook to Peep and Squeak at bedtime, all cozy on a big pillow under a lamp, a round window with a crescent moon and outlined stars',
+    'Ribbit and Coral surfing together on one big surfboard on a big curling wave, the sun and one cloud above; the surprise: a seagull riding the wave too',
+    'Storm as a superhero in a cape and mask, flying over little round houses and holding a runaway balloon; the surprise: a cat waving from a roof',
+    'Maple painting a rainbow on a canvas on an easel in the garden, a paint palette and a jar of brushes, Shelly watching with a paint spot on her shell; the surprise: a butterfly landing on the canvas',
+    'Aurora and Waddles building a snowman with a carrot nose and a scarf, snowy hills and one pine tree; the surprise: a bunny peeking out of a snow pile',
+    'Otto as a chef in a big chef hat flipping a pancake high in the air in the kitchen, a stack of pancakes on a plate, Waffles waiting at the table with a fork; the surprise: a pancake landing on the cat bowl',
+    'Buzz as a mail carrier with a mail bag, flying letters to little houses made from flowers; the surprise: a ladybug waving from a flower window',
+    'Fawn and Bruno camping: a little tent, a small campfire of logs, toasting marshmallows on sticks, Hoot watching from a tree branch; the surprise: a hedgehog peeking out of the tent',
+    'Puff the little cloud raining on Shelly\'s garden of big round vegetables and flowers, Shelly holding a watering can; the surprise: a worm with an umbrella',
+    'Mochi as a doctor with a stethoscope, putting a big bandage on Peep\'s wing, a little doctor\'s bag and a chart with a heart on the wall; the surprise: a teddy bear with a bandage too',
+    'Leo and Storm playing soccer on a field with a goal and a big round ball, Leo kicking and Storm jumping in the goal; the surprise: a mole popping up from a hole by the goal',
+    'Waddles selling ice cream from a little cart with a striped umbrella, Squeak holding a huge cone with three scoops; the surprise: a seagull eyeing the ice cream',
+    'Coral teaching a class of little fish under the sea, a shell blackboard with a drawing of a starfish, the fish sitting on rocks like desks; the surprise: an octopus with eight arms raising one to answer',
+    'Ribbit as a magician in a top hat on a little stage with curtains, pulling a bunny out of the hat, Peep and Squeak clapping in the front row; the surprise: a dove flying out of Ribbit\'s sleeve',
+    'Bamboo growing a giant pumpkin in the garden, Maple pushing a wheelbarrow beside it, a fence and a big sun; the surprise: a mouse living in a little door in the pumpkin',
+    'Hoot and Aurora looking through a big telescope on a hill at night, a big crescent moon and outlined stars in a white sky; the surprise: a shooting star with a smiling comet tail',
+    'Waffles and Fawn flying in a hot air balloon with a basket over round hills and a river, Waffles holding binoculars; the surprise: a bird family nest on the balloon\'s rope',
   ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
@@ -238,13 +258,38 @@ const STORIES = {
       'The story happens in high summer, in daylight (page 10 at sunset), in one green valley: tall pine trees, round mossy boulders, ferns, a waterfall falling down a cliff into a river, a calm lake, a forest of giant mushrooms, and a rocky mountain with steep stone steps. The Sky Island floats high above the mountain: a round grassy island with a little stone arch and a single round tree on top, and roots hanging under it. Nilo\'s home is a round wooden door with a round window in the cliff beside the waterfall. The map is one rolled-up paper map tied with a ribbon. No snow anywhere.',
     rules: (scene) => `Show only the place this scene happens in.${scene.includes('door') ? '' : " Nilo's round wooden door is NOT in this picture."}`,
   },
-  // The Pals from Lumipals (owner: "one image with one of our Lumipals"); the reference is the Pal's own drawing.
-  pals: {
-    cast: [
-      'Mochi: the kitten in the reference picture, drawn exactly like it: a big round head wider than the body, two pointed ears, a small crescent moon mark on the forehead, big round eyes, a round white muzzle with a tiny heart nose, fluffy cheek tufts on both sides of the face, a small round chubby body, round paws and a short curled tail',
-    ],
-  },
 };
+// The Pals from Lumipals (owner: "one image with one of our Lumipals", then "20 more"): a page names its Pals,
+// and each one's own Baby drawing (art/stories/pals/<id>.png, from prism's src/assets/pals/drawn/<id>-1.svg) goes with the request.
+const PALS = {
+  Aurora: ['aurora', 'a little arctic fox kit with pointed ears, a small round dot mark on the forehead and a curled fluffy tail'],
+  Bamboo: ['bamboo', 'a giant panda cub with round ears, eye patches and arms drawn as outlines, holding a bamboo stalk'],
+  Bruno: ['bruno', 'a chubby bear cub with round ears and a round light muzzle'],
+  Buzz: ['buzz', 'a round egg-shaped bee with two antennae with round tips, two small wings and one stripe at the bottom'],
+  Coral: ['coral', 'an axolotl with a wide round head, three frilly gills on each side of the head, a small body and a tail'],
+  Fawn: ['fawn', 'a deer fawn with big pointed ears, two tiny antler nubs and outlined spots on its back'],
+  Hoot: ['hoot', 'a round fluffy owl with two ear tufts, a big face disk, a small beak and wings at the sides'],
+  Leo: ['leo', 'a lion cub with a small fluffy mane, a tiny star mark on the forehead and a tufted tail'],
+  Maple: ['maple', 'a red panda with pointed ears, white cheek marks and a ringed tail (rings as outlines)'],
+  Mochi: ['mochi', 'a kitten with a big round head wider than the body, two pointed ears, a small crescent moon mark on the forehead, a round white muzzle with a tiny heart nose, fluffy cheek tufts on both sides of the face, round paws and a short curled tail'],
+  Otto: ['otto', 'an otter with a round smooth head, small ears and a round light muzzle'],
+  Peep: ['peep', 'a round chick with one curl on top, sitting in the bottom half of its cracked eggshell'],
+  Puff: ['puff', 'a little puffy cloud with a happy face and one small curl on top'],
+  Ribbit: ['ribbit', 'a frog with a wide head, two round eye domes on top, a big wide smile and folded legs with webbed feet'],
+  Shelly: ['shelly', 'a snail with a tall soft body, two eye stalks with round tips and a spiral shell on its back'],
+  Squeak: ['squeak', 'a mouse with big round ears and a long thin tail'],
+  Storm: ['storm', 'a tiger cub with a small lightning-bolt mark on the forehead and stripes as outlines'],
+  Waddles: ['waddles', 'a fluffy round baby penguin with a tuft on top, a white face and a small beak'],
+  Waffles: ['waffles', 'a puppy with short floppy ears, a patch over one eye (as an outline), a little tongue out and a tuft on top'],
+};
+const palsIn = (scene) => Object.keys(PALS).filter((name) => new RegExp(`\\b${name}\\b`).test(scene));
+const palText = (scene) => {
+  const names = palsIn(scene);
+  return `\n\nThe characters named ${names.join(', ')} are Pals from a game. The reference pictures show them, one picture per Pal in this order: ${names.join(', ')}. Draw each Pal exactly like its reference picture (the same head shape, ears, marks and tail), as black and white line art:
+${names.map((n) => `- ${n}: ${PALS[n][1]}`).join('\n')}
+Make a completely new picture of the scene, not a copy of the references. Any other creatures named in the scene are not Pals and look like ordinary cute animals.`;
+};
+
 // Only the characters a page names are described and drawn (the reference shows the whole cast, which put everyone on every page).
 const storyText = (scene, theme) => {
   const story = STORIES[theme];
@@ -266,7 +311,7 @@ Lines: very thick, smooth and even, like a fat marker, rounded ends. Every shape
 `;
 const promptFor = (scene, theme) => `Create one children's coloring page for ${age.who}. Black and white line art only.
 
-Scene: ${scene}.${storyText(scene, theme)}
+Scene: ${scene}.${theme === 'pals' ? palText(scene) : storyText(scene, theme)}
 
 ${age.simple ? SIMPLE : theme === 'winter' ? KAWAII : STORYBOOK}Made for small hands:
 - ${age.shapes}.
@@ -294,7 +339,7 @@ const request = (prompt, reference) => {
   }
   const form = new FormData();
   for (const [key, value] of Object.entries({ model, prompt, size: '1536x1024', quality, n: '1' })) form.append(key, value);
-  form.append('image[]', new Blob([reference], { type: 'image/png' }), 'reference.png');
+  for (const [n, picture] of [reference].flat().entries()) form.append('image[]', new Blob([picture], { type: 'image/png' }), `reference-${n}.png`);
   return fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers, body: form });
 };
 
@@ -348,7 +393,12 @@ for (const [i, job] of jobs.entries()) {
   const id = `ai${stamp}-${job.theme}-${job.n}`;
   console.log(`${i + 1}/${jobs.length} (${job.theme}): ${job.scene}`);
   try {
-    writeFileSync(join(ART, `${id}.png`), await draw(promptFor(job.scene, job.theme), references[job.theme]));
+    writeFileSync(join(ART, `${id}.png`), await draw(
+        promptFor(job.scene, job.theme),
+        job.theme === 'pals'
+          ? palsIn(job.scene).map((n) => readFileSync(join(root, 'art/stories/pals', `${PALS[n][0]}.png`)))
+          : references[job.theme],
+      ));
     const name = `${job.theme[0].toUpperCase()}${job.theme.slice(1)} ${job.n}`;
     writeFileSync(join(ART, `${id}.json`), `${JSON.stringify({ name, category: job.theme, wide: true, idea: job.scene })}\n`);
     made.push(id);
