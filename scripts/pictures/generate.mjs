@@ -150,6 +150,9 @@ const THEMES = {
     'a happy baby whale leaping over one big smooth wave, its water spout one simple round puff, a big round sun and one big cloud',
     'a chubby bunny sitting on a little round hill hugging one giant carrot with three big leaves on top, one big flower on each side',
     'a baby dinosaur sitting in its big cracked egg, waving with one hand, the other hand on the egg\'s edge, one big plain leaf (no veins) and one round stone beside it',
+    'a baby bear in a round bathtub full of big round bubbles, holding a big rubber duck, a big towel hanging beside the tub, a tiled floor in big squares',
+    'a bunny in a big chef hat holding up a big round cake with a cherry on top, a big mixing bowl and a big spoon on the kitchen table, a round window behind',
+    'a baby dinosaur holding the strings of three big balloons, standing on a round hill beside one big round tree, one big cloud in the sky',
   ],
   forest: [
     'a fox, a bunny and a hedgehog having a picnic on a tree stump, with big trees and mushrooms',
@@ -241,13 +244,11 @@ ${cast.map((c) => `- ${c}`).join('\n')}
 Show only the place this scene happens in.${scene.includes('door') ? '' : " Nilo's round wooden door is NOT in this picture."}`;
 };
 
-const SIMPLE = `Style: a bold, simple coloring page for little children (3 to 5), like the best toddler coloring books: one big, adorable, chubby baby creature in the middle in a sweet, lively pose, filling most of the page, with a big happy smile and big round eyes (solid black with one white shine). Only the creature has a face.
+const SIMPLE = `Style: a "bold and easy" cozy coloring book page, the kind kids and parents love: chunky, rounded, hand-drawn lines with a little charm (not stiff clip art, not vector-perfect), a cozy happy feeling. One big, adorable, chubby baby creature with real personality, doing something fun and cozy, filling most of the page: a big happy face, big round eyes (solid black with one white shine), small rosy cheeks drawn as outlined ovals, a little blush of joy in the pose. Only the creature has a face.
 
-Lines: very thick, smooth, even black outlines, like a fat marker, all the same thickness. Big, soft, round shapes.
+Around it 2 to 4 big cute props that belong to the activity (chunky and rounded: a big cup, a big bowl, big bubbles, a big rug, a big window), and a simple cozy setting split into a few big areas (a floor and a wall, a hill and the sky), so the whole page can be colored with no small leftover bits.
 
-Every shape is big, at least as big as a child's fingertip on a phone: no dots, seeds, spots, stripes, droplets, little splashes, whiskers, eyelashes, tiny leaves, tiny toes or small details inside shapes. Put a line inside a shape only where it makes a big new area to color (a tummy, an ear inside, a wing).
-
-The page around the creature is split into 2 to 4 big simple areas to color (sky and a hill, sky and the sea, a ground and a big sun; a sun is a plain circle without rays), so the whole page can be colored, never small leftover bits.
+Lines: very thick, smooth and even, like a fat marker, rounded ends. Every shape is big, at least as big as a child's fingertip on a phone: no dots, seeds, spots, stripes, droplets, little splashes, whiskers, eyelashes, tiny leaves, tiny toes, sun rays, leaf veins or small details inside shapes. Put a line inside a shape only where it makes a big new area to color (a tummy, an ear inside, a frosting drip).
 
 `;
 const promptFor = (scene, theme) => `Create one children's coloring page for ${age.who}. Black and white line art only.
