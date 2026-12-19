@@ -4326,9 +4326,21 @@ body,
     gap: 6px;
     padding: env(safe-area-inset-top) max(var(--space-3), env(safe-area-inset-right)) env(safe-area-inset-bottom) var(--space-2);
   }
+  /* On its side on every phone (the SE and iPhone 8 are under 700px wide), and shorter on a short screen so Undo fits under it. */
+  .desk.at-page .tray {
+    flex-direction: column;
+    align-items: center;
+  }
   .desk.at-page .crayon-box {
-    width: 270px;
-    margin: 61px -61px;
+    --long: min(270px, calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    flex: none;
+    width: var(--long);
+    height: 148px;
+    margin: calc((var(--long) - 148px) / 2) calc((148px - var(--long)) / 2);
+    transform: rotate(-90deg);
+  }
+  .desk.at-page .undo {
+    margin: 0;
   }
   .desk.at-sketch .studio-tray {
     width: clamp(250px, 34vw, 310px);
